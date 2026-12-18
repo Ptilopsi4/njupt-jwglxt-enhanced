@@ -50,6 +50,7 @@ function bookTotals(grid){
 function fit(grid){
   bookTotals(grid)
   for(const pager of grid.querySelectorAll('.ui-jqgrid-pager,.ui-jqgrid-toppager'))stylePager(pager)
+  if(grid.hasAttribute('data-ny-eval-grid'))return
   const view=grid.querySelector('.ui-jqgrid-view')||grid
   const head=view.querySelector('.ui-jqgrid-htable')
   const body=view.querySelector('.ui-jqgrid-btable')

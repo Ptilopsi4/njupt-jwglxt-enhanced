@@ -11,6 +11,8 @@ import {createApp,ref,shallowRef,h} from 'vue'
 import {icon,action,Card,Search,theme,css} from './panel.js'
 import local from './business.css'
 import gradeStyles from './grade.css'
+import {evaluationPage} from './evaluation.js'
+import {evaluationReview} from './evaluation-review.js'
 import {queryDialogs} from './query-dialogs.js'
 import {gradeCards,gradeView,gradeSummary,gradeSwitch,prepareGrades} from './grade.js'
 import {allTerms,completeness,readAllGrades,shadeRoster,gradeHistory,excludedCourses,activeProfileTab,profileTab} from './results-loader.js'
@@ -53,13 +55,15 @@ function controls(kind){
   const scope=all('input,textarea,select').filter(e=>!e.closest(special)&&!e.disabled && !['hidden','button','submit','reset','image'].includes(e.type) && (e.getClientRects().length||e.closest('label')?.getClientRects().length))
   if(kind==='evaluate'){
     const questions=new Map()
-    for(const el of scope)if(el.type==='radio' && el.name){
+    const radios=scope.filter(el=>el.type==='radio'&&el.name)
+    const ratings=radios.filter(el=>el.closest('.panel-pjdx,[data-evaluation-question]'))
+    for(const el of ratings.length?ratings:radios){
       const id=String([...document.forms].indexOf(el.form))+'-'+el.name
       if(!questions.has(id))questions.set(id,[])
       questions.get(id).push(el)
     }
     const pending=[...questions.values()].filter(g=>!g.some(x=>x.checked))
-    if(questions.size)return {line:'单选题已完成 '+(questions.size-pending.length)+' / '+questions.size,first:pending[0]?.[0],button:'下一道未选题'}
+    if(questions.size)return {groups:ratings.length?[...questions.values()]:null,line:'单选题已完成 '+(questions.size-pending.length)+' / '+questions.size,first:pending[0]?.[0],button:'下一道未选题'}
   }
   const req=scope.filter(e=>e.matches('[required],[aria-required=true]'))
   const pending=req.filter(e=>e.validity?.valueMissing || (!e.required && !e.value.trim()))
@@ -85,6 +89,7 @@ function report(table){
 function jump(node){
   const target=node.closest('tr,.form-group,.panel,.question')||node
   target.scrollIntoView({block:'center',behavior:'smooth'})
+  target.querySelector('.ny-eval-scale')?.shadowRoot?.querySelector('[role=slider]')?.focus({preventScroll:true})
   target.classList.add('ny-jump')
   setTimeout(()=>target.classList.remove('ny-jump'),1600)
 }
@@ -118,6 +123,8 @@ export function mountBusiness({root,topLevel}){
   const print=pdfAction()
   const nativeLists=liveLists()
   const syncDialogs=queryDialogs(style,report)
+  const syncEvaluation=evaluationPage()
+  const reviewOpen=ref(false)
   const renderCalendar=calendarView()
   const renderData=createDataView()
   const renderGrades=gradeView()
@@ -176,6 +183,7 @@ export function mountBusiness({root,topLevel}){
     rootPage.dataset.nybiz=kind
     if(topLevel)rootPage.dataset.nytop=''
     syncDialogs(kind)
+    syncEvaluation(kind==='evaluate')
     const visible=el=>!el.closest(special+',.tab-pane:not(.active),[hidden],.hidden,.hide') && el.getClientRects().length
     const weekTables=all('table').filter(t=>t.matches('.timetable,.timetable1,#kbtable,.kbtable,table#myTab')||t.querySelector('.kbcontent')||kind==='week'&&[...t.rows].slice(0,8).some(row=>/课表信息|课程详情|课程信息/.test(row.textContent)&&/节次/.test(row.textContent))).filter(visible)
     let calendar=weekTables.map(parseTimetable).filter(Boolean).sort((a,b)=>b.events.length-a.events.length)[0]
@@ -189,7 +197,7 @@ export function mountBusiness({root,topLevel}){
       control.toggleAttribute('data-ny-print-old',!!(calendar||nativeCount)&&/^(?:导出|输出|打印|下载)(?:课表)?PDF(?:文件|课表)?$/i.test(label))
     }
     const candidates=all('table').filter(t=>!t.closest('.sccon')&&!t.querySelector('.selectTH')&&!(kind==='room'&&t.closest('#searchForm'))).filter(t=>t.matches('.ui-jqgrid-btable,.table,[id]')||t.tHead||t.rows[0]?.querySelector('th')).filter(t=>t!==week && visible(t) && !t.matches('.timetable,.timetable1'))
-    const reports=candidates.filter(t=>!info.tab||profileTab(t)===info.tab).map(report).filter(Boolean)
+    const reports=kind==='evaluate'?[]:candidates.filter(t=>!info.tab||profileTab(t)===info.tab).map(report).filter(Boolean)
     const r=(kind==='grade'&&reports.find(r=>r.score&&/课程/.test(r.names)))||reports.find(r=>/课程名称|教材名称|项目名称|课程名/.test(r.names))||reports[0]
     if(r){
       r.cards=kind!=='course'&&kind!=='roster'&&!/教材明细查询|教材领用明细/.test(info.name)&&!location.pathname.includes('/jcmxcx/')&&!nativeCount && !calendar && !r.interactive && !r.table.querySelector('table') && !r.table.closest('td,th') && !r.table.tFoot && !r.table.caption && !r.grid?.querySelector('.ui-jqgrid-htable input,.ui-jqgrid-htable button,.ui-jqgrid-ftable') && !r.table.querySelector('thead input,thead button,thead a') && !r.table.querySelector('img,svg,canvas,video,.jqgroup,.ui-subgrid') && r.cols.every(c=>c.name) && r.rows.length<=400 && reports.length===1 && !r.grid?.querySelector('.ui-userdata button,.ui-userdata a,.ui-userdata input,.ui-jqgrid-titlebar button') && !r.table.querySelector('[rowspan],[colspan]:not([colspan="1"])')
@@ -250,7 +258,18 @@ export function mountBusiness({root,topLevel}){
     if(!calendar&&view.value.nativeCount)tools.push(print(null))
     if(!records && view.value.sections?.length>1)tools.push(h('div',{class:'days'},view.value.sections.map(({label,table})=>h('button',{onClick:()=>jump(table)},label))))
     if(c.line)tools.push(h('span',{class:'progress'},c.line))
-    if(c.first)tools.push(action(c.button,()=>jump(c.first)))
+    if(c.first)tools.push(action(c.button,()=>{
+      const pending=kind==='evaluate'?controls(kind).first:c.first
+      if(pending?.isConnected)jump(pending)
+    }))
+    if(kind==='evaluate'&&c.groups){
+      tools.push(action(reviewOpen.value?'收起检查':'一键检查',()=>{
+        reviewOpen.value=!reviewOpen.value
+        if(reviewOpen.value)refresh()
+      }))
+      if(reviewOpen.value)tools.push(h('div',{class:'evaluation-review',role:'status'},
+        evaluationReview(c.groups).map(line=>h('p',line))))
+    }
     const graded=!!(r?.gradeFields?.point||r?.gradeFields?.weighted)
     const extra=graded&&records?gradeSwitch(gradeMode.value,m=>{gradeMode.value=m}):null
     if(kind==='grade'&&r?.summary){
@@ -292,14 +311,17 @@ export function mountBusiness({root,topLevel}){
     timer=setTimeout(refresh,100)
   }
   const observer=new MutationObserver(rs=>{
-    if(rs.some(r=>r.target!==holder && (r.type!=='attributes'||r.target.matches('.tab-pane,table,tbody,tr,.ui-jqgrid,.panel,.container-fluid,select,input,button,textarea,.modal,.collapse') ||
+    const evaluation=rootPage.dataset.nybiz==='evaluate'
+    if(rs.some(r=>r.target!==holder && (r.type!=='attributes'||(r.attributeName!=='aria-label'&&r.target.matches('.tab-pane,table,tbody,tr,.ui-jqgrid,.panel,.container-fluid,select,input,button,textarea,.modal,.collapse')) ||
+      evaluation&&r.target.closest?.('.table-xspj,.question,.pj-item,.pjzb-item,[data-evaluation-question]')||
       rootPage.dataset.nybiz==='week'&&r.target.matches('div,section,li,a,label')&&
       (r.target.querySelector('table')||r.target.matches('[role=tab],.active,label.btn')))))schedule()
   })
   document.addEventListener('click',e=>{
+    if(rootPage.dataset.nybiz==='evaluate'&&e.target.closest?.('.jxb-body,.table-xspj,.xspj-body'))schedule()
     if(rootPage.dataset.nybiz==='week'&&e.target.closest?.('[role=tab],a,button,.nav-tabs li'))schedule()
   },true)
-  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled','class','style','aria-selected','aria-hidden']})
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','disabled','class','style','aria-selected','aria-hidden','checked','aria-disabled','name','value','aria-label']})
   document.addEventListener('change',schedule,true)
   document.addEventListener('reset',schedule,true)
   document.addEventListener('input',e=>{if(e.target.matches?.('input,textarea,select'))schedule()},true)

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         南邮教务 · Miuix
 // @namespace    local.njupt.miuix
-// @version      7.12.0
+// @version      7.13.0
 // @description  整页教务工作台、课程周历与日程、图表与成绩、考试、选课、申请、信息维护和评价。
 // @license      MIT
 // @homepageURL  https://github.com/WiIIiamWei/njupt-jwglxt-enhanced
@@ -726,9 +726,9 @@
     let wrappedFn = fn;
     if (arr !== self2) {
       if (needsWrap) {
-        const wrap = getWrapper(self2);
+        const wrap2 = getWrapper(self2);
         wrappedFn = /* @__PURE__ */ __name(function(item, index) {
-          return fn.call(this, wrap(item), index, self2);
+          return fn.call(this, wrap2(item), index, self2);
         }, "wrappedFn");
       } else if (fn.length > 2) {
         wrappedFn = /* @__PURE__ */ __name(function(item, index) {
@@ -746,14 +746,14 @@
     let wrapInitialAccumulator = false;
     if (arr !== self2) {
       if (needsWrap) {
-        const wrap = getWrapper(self2);
+        const wrap2 = getWrapper(self2);
         wrapInitialAccumulator = args.length === 0;
         wrappedFn = /* @__PURE__ */ __name(function(acc, item, index) {
           if (wrapInitialAccumulator) {
             wrapInitialAccumulator = false;
-            acc = wrap(acc);
+            acc = wrap2(acc);
           }
-          return fn.call(this, acc, wrap(item), index, self2);
+          return fn.call(this, acc, wrap2(item), index, self2);
         }, "wrappedFn");
       } else if (fn.length > 3) {
         wrappedFn = /* @__PURE__ */ __name(function(acc, item, index) {
@@ -796,7 +796,7 @@
       const isPair = method === "entries" || method === Symbol.iterator && targetIsMap;
       const isKeyOnly = method === "keys" && targetIsMap;
       const innerIterator = target[method](...args);
-      const wrap = isShallow2 ? toShallow : isReadonly2 ? toReadonly : toReactive;
+      const wrap2 = isShallow2 ? toShallow : isReadonly2 ? toReadonly : toReactive;
       !isReadonly2 && track(
         rawTarget,
         "iterate",
@@ -810,7 +810,7 @@
           next() {
             const { value: value2, done } = innerIterator.next();
             return done ? { value: value2, done } : {
-              value: isPair ? [wrap(value2[0]), wrap(value2[1])] : wrap(value2),
+              value: isPair ? [wrap2(value2[0]), wrap2(value2[1])] : wrap2(value2),
               done
             };
           }
@@ -843,11 +843,11 @@
           track(rawTarget, "get", rawKey);
         }
         const { has } = getProto(rawTarget);
-        const wrap = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
+        const wrap2 = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
         if (has.call(rawTarget, key4)) {
-          return wrap(target.get(key4));
+          return wrap2(target.get(key4));
         } else if (has.call(rawTarget, rawKey)) {
-          return wrap(target.get(rawKey));
+          return wrap2(target.get(rawKey));
         } else if (target !== rawTarget) {
           target.get(key4);
         }
@@ -873,10 +873,10 @@
         const observed = this;
         const target = observed["__v_raw"];
         const rawTarget = /* @__PURE__ */ toRaw(target);
-        const wrap = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
+        const wrap2 = shallow ? toShallow : readonly2 ? toReadonly : toReactive;
         !readonly2 && track(rawTarget, "iterate", ITERATE_KEY);
         return target.forEach((value2, key4) => {
-          return callback.call(thisArg, wrap(value2), wrap(key4), observed);
+          return callback.call(thisArg, wrap2(value2), wrap2(key4), observed);
         });
       }
     };
@@ -1417,9 +1417,9 @@
                   scopes[i].resume();
                 }
               }
-              const effects = this.effects.slice();
-              for (i = 0, l = effects.length; i < l; i++) {
-                effects[i].resume();
+              const effects2 = this.effects.slice();
+              for (i = 0, l = effects2.length; i < l; i++) {
+                effects2[i].resume();
               }
             }
           }
@@ -1750,9 +1750,9 @@
           );
         },
         entries() {
-          const wrap = getWrapper(this);
+          const wrap2 = getWrapper(this);
           return iterator(this, "entries", (value2) => {
-            value2[1] = wrap(value2[1]);
+            value2[1] = wrap2(value2[1]);
             return value2;
           });
         },
@@ -2741,11 +2741,11 @@
       vnode.props,
       querySelector
     );
-    const disabled = isTeleportDisabled(vnode.props);
+    const disabled2 = isTeleportDisabled(vnode.props);
     if (target) {
       const targetNode = target._lpa || target.firstChild;
       if (vnode.shapeFlag & 16) {
-        if (disabled) {
+        if (disabled2) {
           hydrateAnchor(target, targetNode);
           hydrateDisabledTeleport(node, vnode);
           if (!vnode.targetAnchor) {
@@ -2779,8 +2779,8 @@
           );
         }
       }
-      updateCssVars(vnode, disabled);
-    } else if (disabled) {
+      updateCssVars(vnode, disabled2);
+    } else if (disabled2) {
       if (vnode.shapeFlag & 16) {
         hydrateDisabledTeleport(node, vnode);
         vnode.targetStart = node;
@@ -3371,6 +3371,64 @@ If this is a native custom element, make sure to exclude it from component resol
   }
   function resolve(registry, name2) {
     return registry && (registry[name2] || registry[camelize(name2)] || registry[capitalize(camelize(name2))]);
+  }
+  function renderList(source, renderItem, cache, index) {
+    let ret;
+    const cached = cache && cache[index];
+    const sourceIsArray = isArray(source);
+    if (sourceIsArray || isString(source)) {
+      const sourceIsReactiveArray = sourceIsArray && isReactive(source);
+      let needsWrap = false;
+      let isReadonlySource = false;
+      if (sourceIsReactiveArray) {
+        needsWrap = !isShallow(source);
+        isReadonlySource = isReadonly(source);
+        source = shallowReadArray(source);
+      }
+      ret = new Array(source.length);
+      for (let i = 0, l = source.length; i < l; i++) {
+        ret[i] = renderItem(
+          needsWrap ? isReadonlySource ? toReadonly(toReactive(source[i])) : toReactive(source[i]) : source[i],
+          i,
+          void 0,
+          cached && cached[i]
+        );
+      }
+    } else if (typeof source === "number") {
+      if (!Number.isInteger(source) || source < 0) {
+        if (false) {
+          warn$1(
+            `The v-for range expects a positive integer value but got ${source}.`
+          );
+        }
+        ret = [];
+      } else {
+        ret = new Array(source);
+        for (let i = 0; i < source; i++) {
+          ret[i] = renderItem(i + 1, i, void 0, cached && cached[i]);
+        }
+      }
+    } else if (isObject(source)) {
+      if (source[Symbol.iterator]) {
+        ret = Array.from(
+          source,
+          (item, i) => renderItem(item, i, void 0, cached && cached[i])
+        );
+      } else {
+        const keys2 = Object.keys(source);
+        ret = new Array(keys2.length);
+        for (let i = 0, l = keys2.length; i < l; i++) {
+          const key4 = keys2[i];
+          ret[i] = renderItem(source[key4], key4, i, cached && cached[i]);
+        }
+      }
+    } else {
+      ret = [];
+    }
+    if (cache) {
+      cache[index] = ret;
+    }
+    return ret;
   }
   function renderSlot(slots, name2, props, fallback, noSlotted, branchKey) {
     if (props == null) props = {};
@@ -6592,11 +6650,11 @@ Component that was made reactive: `,
     }
     return cloned;
   }
-  function createTextVNode(text3 = " ", flag = 0) {
-    return createVNode(Text, null, text3, flag);
+  function createTextVNode(text4 = " ", flag = 0) {
+    return createVNode(Text, null, text4, flag);
   }
-  function createCommentVNode(text3 = "", asBlock = false) {
-    return asBlock ? (openBlock(), createBlock(Comment, null, text3)) : createVNode(Comment, null, text3);
+  function createCommentVNode(text4 = "", asBlock = false) {
+    return asBlock ? (openBlock(), createBlock(Comment, null, text4)) : createVNode(Comment, null, text4);
   }
   function normalizeVNode(child) {
     if (child == null || typeof child === "boolean") {
@@ -7157,7 +7215,7 @@ Component that was made reactive: `,
             pbc: patchBlockChildren,
             o: { insert, querySelector, createText, createComment, parentNode }
           } = internals;
-          const disabled = isTeleportDisabled(n2.props);
+          const disabled2 = isTeleportDisabled(n2.props);
           let { dynamicChildren } = n2;
           if (false) {
             optimized = false;
@@ -7178,7 +7236,7 @@ Component that was made reactive: `,
             }
           }, "mount");
           const mountToTarget = /* @__PURE__ */ __name((vnode = n2) => {
-            const disabled2 = isTeleportDisabled(vnode.props);
+            const disabled22 = isTeleportDisabled(vnode.props);
             const target = vnode.target = resolveTarget(vnode.props, querySelector);
             const targetAnchor = prepareAnchor(target, vnode, createText, insert);
             if (target) {
@@ -7190,7 +7248,7 @@ Component that was made reactive: `,
               if (parentComponent && parentComponent.isCE) {
                 (parentComponent.ce._teleportTargets || (parentComponent.ce._teleportTargets = /* @__PURE__ */ new Set())).add(target);
               }
-              if (!disabled2) {
+              if (!disabled22) {
                 mount2(vnode, target, targetAnchor);
                 updateCssVars(vnode, false);
               }
@@ -7221,7 +7279,7 @@ Component that was made reactive: `,
               queuePendingMount(n2);
               return;
             }
-            if (disabled) {
+            if (disabled2) {
               mount2(n2, container, mainAnchor);
               updateCssVars(n2, true);
             }
@@ -7271,7 +7329,7 @@ Component that was made reactive: `,
                 false
               );
             }
-            if (disabled) {
+            if (disabled2) {
               if (!wasDisabled) {
                 moveTeleport(
                   n2,
@@ -7314,7 +7372,7 @@ Component that was made reactive: `,
                 );
               }
             }
-            updateCssVars(n2, disabled);
+            updateCssVars(n2, disabled2);
           }
         },
         remove(vnode, parentComponent, parentSuspense, { um: unmount, o: { remove: hostRemove } }, doRemove) {
@@ -7327,8 +7385,8 @@ Component that was made reactive: `,
             target,
             props
           } = vnode;
-          const disabled = isTeleportDisabled(props);
-          const shouldRemove = doRemove || !disabled;
+          const disabled2 = isTeleportDisabled(props);
+          const shouldRemove = doRemove || !disabled2;
           const pendingMount = pendingMounts.get(vnode);
           if (pendingMount) {
             pendingMount.flags |= 8;
@@ -7339,7 +7397,7 @@ Component that was made reactive: `,
             hostRemove(targetAnchor);
           }
           doRemove && hostRemove(anchor2);
-          if (!pendingMount && (disabled || target) && shapeFlag & 16) {
+          if (!pendingMount && (disabled2 || target) && shapeFlag & 16) {
             for (let i = 0; i < children.length; i++) {
               const child = children[i];
               unmount(
@@ -7532,6 +7590,7 @@ Component that was made reactive: `,
       __name(resolveDynamicComponent, "resolveDynamicComponent");
       __name(resolveAsset, "resolveAsset");
       __name(resolve, "resolve");
+      __name(renderList, "renderList");
       __name(renderSlot, "renderSlot");
       __name(ensureValidVNode, "ensureValidVNode");
       getPublicInstance = /* @__PURE__ */ __name((i) => {
@@ -8746,13 +8805,13 @@ Component that was made reactive: `,
           }
           return el;
         }, "createElement"),
-        createText: /* @__PURE__ */ __name((text3) => doc.createTextNode(text3), "createText"),
-        createComment: /* @__PURE__ */ __name((text3) => doc.createComment(text3), "createComment"),
-        setText: /* @__PURE__ */ __name((node, text3) => {
-          node.nodeValue = text3;
+        createText: /* @__PURE__ */ __name((text4) => doc.createTextNode(text4), "createText"),
+        createComment: /* @__PURE__ */ __name((text4) => doc.createComment(text4), "createComment"),
+        setText: /* @__PURE__ */ __name((node, text4) => {
+          node.nodeValue = text4;
         }, "setText"),
-        setElementText: /* @__PURE__ */ __name((el, text3) => {
-          el.textContent = text3;
+        setElementText: /* @__PURE__ */ __name((el, text4) => {
+          el.textContent = text4;
         }, "setElementText"),
         parentNode: /* @__PURE__ */ __name((node) => node.parentNode, "parentNode"),
         nextSibling: /* @__PURE__ */ __name((node) => node.nextSibling, "nextSibling"),
@@ -9176,6 +9235,120 @@ Component that was made reactive: `,
     }
   });
 
+  // node_modules/motion-dom/dist/es/animation/GroupAnimation.mjs
+  function getMax(animations, propName) {
+    let max = 0;
+    for (let i = 0; i < animations.length; i++) {
+      const value2 = animations[i][propName];
+      if (value2 !== null && value2 > max) {
+        max = value2;
+      }
+    }
+    return max;
+  }
+  var _GroupAnimation, GroupAnimation;
+  var init_GroupAnimation = __esm({
+    "node_modules/motion-dom/dist/es/animation/GroupAnimation.mjs"() {
+      _GroupAnimation = class _GroupAnimation {
+        constructor(animations) {
+          this.stop = () => {
+            for (const animation of this.animations)
+              animation.stop();
+          };
+          const grouped = /* @__PURE__ */ new Set();
+          for (const animation of animations) {
+            animation && grouped.add(animation.grouped || animation);
+          }
+          this.animations = [...grouped];
+        }
+        get finished() {
+          return Promise.all(this.animations.map((animation) => animation.finished));
+        }
+        /**
+         * TODO: Filter out cancelled or stopped animations before returning
+         */
+        getAll(propName) {
+          return this.animations[0][propName];
+        }
+        attachTimeline(timeline) {
+          const subscriptions = this.animations.map((animation) => animation.attachTimeline(timeline));
+          return () => {
+            subscriptions.forEach((cancel, i) => {
+              cancel && cancel();
+              this.animations[i].stop();
+            });
+          };
+        }
+        get time() {
+          return this.getAll("time");
+        }
+        /**
+         * Setters and methods name the property directly, rather than through
+         * a shared helper, so each call site stays monomorphic. Sequences
+         * call these on every animation, many times a second.
+         */
+        set time(time2) {
+          for (const animation of this.animations)
+            animation.time = time2;
+        }
+        get speed() {
+          return this.getAll("speed");
+        }
+        set speed(speed) {
+          for (const animation of this.animations)
+            animation.speed = speed;
+        }
+        get state() {
+          return this.getAll("state");
+        }
+        get startTime() {
+          return this.getAll("startTime");
+        }
+        get duration() {
+          return getMax(this.animations, "duration");
+        }
+        get iterationDuration() {
+          return getMax(this.animations, "iterationDuration");
+        }
+        play() {
+          for (const animation of this.animations)
+            animation.play();
+        }
+        pause() {
+          for (const animation of this.animations)
+            animation.pause();
+        }
+        cancel() {
+          for (const animation of this.animations)
+            animation.cancel();
+        }
+        complete() {
+          for (const animation of this.animations)
+            animation.complete();
+        }
+      };
+      __name(_GroupAnimation, "GroupAnimation");
+      GroupAnimation = _GroupAnimation;
+      __name(getMax, "getMax");
+    }
+  });
+
+  // node_modules/motion-dom/dist/es/animation/GroupAnimationWithThen.mjs
+  var _GroupAnimationWithThen, GroupAnimationWithThen;
+  var init_GroupAnimationWithThen = __esm({
+    "node_modules/motion-dom/dist/es/animation/GroupAnimationWithThen.mjs"() {
+      init_GroupAnimation();
+      _GroupAnimationWithThen = class _GroupAnimationWithThen extends GroupAnimation {
+        then(onResolve, _onReject) {
+          return this.finished.finally(onResolve).then(() => {
+          });
+        }
+      };
+      __name(_GroupAnimationWithThen, "GroupAnimationWithThen");
+      GroupAnimationWithThen = _GroupAnimationWithThen;
+    }
+  });
+
   // node_modules/motion-utils/dist/es/array.mjs
   function addUniqueItem(arr, item) {
     if (arr.indexOf(item) === -1)
@@ -9340,6 +9513,17 @@ Component that was made reactive: `,
     }
   });
 
+  // node_modules/motion-utils/dist/es/wrap.mjs
+  var wrap;
+  var init_wrap = __esm({
+    "node_modules/motion-utils/dist/es/wrap.mjs"() {
+      wrap = /* @__PURE__ */ __name((min, max, v) => {
+        const rangeSize = max - min;
+        return ((v - min) % rangeSize + rangeSize) % rangeSize + min;
+      }, "wrap");
+    }
+  });
+
   // node_modules/motion-utils/dist/es/easing/cubic-bezier.mjs
   // @__NO_SIDE_EFFECTS__
   function cubicBezier(mX1, mY1, mX2, mY2) {
@@ -9442,6 +9626,19 @@ Component that was made reactive: `,
     }
   });
 
+  // node_modules/motion-utils/dist/es/easing/utils/get-easing-for-segment.mjs
+  // @__NO_SIDE_EFFECTS__
+  function getEasingForSegment(easing, i) {
+    return isEasingArray(easing) ? easing[wrap(0, easing.length, i)] : easing;
+  }
+  var init_get_easing_for_segment = __esm({
+    "node_modules/motion-utils/dist/es/easing/utils/get-easing-for-segment.mjs"() {
+      init_wrap();
+      init_is_easing_array();
+      __name(getEasingForSegment, "getEasingForSegment");
+    }
+  });
+
   // node_modules/motion-utils/dist/es/easing/utils/is-bezier-definition.mjs
   var isBezierDefinition;
   var init_is_bezier_definition = __esm({
@@ -9509,6 +9706,8 @@ Component that was made reactive: `,
       init_velocity_per_second();
       init_circ();
       init_ease();
+      init_reverse();
+      init_get_easing_for_segment();
       init_is_bezier_definition();
       init_is_easing_array();
       init_map();
@@ -11861,6 +12060,15 @@ Component that was made reactive: `,
     }
   });
 
+  // node_modules/motion-dom/dist/es/utils/supports/scroll-timeline.mjs
+  var supportsScrollTimeline;
+  var init_scroll_timeline = __esm({
+    "node_modules/motion-dom/dist/es/utils/supports/scroll-timeline.mjs"() {
+      init_memo2();
+      supportsScrollTimeline = /* @__PURE__ */ memoSupports(() => window.ScrollTimeline !== void 0, "scrollTimeline");
+    }
+  });
+
   // node_modules/motion-dom/dist/es/render/dom/parse-transform.mjs
   function defaultTransformValue(name2) {
     return name2.includes("scale") ? 1 : 0;
@@ -12286,6 +12494,53 @@ Component that was made reactive: `,
       };
       __name(_KeyframeResolver, "KeyframeResolver");
       KeyframeResolver = _KeyframeResolver;
+    }
+  });
+
+  // node_modules/motion-dom/dist/es/animation/animate/attach-timeline.mjs
+  function attachTimeline(animation, timeline) {
+    animation.numPending && flushKeyframeResolvers();
+    const isNative = timeline.timeline && supportsScrollTimeline();
+    let needsFollow = false;
+    for (const track2 of animation.tracks) {
+      const { options } = track2;
+      if (track2.isStopped)
+        continue;
+      isNative && track2.schedule();
+      const { native } = track2;
+      if (track2.plan.base.allowFlatten) {
+        native ? native.effect?.updateTiming({ easing: "linear" }) : (options.type = "keyframes", options.ease = "linear", /**
+         * Not that of a spring made into an easing.
+         */
+        options.duration = track2.plan.base.duration, track2.isReady && initTrack(track2));
+      }
+      if (native && isNative) {
+        watch3(native);
+        track2.isScrolling = true;
+        native.timeline = timeline.timeline;
+        timeline.onAttach?.(native);
+      }
+      if (track2.composition) {
+        isNative && track2.canAccelerate ? track2.scrollTimeline = timeline : track2.observe();
+        track2.group?.schedule(true);
+      }
+      if (!track2.isScrolling && !track2.scrollTimeline)
+        needsFollow = true;
+    }
+    needsFollow && animation.follow(timeline);
+    return () => animation.unfollow?.();
+  }
+  var supportTimelines;
+  var init_attach_timeline = __esm({
+    "node_modules/motion-dom/dist/es/animation/animate/attach-timeline.mjs"() {
+      init_scroll_timeline();
+      init_KeyframesResolver();
+      init_MultiValueAnimation();
+      init_track();
+      __name(attachTimeline, "attachTimeline");
+      supportTimelines = /* @__PURE__ */ __name(() => {
+        timelineSupport.attach = attachTimeline;
+      }, "supportTimelines");
     }
   });
 
@@ -14964,6 +15219,115 @@ Component that was made reactive: `,
     }
   });
 
+  // node_modules/motion-dom/dist/es/animation/keyframes/offsets/fill.mjs
+  function fillOffset(offset, remaining) {
+    const min = offset[offset.length - 1];
+    for (let i = 1; i <= remaining; i++) {
+      const offsetProgress = progress(0, remaining, i);
+      offset.push(mixNumber(min, 1, offsetProgress));
+    }
+  }
+  var init_fill = __esm({
+    "node_modules/motion-dom/dist/es/animation/keyframes/offsets/fill.mjs"() {
+      init_es();
+      init_number();
+      __name(fillOffset, "fillOffset");
+    }
+  });
+
+  // node_modules/motion-dom/dist/es/animation/animate/effects.mjs
+  function addEffect(effect2) {
+    removeEffect(effect2);
+    effects.unshift(effect2);
+  }
+  function removeEffect(effect2) {
+    removeItem(effects, effect2);
+  }
+  function findEffect(subject) {
+    return effects.find((effect2) => effect2.test(subject));
+  }
+  function animateValues(getValue, keyframes2, transition = {}, element, animationRef) {
+    supportPlayback();
+    const animations = [];
+    const { velocity, path } = transition;
+    const ref2 = animationRef || {};
+    const reduceMotion = transition.reduceMotion ?? element?.shouldReduceMotion;
+    if (path?.animateValues && element) {
+      keyframes2 = { ...keyframes2 };
+      path.animateValues(getValue, keyframes2, transition, 0, animations);
+    }
+    let composes = false;
+    const isHTML = element?.current instanceof HTMLElement;
+    if (isHTML) {
+      for (const key4 in keyframes2)
+        composes || (composes = transformProps.has(key4));
+    }
+    for (const key4 in keyframes2) {
+      if (key4 === "transition" || key4 === "transitionEnd")
+        continue;
+      const target = keyframes2[key4];
+      if (target === void 0)
+        continue;
+      const value2 = getValue(key4);
+      const current = value2.get();
+      if (current !== void 0 && !value2.isAnimating() && !Array.isArray(target) && target === current && !velocity) {
+        frame.update(() => value2.set(target));
+        continue;
+      }
+      value2.run(startValueAnimation(ref2, key4, value2, target, reduceMotion && positionalKeys.has(key4) ? { type: false } : transition, getTransformComposition, element, composes));
+      value2.animation && animations.push(value2.animation);
+      isHTML && !(transformProps.has(key4) || acceleratedValues.has(key4) || key4.startsWith("origin") || key4.startsWith("transition")) && markRepaint(element.current, value2);
+    }
+    animationRef || ref2.animation?.start();
+    const { transitionEnd } = keyframes2;
+    if (transitionEnd) {
+      const applyTransitionEnd = /* @__PURE__ */ __name(() => frame.update(() => {
+        for (const key4 in transitionEnd) {
+          getValue(key4).set(transitionEnd[key4]);
+        }
+      }), "applyTransitionEnd");
+      animations.length ? Promise.all(animations).then(applyTransitionEnd) : applyTransitionEnd();
+    }
+    return animations;
+  }
+  function animateNode(node, keyframes2, transition, element, animationRef) {
+    return animateValues((key4) => {
+      let value2 = node.getValue(key4);
+      if (!value2) {
+        const target = keyframes2[key4];
+        const initial = firstKeyframe(target) ?? node.readValue(key4, target);
+        value2 = node.getValue(key4, initial);
+      }
+      return value2;
+    }, keyframes2, transition, element, animationRef);
+  }
+  function firstKeyframe(target) {
+    const first = Array.isArray(target) ? target[0] : void 0;
+    return first === null ? void 0 : first;
+  }
+  var effects, animateEffectSubject;
+  var init_effects = __esm({
+    "node_modules/motion-dom/dist/es/animation/animate/effects.mjs"() {
+      init_es();
+      init_keys_position();
+      init_keys_transform();
+      init_groups();
+      init_TransformAnimation();
+      init_accelerated_values();
+      init_playback();
+      init_multi_value();
+      init_frame();
+      effects = [];
+      __name(addEffect, "addEffect");
+      __name(removeEffect, "removeEffect");
+      __name(findEffect, "findEffect");
+      __name(animateValues, "animateValues");
+      __name(animateNode, "animateNode");
+      animateEffectSubject = /* @__PURE__ */ __name((effect2, subject, keyframes2, transition, element, animationRef) => animateNode(effect2.node(subject), keyframes2, transition, element, animationRef), "animateEffectSubject");
+      __name(firstKeyframe, "firstKeyframe");
+    }
+  });
+
   // node_modules/motion-dom/dist/es/render/store.mjs
   var nodeStore;
   var init_store = __esm({
@@ -15289,8 +15653,51 @@ Component that was made reactive: `,
     }
   });
 
+  // node_modules/motion-dom/dist/es/effects/utils/create-effect.mjs
+  function createEffect(addValue, { step, sync, nodes, ...options } = {}) {
+    const own = /* @__PURE__ */ new WeakMap();
+    const state = /* @__PURE__ */ __name((subject) => {
+      const node = nodes?.get(subject);
+      return node?.bind === addValue ? node : own.get(subject);
+    }, "state");
+    const getNode = /* @__PURE__ */ __name((subject) => {
+      let node = state(subject);
+      if (!node) {
+        node = new MotionNode(step, sync);
+        node.current = subject;
+        node.bind = addValue;
+        node.read = options.read;
+        (nodes && !nodes.has(subject) ? nodes : own).set(subject, node);
+      }
+      return node;
+    }, "getNode");
+    const effect2 = /* @__PURE__ */ __name((subject, values) => {
+      const node = getNode(subject);
+      const subscriptions = [];
+      for (const key4 in values) {
+        subscriptions.push(addValue(subject, node, key4, values[key4]));
+      }
+      return () => {
+        for (const cancel of subscriptions)
+          cancel();
+      };
+    }, "effect");
+    return Object.assign(effect2, options, {
+      get: /* @__PURE__ */ __name((subject, key4) => state(subject)?.getValue(key4), "get"),
+      flush: /* @__PURE__ */ __name((subject) => state(subject)?.flush(), "flush"),
+      state,
+      node: getNode
+    });
+  }
+  var init_create_effect = __esm({
+    "node_modules/motion-dom/dist/es/effects/utils/create-effect.mjs"() {
+      init_MotionNode();
+      __name(createEffect, "createEffect");
+    }
+  });
+
   // node_modules/motion-dom/dist/es/effects/style/index.mjs
-  var sharedRender, svgLength, styleValue, noTemplateTransforms, getTransformRender, getStyleRender, getValueRender, addStyleValue, readStyleValue;
+  var sharedRender, svgLength, styleValue, noTemplateTransforms, getTransformRender, getStyleRender, getValueRender, addStyleValue, isStyleSubject, readStyleValue, styleSubjectEffect;
   var init_style = __esm({
     "node_modules/motion-dom/dist/es/effects/style/index.mjs"() {
       init_registry();
@@ -15298,10 +15705,14 @@ Component that was made reactive: `,
       init_accelerated_values();
       init_parse_transform();
       init_build_transform();
+      init_store();
       init_keys_transform();
+      init_is_html_element();
+      init_is_svg_element();
       init_number2();
       init_units();
       init_get_as_type();
+      init_create_effect();
       init_output();
       sharedRender = /* @__PURE__ */ __name((node, name2, create) => {
         const shared = node.shared || (node.shared = {});
@@ -15358,6 +15769,7 @@ Component that was made reactive: `,
         };
       }, "getValueRender");
       addStyleValue = /* @__PURE__ */ __name((element, node, key4, value2) => node.set(key4, value2, getStyleRender(element, node, key4)), "addStyleValue");
+      isStyleSubject = /* @__PURE__ */ __name((subject) => isHTMLElement(subject) || isSVGElement(subject), "isStyleSubject");
       readStyleValue = /* @__PURE__ */ __name((element, key4) => {
         if (transformProps.has(key4)) {
           return readTransformValue(element, key4);
@@ -15366,6 +15778,9 @@ Component that was made reactive: `,
         const value2 = isCSSVar(key4) ? computedStyle.getPropertyValue(key4) : computedStyle[key4];
         return typeof value2 === "string" && value2.trim() || 0;
       }, "readStyleValue");
+      styleSubjectEffect = /* @__PURE__ */ createEffect(addStyleValue, {
+        nodes: nodeStore
+      });
     }
   });
 
@@ -15549,16 +15964,18 @@ Component that was made reactive: `,
   function convertAttrKey(key4) {
     return key4.replace(/^attr([A-Z])/, (_, firstChar) => firstChar.toLowerCase());
   }
-  var isSVGStyle, getSVGValueRender, addSVGValue, readSVGValue;
+  var isSVGStyle, getSVGValueRender, addSVGValue, readSVGValue, svgSubjectEffect;
   var init_svg = __esm({
     "node_modules/motion-dom/dist/es/effects/svg/index.mjs"() {
       init_is_css_var();
       init_camel_to_dash();
+      init_store();
       init_build_attrs();
       init_keys_transform();
       init_number2();
       init_attr();
       init_style();
+      init_create_effect();
       isSVGStyle = /* @__PURE__ */ __name((key4) => transformProps.has(key4) || key4.startsWith("origin") || isCSSVar(key4), "isSVGStyle");
       getSVGValueRender = /* @__PURE__ */ __name((element, node, key4) => {
         const { latestValues } = node;
@@ -15594,6 +16011,9 @@ Component that was made reactive: `,
         key4 = convertAttrKey(key4);
         return element.getAttribute(camelToDash(key4)) ?? element.getAttribute(key4) ?? void 0;
       }, "readSVGValue");
+      svgSubjectEffect = /* @__PURE__ */ createEffect(addSVGValue, {
+        nodes: nodeStore
+      });
       __name(convertAttrKey, "convertAttrKey");
     }
   });
@@ -15636,6 +16056,71 @@ Component that was made reactive: `,
     "node_modules/motion-dom/dist/es/projection/utils/measure-viewport-box.mjs"() {
       init_conversion();
       __name(measureViewportBox, "measureViewportBox");
+    }
+  });
+
+  // node_modules/motion-dom/dist/es/animation/animate/element.mjs
+  function measureNode() {
+    return measureViewportBox(this.current);
+  }
+  function getElementNode(element) {
+    const effect2 = elementEffects[isSVGElement(element) ? 1 : 0];
+    const node = nodeStore.get(element) || effect2.node(element);
+    if (!node.KeyframeResolver) {
+      node.KeyframeResolver = DOMKeyframesResolver;
+      node.measureViewportBox = measureNode;
+      node.read || (node.read = effect2.read);
+    }
+    return node;
+  }
+  function animateElement(element, keyframes2, transition, node = getElementNode(element), animationRef) {
+    activeScope.current?.track(element);
+    return animateValues((key4) => node.getValue(key4, null), keyframes2, transition, node, animationRef);
+  }
+  var attachHooks, elementEffects;
+  var init_element = __esm({
+    "node_modules/motion-dom/dist/es/animation/animate/element.mjs"() {
+      init_style();
+      init_svg();
+      init_measure_viewport_box();
+      init_store();
+      init_is_svg_element();
+      init_active();
+      init_DOMKeyframesResolver();
+      init_effects();
+      attachHooks = /* @__PURE__ */ __name(() => {
+        Object.assign(styleSubjectEffect, {
+          test: isStyleSubject,
+          read: readStyleValue
+        });
+        Object.assign(svgSubjectEffect, { test: isSVGElement, read: readSVGValue });
+        return [styleSubjectEffect, svgSubjectEffect];
+      }, "attachHooks");
+      elementEffects = /* @__PURE__ */ attachHooks();
+      __name(measureNode, "measureNode");
+      __name(getElementNode, "getElementNode");
+      __name(animateElement, "animateElement");
+    }
+  });
+
+  // node_modules/motion-dom/dist/es/effects/prop/index.mjs
+  var propEffect;
+  var init_prop = __esm({
+    "node_modules/motion-dom/dist/es/effects/prop/index.mjs"() {
+      init_es();
+      init_create_effect();
+      propEffect = /* @__PURE__ */ createEffect((subject, state, key4, value2) => {
+        return state.set(key4, value2, (latest = value2.get()) => {
+          subject[key4] = latest;
+        });
+      }, {
+        test: /* @__PURE__ */ __name((subject) => isObject2(subject), "test"),
+        read: /* @__PURE__ */ __name((subject, key4) => {
+          const value2 = subject[key4];
+          return typeof value2 === "string" || typeof value2 === "number" ? value2 : void 0;
+        }, "read"),
+        sync: true
+      });
     }
   });
 
@@ -17173,10 +17658,10 @@ Component that was made reactive: `,
         this.isVisible = true;
       }
       scheduleRender(notifyAll2 = true) {
-        const ve = this.options.visualElement;
-        if (ve?.current) {
-          ve.isProjectionPending = true;
-          ve.requestFlush();
+        const ve2 = this.options.visualElement;
+        if (ve2?.current) {
+          ve2.isProjectionPending = true;
+          ve2.requestFlush();
         }
         if (notifyAll2) {
           this.getStack()?.scheduleRender();
@@ -19457,6 +19942,23 @@ Component that was made reactive: `,
     }
   });
 
+  // node_modules/motion-dom/dist/es/animation/animate/single-value.mjs
+  function animateSingleValue(value2, keyframes2, options) {
+    supportPlayback();
+    const motionValue$1 = isMotionValue(value2) ? value2 : motionValue(value2);
+    motionValue$1.run(startValueAnimation(void 0, "", motionValue$1, keyframes2, options));
+    return motionValue$1.animation;
+  }
+  var init_single_value = __esm({
+    "node_modules/motion-dom/dist/es/animation/animate/single-value.mjs"() {
+      init_multi_value();
+      init_value();
+      init_is_motion_value();
+      init_playback();
+      __name(animateSingleValue, "animateSingleValue");
+    }
+  });
+
   // node_modules/motion-dom/dist/es/utils/distance.mjs
   function distance2D(a, b) {
     const xDelta = distance(a.x, b.x);
@@ -19514,9 +20016,20 @@ Component that was made reactive: `,
   // node_modules/motion-dom/dist/es/index.mjs
   var init_es2 = __esm({
     "node_modules/motion-dom/dist/es/index.mjs"() {
+      init_GroupAnimationWithThen();
       init_css_variables_conversion();
       init_is_css_variable();
       init_with_playback();
+      init_spring();
+      init_create_generator_easing();
+      init_is_generator();
+      init_default();
+      init_fill();
+      init_effects();
+      init_attach_timeline();
+      init_playback();
+      init_element();
+      init_prop();
       init_sync_time();
       init_set_active();
       init_hover();
@@ -19528,6 +20041,7 @@ Component that was made reactive: `,
       init_is_html_element();
       init_number();
       init_resolve_elements();
+      init_value();
       init_units();
       init_is_motion_value();
       init_add_will_change();
@@ -19543,6 +20057,7 @@ Component that was made reactive: `,
       init_measure();
       init_scale_border_radius();
       init_scale_box_shadow();
+      init_single_value();
       init_add_dom_event();
       init_distance();
       init_HTMLProjectionNode();
@@ -19555,6 +20070,994 @@ Component that was made reactive: `,
       init_scale_correction();
       init_frame();
       init_frame_data();
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/utils/is-dom-keyframes.mjs
+  function isDOMKeyframes(keyframes2) {
+    return typeof keyframes2 === "object" && !Array.isArray(keyframes2);
+  }
+  var init_is_dom_keyframes = __esm({
+    "node_modules/framer-motion/dist/es/animation/utils/is-dom-keyframes.mjs"() {
+      __name(isDOMKeyframes, "isDOMKeyframes");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/animate/resolve-subjects.mjs
+  function resolveSubjects(subject, keyframes2, scope, selectorCache) {
+    if (subject == null) {
+      return [];
+    }
+    if (typeof subject === "string" && isDOMKeyframes(keyframes2)) {
+      return resolveElements(subject, scope, selectorCache);
+    } else if (subject instanceof NodeList) {
+      return Array.from(subject);
+    } else if (Array.isArray(subject)) {
+      return subject.filter((s) => s != null);
+    } else {
+      return [subject];
+    }
+  }
+  var init_resolve_subjects = __esm({
+    "node_modules/framer-motion/dist/es/animation/animate/resolve-subjects.mjs"() {
+      init_es2();
+      init_is_dom_keyframes();
+      __name(resolveSubjects, "resolveSubjects");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/sequence/utils/calc-repeat-duration.mjs
+  function calculateRepeatDuration(duration, repeat, repeatDelay) {
+    return duration * (repeat + 1) + repeatDelay * repeat;
+  }
+  var init_calc_repeat_duration = __esm({
+    "node_modules/framer-motion/dist/es/animation/sequence/utils/calc-repeat-duration.mjs"() {
+      __name(calculateRepeatDuration, "calculateRepeatDuration");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/sequence/utils/calc-time.mjs
+  function calcLabelTime(position, labels2) {
+    if (labels2.has(position))
+      return labels2.get(position);
+    const [, name2, offset] = position.match(/^(.+?)([+-][\d.]+)$/) || [];
+    return labels2.has(name2) ? Math.max(0, labels2.get(name2) + parseFloat(offset)) : void 0;
+  }
+  function calcNextTime(current, next, prev, labels2) {
+    if (typeof next === "number") {
+      return next;
+    } else if (next.startsWith("-") || next.startsWith("+")) {
+      return Math.max(0, current + parseFloat(next));
+    } else if (next === "<") {
+      return prev;
+    } else if (next.startsWith("<")) {
+      return Math.max(0, prev + parseFloat(next.slice(1)));
+    } else {
+      return calcLabelTime(next, labels2) ?? current;
+    }
+  }
+  var init_calc_time = __esm({
+    "node_modules/framer-motion/dist/es/animation/sequence/utils/calc-time.mjs"() {
+      __name(calcLabelTime, "calcLabelTime");
+      __name(calcNextTime, "calcNextTime");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/sequence/utils/edit.mjs
+  function eraseKeyframes(sequence, startTime, endTime2) {
+    for (let i = 0; i < sequence.length; i++) {
+      const keyframe = sequence[i];
+      if (keyframe.at > startTime && keyframe.at < endTime2) {
+        removeItem(sequence, keyframe);
+        i--;
+      }
+    }
+  }
+  function addKeyframes(sequence, keyframes2, easing, offset, startTime, endTime2) {
+    let latest = latestKeyframes.get(sequence);
+    if (latest === void 0) {
+      latest = -Infinity;
+      for (const { at: at3 } of sequence)
+        if (at3 > latest)
+          latest = at3;
+    }
+    latest > startTime && eraseKeyframes(sequence, startTime, endTime2);
+    for (let i = 0; i < keyframes2.length; i++) {
+      const at3 = mixNumber(startTime, endTime2, offset[i]);
+      if (at3 > latest)
+        latest = at3;
+      sequence.push({
+        value: keyframes2[i],
+        at: at3,
+        easing: getEasingForSegment(easing, i)
+      });
+    }
+    latestKeyframes.set(sequence, latest);
+  }
+  var latestKeyframes;
+  var init_edit = __esm({
+    "node_modules/framer-motion/dist/es/animation/sequence/utils/edit.mjs"() {
+      init_es2();
+      init_es();
+      __name(eraseKeyframes, "eraseKeyframes");
+      __name(addKeyframes, "addKeyframes");
+      latestKeyframes = /* @__PURE__ */ new WeakMap();
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/sequence/utils/normalize-times.mjs
+  function normalizeTimes(times, repeat, repeatDelayUnits = 0) {
+    const totalUnits = repeat + 1 + repeat * repeatDelayUnits;
+    for (let i = 0; i < times.length; i++) {
+      times[i] = times[i] / totalUnits;
+    }
+  }
+  var init_normalize_times = __esm({
+    "node_modules/framer-motion/dist/es/animation/sequence/utils/normalize-times.mjs"() {
+      __name(normalizeTimes, "normalizeTimes");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/sequence/utils/sort.mjs
+  function compareByTime(a, b) {
+    if (a.at === b.at) {
+      if (a.value === null)
+        return 1;
+      if (b.value === null)
+        return -1;
+      return 0;
+    } else {
+      return a.at - b.at;
+    }
+  }
+  var init_sort = __esm({
+    "node_modules/framer-motion/dist/es/animation/sequence/utils/sort.mjs"() {
+      __name(compareByTime, "compareByTime");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/sequence/create.mjs
+  function createAnimationsFromSequence(sequence, { defaultTransition = {}, ...sequenceTransition } = {}, scope, generators, info) {
+    const defaultDuration2 = defaultTransition.duration || 0.3;
+    const animationDefinitions = /* @__PURE__ */ new Map();
+    const sequences = /* @__PURE__ */ new Map();
+    const elementCache = {};
+    const timeLabels = /* @__PURE__ */ new Map();
+    let prevTime = 0;
+    let currentTime = 0;
+    let totalDuration = 0;
+    const resolveSequence = /* @__PURE__ */ __name((sequence2, base) => {
+      let sequenceEnd = base;
+      const resolveTime = /* @__PURE__ */ __name((at3) => typeof at3 === "number" ? base + at3 : calcNextTime(currentTime, at3, prevTime, timeLabels), "resolveTime");
+      for (let i = 0; i < sequence2.length; i++) {
+        const segment = sequence2[i];
+        if (typeof segment === "string") {
+          timeLabels.set(segment, currentTime);
+          continue;
+        } else if (!Array.isArray(segment)) {
+          const start2 = segment.at === void 0 ? currentTime : resolveTime(segment.at);
+          if ("sequence" in segment) {
+            prevTime = currentTime = start2;
+            currentTime = resolveSequence(segment.sequence, start2);
+            prevTime = start2;
+            sequenceEnd = Math.max(sequenceEnd, currentTime);
+          } else {
+            timeLabels.set(segment.name, start2);
+          }
+          continue;
+        }
+        let [subject, keyframes2, transition = {}] = segment;
+        if (transition.at !== void 0) {
+          currentTime = resolveTime(transition.at);
+        }
+        let maxDuration2 = 0;
+        const resolveValueSequence = /* @__PURE__ */ __name((valueKeyframes, valueTransition, valueSequence, elementIndex = 0, numSubjects = 0) => {
+          const valueKeyframesAsList = keyframesAsList(valueKeyframes);
+          const { delay: delay2 = 0, times = defaultOffset(valueKeyframesAsList), type = defaultTransition.type || "keyframes", repeat, repeatType, repeatDelay = 0, ...remainingTransition } = valueTransition;
+          let { ease: ease2 = defaultTransition.ease || "easeOut", duration } = valueTransition;
+          valueSequence.mixer || (valueSequence.mixer = valueTransition.mixer);
+          const calculatedDelay = typeof delay2 === "function" ? delay2(elementIndex, numSubjects) : delay2;
+          const numKeyframes = valueKeyframesAsList.length;
+          const createGenerator = isGenerator(type) ? type : generators?.[type || "keyframes"];
+          if (numKeyframes <= 2 && createGenerator) {
+            let absoluteDelta = 100;
+            if (numKeyframes === 2 && isNumberKeyframesArray(valueKeyframesAsList)) {
+              const delta = valueKeyframesAsList[1] - valueKeyframesAsList[0];
+              absoluteDelta = Math.abs(delta);
+            }
+            const springTransition = {
+              ...defaultTransition,
+              ...remainingTransition
+            };
+            if (duration !== void 0) {
+              springTransition.duration = secondsToMilliseconds(duration);
+            }
+            const springEasing = createGeneratorEasing(springTransition, absoluteDelta, createGenerator);
+            ease2 = springEasing.ease;
+            duration = springEasing.duration;
+          }
+          duration ?? (duration = defaultDuration2);
+          const startTime = currentTime + calculatedDelay;
+          if (times.length === 1 && times[0] === 0) {
+            times[1] = 1;
+          }
+          const remainder = times.length - valueKeyframesAsList.length;
+          remainder > 0 && fillOffset(times, remainder);
+          valueKeyframesAsList.length === 1 && valueKeyframesAsList.unshift(null);
+          if (repeat) {
+            typeof process !== "undefined" && false;
+          }
+          if (repeat && repeat < MAX_REPEAT) {
+            const repeatDelayUnits = duration > 0 ? repeatDelay / duration : 0;
+            duration = calculateRepeatDuration(duration, repeat, repeatDelay);
+            const originalKeyframes = [...valueKeyframesAsList];
+            const originalTimes = [...times];
+            ease2 = Array.isArray(ease2) ? [...ease2] : [ease2];
+            const originalEase = [...ease2];
+            const isFlipping = repeatType === "reverse" || repeatType === "mirror";
+            let flippedKeyframes = originalKeyframes;
+            let flippedEases = originalEase;
+            if (isFlipping) {
+              flippedKeyframes = [...originalKeyframes].reverse();
+              if (repeatType === "reverse") {
+                flippedEases = [...originalEase].reverse().map((e) => typeof e === "function" ? reverseEasing(e) : e);
+              }
+            }
+            for (let repeatIndex = 0; repeatIndex < repeat; repeatIndex++) {
+              const isFlipped = isFlipping && repeatIndex % 2 === 0;
+              const iterKeyframes = isFlipped ? flippedKeyframes : originalKeyframes;
+              const iterEase = isFlipped ? flippedEases : originalEase;
+              const iterStartOffset = (repeatIndex + 1) * (1 + repeatDelayUnits);
+              if (repeatDelayUnits > 0) {
+                valueKeyframesAsList.push(valueKeyframesAsList[valueKeyframesAsList.length - 1]);
+                times.push(iterStartOffset);
+                ease2.push("linear");
+              }
+              valueKeyframesAsList.push(...iterKeyframes);
+              for (let keyframeIndex = 0; keyframeIndex < iterKeyframes.length; keyframeIndex++) {
+                times.push(originalTimes[keyframeIndex] + iterStartOffset);
+                ease2.push(keyframeIndex === 0 ? "linear" : getEasingForSegment(iterEase, keyframeIndex - 1));
+              }
+            }
+            normalizeTimes(times, repeat, repeatDelayUnits);
+          }
+          const targetTime = startTime + duration;
+          addKeyframes(valueSequence, valueKeyframesAsList, ease2, times, startTime, targetTime);
+          maxDuration2 = Math.max(calculatedDelay + duration, maxDuration2);
+          totalDuration = Math.max(targetTime, totalDuration);
+        }, "resolveValueSequence");
+        if (isMotionValue(subject)) {
+          const subjectSequence = getSubjectSequence(subject, sequences);
+          resolveValueSequence(keyframes2, transition, getValueSequence("default", subjectSequence));
+        } else {
+          const subjects = resolveSubjects(subject, keyframes2, scope, elementCache);
+          const numSubjects = subjects.length;
+          for (let subjectIndex = 0; subjectIndex < numSubjects; subjectIndex++) {
+            keyframes2 = keyframes2;
+            transition = transition;
+            const thisSubject = subjects[subjectIndex];
+            const subjectSequence = getSubjectSequence(thisSubject, sequences);
+            for (const key4 in keyframes2) {
+              resolveValueSequence(keyframes2[key4], getValueTransition2(transition, key4), getValueSequence(key4, subjectSequence), subjectIndex, numSubjects);
+            }
+          }
+        }
+        prevTime = currentTime;
+        currentTime += maxDuration2;
+        sequenceEnd = Math.max(sequenceEnd, currentTime);
+      }
+      return sequenceEnd;
+    }, "resolveSequence");
+    resolveSequence(sequence, 0);
+    if (info) {
+      info.duration = totalDuration;
+      info.labels = timeLabels;
+    }
+    const { type: _type, ...remainingDefaultTransition } = defaultTransition;
+    sequences.forEach((valueSequences, element) => {
+      for (const key4 in valueSequences) {
+        const valueSequence = valueSequences[key4];
+        valueSequence.sort(compareByTime);
+        const keyframes2 = [];
+        const valueOffset = [];
+        const valueEasing = [];
+        for (let i = 0; i < valueSequence.length; i++) {
+          const { at: at3, value: value2, easing } = valueSequence[i];
+          keyframes2.push(value2);
+          valueOffset.push(progress(0, totalDuration, at3));
+          valueEasing.push(easing || "easeOut");
+        }
+        if (valueOffset[0] !== 0) {
+          valueOffset.unshift(0);
+          keyframes2.unshift(keyframes2[0]);
+          valueEasing.unshift(defaultSegmentEasing);
+        }
+        if (valueOffset[valueOffset.length - 1] !== 1) {
+          valueOffset.push(1);
+          keyframes2.push(null);
+        }
+        if (!animationDefinitions.has(element)) {
+          animationDefinitions.set(element, {
+            keyframes: {},
+            transition: {}
+          });
+        }
+        const definition = animationDefinitions.get(element);
+        definition.keyframes[key4] = keyframes2;
+        definition.transition[key4] = {
+          ...remainingDefaultTransition,
+          duration: totalDuration,
+          ease: valueEasing,
+          times: valueOffset,
+          mixer: valueSequence.mixer || defaultTransition.mixer,
+          ...sequenceTransition
+        };
+      }
+    });
+    return animationDefinitions;
+  }
+  function getSubjectSequence(subject, sequences) {
+    !sequences.has(subject) && sequences.set(subject, {});
+    return sequences.get(subject);
+  }
+  function getValueSequence(name2, sequences) {
+    if (!sequences[name2])
+      sequences[name2] = [];
+    return sequences[name2];
+  }
+  function keyframesAsList(keyframes2) {
+    return Array.isArray(keyframes2) ? keyframes2 : [keyframes2];
+  }
+  function getValueTransition2(transition, key4) {
+    return transition && transition[key4] ? {
+      ...transition,
+      ...transition[key4]
+    } : { ...transition };
+  }
+  var defaultSegmentEasing, MAX_REPEAT, isNumber, isNumberKeyframesArray;
+  var init_create = __esm({
+    "node_modules/framer-motion/dist/es/animation/sequence/create.mjs"() {
+      init_es2();
+      init_es();
+      init_resolve_subjects();
+      init_calc_repeat_duration();
+      init_calc_time();
+      init_edit();
+      init_normalize_times();
+      init_sort();
+      defaultSegmentEasing = "easeInOut";
+      MAX_REPEAT = 20;
+      __name(createAnimationsFromSequence, "createAnimationsFromSequence");
+      __name(getSubjectSequence, "getSubjectSequence");
+      __name(getValueSequence, "getValueSequence");
+      __name(keyframesAsList, "keyframesAsList");
+      __name(getValueTransition2, "getValueTransition");
+      isNumber = /* @__PURE__ */ __name((keyframe) => typeof keyframe === "number", "isNumber");
+      isNumberKeyframesArray = /* @__PURE__ */ __name((keyframes2) => keyframes2.every(isNumber), "isNumberKeyframesArray");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/animate/subject.mjs
+  function isSingleValue(subject, keyframes2) {
+    return isMotionValue(subject) || typeof subject === "number" || typeof subject === "string" && !isDOMKeyframes(keyframes2);
+  }
+  function animateSubject(subject, keyframes2, options, scope, animationRef) {
+    const animations = [];
+    if (isSingleValue(subject, keyframes2)) {
+      animations.push(animateSingleValue(subject, isDOMKeyframes(keyframes2) ? keyframes2.default || keyframes2 : keyframes2, options ? options.default || options : options));
+    } else {
+      if (subject == null) {
+        return animations;
+      }
+      const subjects = resolveSubjects(subject, keyframes2, scope);
+      const numSubjects = subjects.length;
+      const ref2 = animationRef || {};
+      for (let i = 0; i < numSubjects; i++) {
+        const thisSubject = subjects[i];
+        const transition = typeof options?.delay === "function" ? { ...options, delay: options.delay(i, numSubjects) } : options;
+        if (thisSubject instanceof Element) {
+          animations.push(...animateElement(thisSubject, keyframes2, transition, void 0, ref2));
+        } else {
+          animations.push(...animateEffectSubject(findEffect(thisSubject) ?? propEffect, thisSubject, keyframes2, transition, void 0, ref2));
+        }
+      }
+      animationRef || ref2.animation?.start();
+    }
+    return animations;
+  }
+  var init_subject = __esm({
+    "node_modules/framer-motion/dist/es/animation/animate/subject.mjs"() {
+      init_es2();
+      init_is_dom_keyframes();
+      init_resolve_subjects();
+      __name(isSingleValue, "isSingleValue");
+      __name(animateSubject, "animateSubject");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/animate/sequence.mjs
+  function animateSequence(sequence, options, scope, info) {
+    const animations = [];
+    const processedSequence = sequence.map((segment) => {
+      if (Array.isArray(segment) && typeof segment[0] === "function") {
+        const callback = segment[0];
+        const mv = motionValue(0);
+        mv.on("change", callback);
+        if (segment.length === 1) {
+          return [mv, [0, 1]];
+        } else if (segment.length === 2) {
+          return [mv, [0, 1], segment[1]];
+        } else {
+          return [mv, segment[1], segment[2]];
+        }
+      }
+      return segment;
+    });
+    const animationDefinitions = createAnimationsFromSequence(processedSequence, options, scope, { spring }, info);
+    const reduceMotion = options?.reduceMotion ?? options?.defaultTransition?.reduceMotion;
+    const ref2 = {};
+    animationDefinitions.forEach(({ keyframes: keyframes2, transition }, subject) => {
+      animations.push(...animateSubject(subject, keyframes2, {
+        ...transition,
+        reduceMotion
+      }, void 0, ref2));
+    });
+    ref2.animation?.start();
+    return animations;
+  }
+  var init_sequence = __esm({
+    "node_modules/framer-motion/dist/es/animation/animate/sequence.mjs"() {
+      init_es2();
+      init_create();
+      init_subject();
+      __name(animateSequence, "animateSequence");
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/timeline/index.mjs
+  function inRepeat({ repeat = 0, repeatDelay = 0, repeatType = "loop", delay: delay2 = 0 }, duration, time2, index) {
+    const cycle = duration + repeatDelay;
+    const isSplit = index === void 0;
+    if (isSplit) {
+      const t = Math.max(0, time2 - delay2);
+      index = cycle && t > 0 ? Math.min(repeat, Math.ceil(t / cycle - 1e-9) - 1) : 0;
+      time2 = Math.min(t - index * cycle, duration);
+    }
+    if (repeatType !== "loop" && index % 2)
+      time2 = duration - time2;
+    return [index, isSplit ? time2 : delay2 + index * cycle + time2];
+  }
+  function withAt(segment, at3) {
+    const copy = [...segment];
+    const i = typeof copy[0] === "function" ? Math.max(1, copy.length - 1) : 2;
+    copy[i] = { ...copy[i], at: at3 };
+    return copy;
+  }
+  function rewind(animation) {
+    animation.pause();
+    animation.time = 0;
+    animation.stop();
+  }
+  var markerId, label, _Timeline, Timeline;
+  var init_timeline = __esm({
+    "node_modules/framer-motion/dist/es/animation/timeline/index.mjs"() {
+      init_es2();
+      init_es();
+      init_sequence();
+      init_calc_time();
+      markerId = 0;
+      __name(inRepeat, "inRepeat");
+      __name(withAt, "withAt");
+      label = /* @__PURE__ */ __name((name2, at3) => at3 === void 0 ? name2 : { name: name2, at: at3 }, "label");
+      __name(rewind, "rewind");
+      _Timeline = class _Timeline {
+        /**
+         * `animations` are already running animations of `items`, as
+         * animate() makes them. The timeline plays these until it's first
+         * changed, so it costs nothing over the animations themselves until
+         * then.
+         */
+        constructor(items = [], options = {}, animations) {
+          this.options = options;
+          this.entries = [];
+          this.repeatIndex = 0;
+          this.prevTime = 0;
+          this.markers = [];
+          this.labels = /* @__PURE__ */ new Map();
+          this.totalDuration = 0;
+          this.isDirty = false;
+          this.isDone = false;
+          this.isRebuilding = false;
+          this.playbackSpeed = 1;
+          this.motionScope = activeScope.current;
+          this.isKilled = false;
+          this.isWrapped = false;
+          this.stop = () => {
+            this.flush();
+            this.group?.stop();
+          };
+          supportPlayback();
+          this.isPaused = options.autoplay === false;
+          this.newFinished();
+          items.forEach((item) => this.add(item));
+          if (animations) {
+            this.isDirty = false;
+            this.isWrapped = true;
+            this.group = new GroupAnimationWithThen(animations);
+            this.watch();
+          } else {
+            this.invalidate();
+            this.flush();
+          }
+        }
+        /**
+         * Add a segment, label or timeline. `at` overrides any `at` already
+         * on the segment. The item itself is the handle for `move()` and
+         * `remove()`.
+         */
+        add(item, at3) {
+          if (item instanceof _Timeline)
+            item.adopt(this);
+          return this.push({ item, at: at3 });
+        }
+        /**
+         * Fire a callback when the playhead crosses `at`, in either direction.
+         * It receives the direction: 1 forwards, -1 backwards.
+         */
+        call(callback, at3) {
+          return this.push({
+            item: callback,
+            at: at3,
+            marker: { name: "_m" + markerId++, time: 0, callback }
+          });
+        }
+        /**
+         * Pause when the playhead reaches `at`.
+         */
+        addPause(at3, callback) {
+          return this.push({
+            item: callback || {},
+            at: at3,
+            marker: { name: "_m" + markerId++, time: 0, callback, pause: true }
+          });
+        }
+        /**
+         * Change where an item starts.
+         */
+        move(item, at3) {
+          this.entries.forEach((entry) => {
+            if (entry.item === item)
+              entry.at = at3;
+          });
+          return this.invalidate();
+        }
+        /**
+         * Remove a segment, label, callback or timeline.
+         */
+        remove(item) {
+          if (item instanceof _Timeline)
+            item.parent = void 0;
+          this.entries = this.entries.filter((entry) => entry.item !== item);
+          return this.invalidate();
+        }
+        clear() {
+          this.entries = [];
+          return this.invalidate();
+        }
+        /**
+         * The time of a label in seconds, or `undefined` if there's no label
+         * with this name.
+         */
+        getLabelTime(name2) {
+          this.flush();
+          return this.labels.get(name2);
+        }
+        /**
+         * Jump to a time in seconds or a label.
+         */
+        seek(position) {
+          this.time = this.resolve(position);
+          return this;
+        }
+        /**
+         * Play forwards or backwards to a time or label, then pause there.
+         */
+        playTo(position) {
+          const stopAt = this.resolve(position);
+          const duration = this.iterationDuration;
+          const time2 = this.time;
+          const [index] = inRepeat(this.options, duration, time2);
+          const target = inRepeat(this.options, duration, stopAt, index)[1];
+          const speed = Math.abs(this.speed);
+          this.speed = target < time2 ? -speed : speed;
+          this.stopAt = stopAt;
+          this.clock || this.invalidate();
+          this.play();
+          return this;
+        }
+        reverse() {
+          this.speed = -this.speed;
+          this.play();
+          return this;
+        }
+        get progress() {
+          return this.duration ? this.time / this.duration : 0;
+        }
+        set progress(progress2) {
+          this.time = progress2 * this.duration;
+        }
+        get time() {
+          return this.active()?.time ?? 0;
+        }
+        set time(time2) {
+          this.flush();
+          this.prevTime = time2;
+          this.group && (this.group.time = time2);
+          this.repeatIndex = this.currentRepeat();
+        }
+        get speed() {
+          return this.playbackSpeed;
+        }
+        set speed(speed) {
+          this.playbackSpeed = speed;
+          this.group && (this.group.speed = speed);
+        }
+        get duration() {
+          this.flush();
+          return this.isWrapped ? this.group.duration : this.totalDuration;
+        }
+        get iterationDuration() {
+          this.flush();
+          return this.isWrapped ? this.group.iterationDuration : this.totalDuration;
+        }
+        get state() {
+          return this.active()?.state ?? "idle";
+        }
+        get startTime() {
+          return this.active()?.startTime ?? null;
+        }
+        play() {
+          this.flush();
+          this.isPaused = false;
+          this.group?.play();
+          if (this.isDone) {
+            this.newFinished();
+            this.watch();
+          }
+        }
+        pause() {
+          this.flush();
+          this.isPaused = true;
+          this.group?.pause();
+        }
+        cancel() {
+          this.flush();
+          this.group?.cancel();
+        }
+        complete() {
+          this.flush();
+          this.group?.complete();
+        }
+        attachTimeline(timeline) {
+          supportTimelines();
+          this.flush();
+          this.scrollTimeline = timeline;
+          this.detachScroll = this.group?.attachTimeline(timeline);
+          return () => {
+            this.scrollTimeline = void 0;
+            this.detachScroll?.();
+          };
+        }
+        then(onResolve, onReject) {
+          return this.finished.then(onResolve, onReject);
+        }
+        /**
+         * The current animations, if any are running. Skipped animations
+         * (skipAnimations, reduced motion) can leave the group empty.
+         */
+        active() {
+          this.flush();
+          return this.group?.animations.length ? this.group : void 0;
+        }
+        push(entry) {
+          this.entries.push(entry);
+          return this.invalidate();
+        }
+        /**
+         * Schedule a rebuild. A nested timeline passes changes up, as it's
+         * built as part of its parent.
+         */
+        invalidate() {
+          if (this.parent) {
+            this.parent.invalidate();
+          } else if (!this.isDirty) {
+            this.isDirty = true;
+            queueMicrotask(() => this.flush());
+          }
+          return this;
+        }
+        /**
+         * Apply pending changes now, so reads straight after a change
+         * reflect it.
+         */
+        flush() {
+          this.isDirty && !this.parent && !this.isKilled && this.build();
+        }
+        adopt(parent) {
+          if (this.group) {
+            rewind(this.group);
+            this.group = void 0;
+          }
+          this.isDirty = false;
+          this.parent = parent;
+        }
+        build() {
+          const prevDuration = this.isWrapped ? this.group.iterationDuration : this.totalDuration;
+          this.isDirty = false;
+          this.isWrapped = false;
+          const prev = this.group;
+          let time2 = 0;
+          if (prev) {
+            this.isRebuilding = true;
+            if (this.scrollTimeline) {
+              this.detachScroll?.();
+              prev.cancel();
+            } else {
+              time2 = prev.animations.length ? prev.time : 0;
+              rewind(prev);
+            }
+            this.isRebuilding = false;
+          }
+          const { defaultTransition, onComplete, onUpdate, onRepeat, onReverseComplete, autoplay, scope, ...options } = this.options;
+          const playback = {};
+          if (scope?.reduceMotion !== void 0) {
+            playback.reduceMotion = scope.reduceMotion;
+          }
+          if (scope?.skipAnimations !== void 0) {
+            playback.skipAnimations = scope.skipAnimations;
+          }
+          Object.assign(playback, options);
+          const markers = /* @__PURE__ */ new Map();
+          const info = {};
+          const prevScope = activeScope.current;
+          activeScope.current = this.motionScope;
+          let animations;
+          try {
+            animations = animateSequence(this.toSequence(markers), { defaultTransition, ...playback }, scope, info);
+          } finally {
+            activeScope.current = prevScope;
+          }
+          const labels2 = info.labels;
+          let duration = playback.duration ?? info.duration;
+          const scale2 = info.duration ? duration / info.duration : 1;
+          labels2.forEach((time3, name2) => labels2.set(name2, time3 * scale2));
+          this.markers = [];
+          markers.forEach((marker, name2) => {
+            marker.time = labels2.get(name2);
+            labels2.delete(name2);
+            duration = Math.max(duration, marker.time);
+            this.markers.push(marker);
+          });
+          this.markers.sort((a, b) => a.time - b.time);
+          this.labels = labels2;
+          this.totalDuration = duration;
+          this.clock = this.clockAnimation = void 0;
+          if (this.markers.length || this.stopAt !== void 0 || onUpdate || onRepeat) {
+            const clock2 = this.clock = motionValue(0);
+            clock2.on("change", (t) => clock2 === this.clock && this.onClock(t));
+            animations.unshift(this.clockAnimation = animateSingleValue(clock2, [0, duration], {
+              ...playback,
+              duration,
+              ease: "linear"
+            }));
+          }
+          const group = this.group = new GroupAnimationWithThen(animations);
+          const { delay: delay2 = 0, repeat = 0, repeatDelay = 0 } = this.options;
+          const [index, position] = inRepeat(this.options, prevDuration, time2);
+          if (time2 > delay2) {
+            time2 = inRepeat(this.options, duration, Math.min(position, duration), index)[1];
+          }
+          if (this.isDone && time2 < delay2 + (repeat + 1) * (duration + repeatDelay) - repeatDelay) {
+            this.newFinished();
+          }
+          if (this.scrollTimeline) {
+            this.detachScroll = group.attachTimeline(this.scrollTimeline);
+          } else {
+            group.speed = this.playbackSpeed;
+            if (this.isPaused)
+              group.pause();
+            if (time2)
+              group.time = time2;
+          }
+          this.repeatIndex = this.currentRepeat();
+          this.prevTime = time2 || -1;
+          this.watch();
+        }
+        toSequence(markers) {
+          return this.entries.map(({ item, at: at3, marker }) => {
+            if (marker) {
+              markers.set(marker.name, marker);
+              return label(marker.name, at3);
+            }
+            if (item instanceof _Timeline) {
+              return { sequence: item.toSequence(markers), at: at3 };
+            }
+            if (typeof item === "string")
+              return label(item, at3);
+            if (at3 === void 0)
+              return item;
+            return Array.isArray(item) ? withAt(item, at3) : { ...item, at: at3 };
+          });
+        }
+        resolve(position) {
+          this.flush();
+          return typeof position === "number" ? position : calcLabelTime(position, this.labels) ?? this.time;
+        }
+        /**
+         * The repeat the clock is in, from its time across all repeats.
+         */
+        currentRepeat() {
+          return inRepeat(this.options, this.totalDuration, this.clockAnimation?.time ?? 0)[0];
+        }
+        onClock(time2) {
+          let prevTime = this.prevTime;
+          this.prevTime = time2;
+          if (this.isRebuilding)
+            return;
+          const { onUpdate, onRepeat, repeatType = "loop" } = this.options;
+          onUpdate?.(time2);
+          const repeatIndex = this.currentRepeat();
+          const step = repeatIndex > this.repeatIndex ? 1 : -1;
+          while (repeatIndex !== this.repeatIndex) {
+            const isForward = this.speed > 0 === (repeatType === "loop" || !(this.repeatIndex % 2));
+            const edge = isForward ? this.totalDuration : 0;
+            if (this.cross(prevTime, edge))
+              return;
+            this.repeatIndex += step;
+            onRepeat?.();
+            prevTime = repeatType === "loop" ? isForward ? -1 : Infinity : edge;
+          }
+          this.cross(prevTime, time2);
+        }
+        /**
+         * Fire markers between two playhead times. Returns `true` if it
+         * paused.
+         */
+        cross(from, to) {
+          if (from === to)
+            return;
+          const isForward = to > from;
+          const crossed = /* @__PURE__ */ __name((t) => isForward ? t > from && t <= to : t < from && t >= to, "crossed");
+          if (this.stopAt !== void 0 && crossed(this.stopAt)) {
+            to = this.stopAt;
+          }
+          const markers = isForward ? this.markers : [...this.markers].reverse();
+          for (const marker of markers) {
+            if (!crossed(marker.time))
+              continue;
+            marker.callback?.(isForward ? 1 : -1);
+            if (marker.pause)
+              return this.pauseAt(marker.time);
+          }
+          if (this.stopAt !== void 0 && crossed(this.stopAt)) {
+            this.pauseAt(this.stopAt);
+            this.stopAt = void 0;
+            return true;
+          }
+        }
+        /**
+         * Pause at a playhead position in the current repeat.
+         */
+        pauseAt(position) {
+          this.pause();
+          this.time = inRepeat(this.options, this.totalDuration, position, this.repeatIndex)[1];
+          return true;
+        }
+        watch() {
+          const group = this.group;
+          group.finished.then(() => {
+            if (group !== this.group || this.isDone)
+              return;
+            this.isDone = true;
+            const { onComplete, onReverseComplete } = this.options;
+            const callback = this.speed < 0 && onReverseComplete || onComplete;
+            const resolve3 = this.resolveFinished;
+            callback?.();
+            resolve3();
+          });
+        }
+        newFinished() {
+          this.isDone = false;
+          this.finished = new Promise((resolve3) => {
+            this.resolveFinished = resolve3;
+          });
+          const { scope } = this.options;
+          const remove2 = this.motionScope?.add(() => {
+            this.isKilled = true;
+            this.stop();
+          });
+          scope?.animations.push(this);
+          this.finished.then(() => {
+            remove2?.();
+            scope && removeItem(scope.animations, this);
+          });
+        }
+      };
+      __name(_Timeline, "Timeline");
+      Timeline = _Timeline;
+    }
+  });
+
+  // node_modules/framer-motion/dist/es/animation/animate/index.mjs
+  function isSequence(value2) {
+    return Array.isArray(value2) && value2.some((item) => Array.isArray(item) || item?.sequence);
+  }
+  function createScopedAnimate(options = {}) {
+    const { scope, reduceMotion, skipAnimations } = options;
+    function scopedAnimate(subjectOrSequence, optionsOrKeyframes, options2) {
+      const scopeTransition = activeScope.current?.transition;
+      const inherited = {};
+      if (reduceMotion !== void 0)
+        inherited.reduceMotion = reduceMotion;
+      if (skipAnimations !== void 0)
+        inherited.skipAnimations = skipAnimations;
+      let timeline;
+      if (isSequence(subjectOrSequence)) {
+        const sequenceOptions = {
+          ...inherited,
+          ...optionsOrKeyframes,
+          scope
+        };
+        if (scopeTransition) {
+          sequenceOptions.defaultTransition = {
+            ...scopeTransition,
+            ...sequenceOptions.defaultTransition
+          };
+        }
+        sequenceOptions.reduceMotion = optionsOrKeyframes?.reduceMotion ?? sequenceOptions.defaultTransition?.reduceMotion ?? reduceMotion;
+        timeline = new Timeline(subjectOrSequence, sequenceOptions);
+      } else {
+        const { onComplete, ...rest } = options2 || {};
+        const transition = {
+          ...inherited,
+          ...scopeTransition,
+          ...rest
+        };
+        const { onUpdate } = rest;
+        const segment = typeof subjectOrSequence === "number" || typeof subjectOrSequence === "string" && (typeof optionsOrKeyframes === "string" || Array.isArray(optionsOrKeyframes)) ? [
+          onUpdate || (() => {
+          }),
+          Array.isArray(optionsOrKeyframes) ? optionsOrKeyframes : [subjectOrSequence, optionsOrKeyframes],
+          { ...transition, onUpdate: void 0 }
+        ] : [subjectOrSequence, optionsOrKeyframes, transition];
+        timeline = new Timeline([segment], { ...inherited, onComplete, scope }, animateSubject(subjectOrSequence, optionsOrKeyframes, transition, scope));
+      }
+      return timeline;
+    }
+    __name(scopedAnimate, "scopedAnimate");
+    return scopedAnimate;
+  }
+  var animate;
+  var init_animate = __esm({
+    "node_modules/framer-motion/dist/es/animation/animate/index.mjs"() {
+      init_es2();
+      init_timeline();
+      init_subject();
+      __name(isSequence, "isSequence");
+      __name(createScopedAnimate, "createScopedAnimate");
+      animate = /* @__PURE__ */ Object.assign(
+        /* @__PURE__ */ createScopedAnimate(),
+        {
+          /**
+           * Register an effect so `animate()` can animate the subjects it
+           * claims, for instance `animate.addEffect(threeEffect)`. The most
+           * recently added effect is tested first. DOM elements are always
+           * animated directly.
+           */
+          addEffect,
+          removeEffect
+        }
+      );
     }
   });
 
@@ -19606,6 +21109,7 @@ Component that was made reactive: `,
     "node_modules/framer-motion/dist/es/dom.mjs"() {
       init_es2();
       init_es();
+      init_animate();
       init_viewport();
     }
   });
@@ -20007,8 +21511,8 @@ Component that was made reactive: `,
       AnimationFeature = (_a3 = class extends Feature {
         constructor(state) {
           super(state);
-          const ve = state.visualElement;
-          ve.animationState ||= createAnimationState(ve);
+          const ve2 = state.visualElement;
+          ve2.animationState ||= createAnimationState(ve2);
         }
         updateAnimationControlsSubscription() {
           const { animate: animate2 } = this.state.options;
@@ -20781,8 +22285,8 @@ Component that was made reactive: `,
       max: resolvePointElastic(dragElastic, maxLabel)
     };
   }
-  function resolvePointElastic(dragElastic, label2) {
-    return typeof dragElastic === "number" ? dragElastic : dragElastic[label2] || 0;
+  function resolvePointElastic(dragElastic, label3) {
+    return typeof dragElastic === "number" ? dragElastic : dragElastic[label3] || 0;
   }
   function calcViewportConstraints(layoutBox, constraintsBox) {
     return {
@@ -22191,7 +23695,7 @@ Component that was made reactive: `,
     }))), "n");
     return n.displayName = e, n;
   }
-  var z, B, V, J, Y, ne, re, ie, X, ae, we, Te, Ee, De, Ge, Qe, rt, it, at2, ot, Bt, en, tn, nn, rn, an, on, sn, cn, un;
+  var z, B, V, J, Y, ne, re, ie, X, ae, ge, _e, ve, we, Te, Ee, De, Ge, Qe, rt, it, at2, ot, Bt, en, tn, nn, rn, an, on, sn, cn, un;
   var init_miuix_vue = __esm({
     "node_modules/miuix-vue/dist/miuix-vue.js"() {
       init_vue_runtime_esm_bundler();
@@ -22310,6 +23814,252 @@ Component that was made reactive: `,
             "animate",
             "transition"
           ])], 4));
+        }
+      });
+      ge = [
+        "aria-valuemin",
+        "aria-valuemax",
+        "aria-valuenow",
+        "aria-disabled",
+        "aria-orientation"
+      ];
+      _e = 1.127;
+      ve = /* @__PURE__ */ defineComponent({
+        name: "MiuixSlider",
+        __name: "Slider",
+        props: {
+          modelValue: { default: 0 },
+          min: { default: 0 },
+          max: { default: 100 },
+          step: { default: 0 },
+          disabled: {
+            type: Boolean,
+            default: false
+          },
+          orientation: { default: "horizontal" },
+          reverseDirection: {
+            type: Boolean,
+            default: false
+          },
+          showKeyPoints: {
+            type: Boolean,
+            default: false
+          },
+          keyPoints: { default: /* @__PURE__ */ __name(() => [], "default") },
+          magnetThreshold: { default: 0.02 }
+        },
+        emits: [
+          "update:modelValue",
+          "change",
+          "change-end"
+        ],
+        setup(t, { emit: r }) {
+          let i = t, s = r, c = ref(28), u = computed2(() => c.value / 2), d = computed2(() => u.value * 0.72), f = computed2(() => u.value - d.value), h2 = computed2(() => c.value / 7.5), y = computed2(() => d.value + u.value * 0.5), S = U(0.6, 987), C = {
+            duration: 0.15,
+            ease: [
+              0.4,
+              0,
+              0.2,
+              1
+            ]
+          }, w = U(0.9, 1755), E = U(0.96, 322), D = computed2(() => i.orientation === "vertical"), k = ref(null), A = ref(0), j = ref(false), M = ref(false), N = ref(false), L = null, R2 = null, z2 = computed2(() => Math.max(i.min, Math.min(i.max, i.modelValue))), B2 = computed2(() => i.max - i.min), V2 = computed2(() => {
+            if (i.step <= 0 || B2.value <= 0) return [];
+            let e = [], t2 = i.step * 1e-6;
+            for (let n = i.min; n <= i.max + t2; n += i.step) e.push(Math.max(0, Math.min(1, (n - i.min) / B2.value)));
+            return e;
+          }), H2 = computed2(() => !i.keyPoints || i.keyPoints.length === 0 || B2.value <= 0 ? [] : i.keyPoints.map((e) => Math.max(0, Math.min(1, (e - i.min) / B2.value)))), ee = computed2(() => H2.value.length > 0 ? H2.value : i.showKeyPoints ? V2.value : []), te = computed2(() => H2.value), W2 = motionValue(z2.value), G = ref(z2.value), K = W2.on("change", (e) => {
+            G.value = e;
+          }), q = null;
+          function J2(e, t2) {
+            q?.stop(), q = animate(W2, e, t2 ? w : E);
+          }
+          __name(J2, "J");
+          watch2(z2, (e) => J2(e, N.value)), watch2(N, (e) => J2(z2.value, e));
+          function Y2() {
+            if (!k.value) return;
+            let e = k.value.getBoundingClientRect();
+            A.value = D.value ? e.height : e.width, c.value = D.value ? e.width : e.height;
+          }
+          __name(Y2, "Y");
+          onMounted(() => {
+            k.value && (Y2(), typeof ResizeObserver < "u" && (R2 = new ResizeObserver(() => Y2()), R2.observe(k.value)));
+          }), onUnmounted(() => {
+            R2?.disconnect(), R2 = null, q?.stop(), K();
+          }), watch2(D, Y2);
+          let ne2 = computed2(() => B2.value <= 0 ? 0 : Math.max(0, Math.min(1, (G.value - i.min) / B2.value))), re2 = computed2(() => Math.max(0, A.value - 2 * u.value)), ie2 = computed2(() => {
+            let e = ne2.value;
+            return D.value ? i.reverseDirection ? e : 1 - e : i.reverseDirection ? 1 - e : e;
+          }), X2 = computed2(() => u.value + ie2.value * re2.value), ae2 = computed2(() => {
+            let e = X2.value;
+            return D.value ? {
+              left: "0",
+              right: "0",
+              top: "auto",
+              bottom: "0",
+              width: "auto",
+              height: `${Math.max(0, A.value - (e - u.value))}px`
+            } : i.reverseDirection ? {
+              top: "0",
+              bottom: "0",
+              left: `${Math.max(0, e - u.value)}px`,
+              right: "0",
+              width: "auto",
+              height: "auto"
+            } : {
+              top: "0",
+              bottom: "0",
+              left: "0",
+              right: "auto",
+              width: `${Math.min(A.value, e + u.value)}px`,
+              height: "auto"
+            };
+          }), oe = computed2(() => {
+            let e = X2.value, t2 = `${d.value * 2}px`;
+            return D.value ? {
+              left: `${f.value}px`,
+              top: `${e - d.value}px`,
+              width: t2,
+              height: t2
+            } : {
+              top: `${f.value}px`,
+              left: `${e - d.value}px`,
+              width: t2,
+              height: t2
+            };
+          }), se = computed2(() => i.disabled ? 1 : j.value || M.value || N.value ? _e : 1), ce = computed2(() => {
+            let e = ee.value;
+            if (e.length === 0) return [];
+            let t2 = [], n = re2.value, r2 = `${h2.value * 2}px`;
+            for (let a = 0; a < e.length; a++) {
+              let o = e[a], s2 = D.value ? i.reverseDirection ? o : 1 - o : i.reverseDirection ? 1 - o : o, c2 = u.value + s2 * n, l = D.value || i.reverseDirection ? c2 >= X2.value : c2 <= X2.value, d2 = D.value ? {
+                top: `${c2 - h2.value}px`,
+                left: "50%",
+                transform: "translateX(-50%)",
+                width: r2,
+                height: r2
+              } : {
+                left: `${c2 - h2.value}px`,
+                top: "50%",
+                transform: "translateY(-50%)",
+                width: r2,
+                height: r2
+              };
+              t2.push({
+                key: a,
+                style: d2,
+                selected: l
+              });
+            }
+            return t2;
+          });
+          function le(e) {
+            if (i.step <= 0) return e;
+            let t2 = Math.round((e - i.min) / i.step);
+            return i.min + t2 * i.step;
+          }
+          __name(le, "le");
+          function ue(e) {
+            let t2 = Math.max(0, Math.min(1, e)), n = i.min + t2 * B2.value;
+            if (i.step > 0) return Math.max(i.min, Math.min(i.max, le(n)));
+            let r2 = te.value;
+            if (r2.length > 0) {
+              let e2 = r2[0], n2 = Math.abs(e2 - t2);
+              for (let i2 = 1; i2 < r2.length; i2++) {
+                let a = r2[i2], o = Math.abs(a - t2);
+                o < n2 && (n2 = o, e2 = a);
+              }
+              if (n2 < i.magnetThreshold) return i.min + e2 * B2.value;
+            }
+            return n;
+          }
+          __name(ue, "ue");
+          function de(e) {
+            if (!k.value) return 0;
+            let t2 = k.value.getBoundingClientRect(), n = re2.value;
+            if (n <= 0) return 0;
+            let r2 = D.value ? e.clientY - t2.top - u.value : e.clientX - t2.left - u.value;
+            return Math.max(0, Math.min(1, r2 / n));
+          }
+          __name(de, "de");
+          function fe(e) {
+            let t2 = de(e), n = ue(D.value ? i.reverseDirection ? t2 : 1 - t2 : i.reverseDirection ? 1 - t2 : t2);
+            n !== i.modelValue && (s("update:modelValue", n), s("change", n));
+          }
+          __name(fe, "fe");
+          function pe(e) {
+            if (i.disabled || e.pointerType !== "mouse") {
+              M.value = false;
+              return;
+            }
+            if (!k.value) return;
+            let t2 = k.value.getBoundingClientRect(), n = D.value ? e.clientY - t2.top : e.clientX - t2.left;
+            M.value = Math.abs(n - X2.value) <= y.value;
+          }
+          __name(pe, "pe");
+          function me(e) {
+            i.disabled || (j.value = true, N.value = true, L = e.pointerId, e.currentTarget.setPointerCapture(e.pointerId), fe(e));
+          }
+          __name(me, "me");
+          function he(e) {
+            if (L === e.pointerId) {
+              fe(e);
+              return;
+            }
+            pe(e);
+          }
+          __name(he, "he");
+          function Z(e) {
+            L === e.pointerId && (j.value = false, N.value = false, L = null, e.currentTarget.releasePointerCapture(e.pointerId), pe(e), s("change-end"));
+          }
+          __name(Z, "Z");
+          function Q() {
+            M.value = false;
+          }
+          __name(Q, "Q");
+          return (t2, n) => (openBlock(), createElementBlock("div", {
+            ref_key: "trackRef",
+            ref: k,
+            role: "slider",
+            tabindex: "0",
+            class: normalizeClass(["m-slider", [`m-slider--${i.orientation}`, { "m-slider--disabled": i.disabled }]]),
+            "aria-valuemin": i.min,
+            "aria-valuemax": i.max,
+            "aria-valuenow": i.modelValue,
+            "aria-disabled": i.disabled,
+            "aria-orientation": i.orientation,
+            onPointerdown: me,
+            onPointermove: he,
+            onPointerup: Z,
+            onPointercancel: Z,
+            onPointerleave: Q
+          }, [
+            createBaseVNode("div", {
+              class: "m-slider__fill",
+              style: normalizeStyle(ae2.value)
+            }, null, 4),
+            createVNode(unref(Motion), {
+              class: "m-slider__drag-overlay",
+              initial: false,
+              animate: { opacity: N.value ? 0.044 : 0 },
+              transition: C
+            }, null, 8, ["animate"]),
+            (openBlock(true), createElementBlock(Fragment, null, renderList(ce.value, (e) => (openBlock(), createElementBlock("div", {
+              key: e.key,
+              class: normalizeClass(["m-slider__keypoint", { "m-slider__keypoint--selected": e.selected }]),
+              style: normalizeStyle(e.style)
+            }, null, 6))), 128)),
+            createVNode(unref(Motion), {
+              class: "m-slider__thumb",
+              initial: false,
+              style: normalizeStyle(oe.value),
+              animate: { scale: se.value },
+              transition: unref(S)
+            }, null, 8, [
+              "style",
+              "animate",
+              "transition"
+            ])
+          ], 42, ge));
         }
       });
       we = 21;
@@ -22963,11 +24713,11 @@ Component that was made reactive: `,
           s.before(host);
           s.dataset.nyPicker = "";
           const version2 = ref(0);
-          const label2 = s.getAttribute("aria-label") || s.labels?.[0]?.textContent.trim() || s.title || s.name || "选择";
+          const label3 = s.getAttribute("aria-label") || s.labels?.[0]?.textContent.trim() || s.title || s.name || "选择";
           const app = createApp({ render() {
             version2.value;
             const items = [...s.options].map((o) => ({ text: o.label || o.text, disabled: o.disabled || o.parentElement.disabled || o.hidden }));
-            return h(Choice, { items, index: s.selectedIndex, label: label2, disabled: s.matches(":disabled"), onSelect: /* @__PURE__ */ __name((i) => {
+            return h(Choice, { items, index: s.selectedIndex, label: label3, disabled: s.matches(":disabled"), onSelect: /* @__PURE__ */ __name((i) => {
               if (s.selectedIndex !== i) {
                 s.selectedIndex = i;
                 s.dispatchEvent(new Event("input", { bubbles: true }));
@@ -23157,13 +24907,13 @@ Component that was made reactive: `,
       }
       const estimate = timeline.some((t) => t?.reference);
       const manual = Object.keys(overrides.value).length > 0;
-      const label2 = estimate ? "含参考时间" : manual ? "已校正时间" : "课表时间";
+      const label3 = estimate ? "含参考时间" : manual ? "已校正时间" : "课表时间";
       const format = /* @__PURE__ */ __name((from, to) => [timeline[from]?.start, timeline[to]?.end].filter(Boolean).join("–") || "时间待定", "format");
       const setting = h("button", { type: "button", class: "clock-options", onClick: /* @__PURE__ */ __name(() => {
         draft.value = timeline.slice(1).map(({ section, start: start2, end }) => ({ section, start: start2, end }));
         message.value = "";
         editing.value = !editing.value;
-      }, "onClick") }, editing.value ? "取消校正" : label2 + " · 校正");
+      }, "onClick") }, editing.value ? "取消校正" : label3 + " · 校正");
       const save2 = /* @__PURE__ */ __name((reset) => {
         const next = {};
         if (!reset) {
@@ -23187,7 +24937,7 @@ Component that was made reactive: `,
         h("p", "按校区实际作息校正。仅改动的节次保存在本机，未改动的节次优先使用教务课表。"),
         ...draft.value.map((t, i) => h("div", { class: "time-row" }, [
           h("b", "第 " + (i + 1) + " 节"),
-          h(Choice, { label: "第" + (i + 1) + "节分段", index: t.section, items: parts.map((text3) => ({ text: text3 })), onSelect: /* @__PURE__ */ __name((i2) => t.section = i2, "onSelect") }),
+          h(Choice, { label: "第" + (i + 1) + "节分段", index: t.section, items: parts.map((text4) => ({ text: text4 })), onSelect: /* @__PURE__ */ __name((i2) => t.section = i2, "onSelect") }),
           ...["start", "end"].map((k, n) => h("input", { type: "time", "aria-label": "第" + (i + 1) + "节" + (n ? "下课" : "上课"), value: t[k], onInput: /* @__PURE__ */ __name((e) => t[k] = e.target.value, "onInput") }))
         ])),
         message.value ? h("p", { role: "alert" }, message.value) : null,
@@ -23236,9 +24986,9 @@ Component that was made reactive: `,
     const raw = String(value2 || "").replace(/[\r\n\t\u3000]+/g, " · ").replace(/ {2,}/g, " · ").trim();
     const slots = { room: [], teacher: [], name: [], weeks: [], more: [] };
     if (/(?:课程名称|任课教师|教师|地点|教室|课程名)\s*[:：]/.test(raw)) return { tagged: false, room: "", teacher: "", name: "", weeks: "", more: "" };
-    let remainder = raw.replace(suffix, (whole, v, label2) => {
-      const key4 = /教师|老师|授课人/.test(label2) ? "teacher" : /地点|教室|教学场所|场地/.test(label2) ? "room" : /^课程名/.test(label2) ? "name" : label2 === "周次" ? "weeks" : "more";
-      slots[key4].push(key4 === "more" ? label2 + " " + clean3(v) : clean3(v));
+    let remainder = raw.replace(suffix, (whole, v, label3) => {
+      const key4 = /教师|老师|授课人/.test(label3) ? "teacher" : /地点|教室|教学场所|场地/.test(label3) ? "room" : /^课程名/.test(label3) ? "name" : label3 === "周次" ? "weeks" : "more";
+      slots[key4].push(key4 === "more" ? label3 + " " + clean3(v) : clean3(v));
       return " ";
     });
     const weeks = [...remainder.matchAll(weekPattern)].map((m) => m[0].trim());
@@ -23248,8 +24998,8 @@ Component that was made reactive: `,
     const fragments = [];
     let cursor = 0;
     for (const match of body2.matchAll(postfix)) {
-      const label2 = match[1];
-      const key4 = /教师|老师|授课人/.test(label2) ? "teacher" : /地点|教室|教学场所|场地/.test(label2) ? "room" : "more";
+      const label3 = match[1];
+      const key4 = /教师|老师|授课人/.test(label3) ? "teacher" : /地点|教室|教学场所|场地/.test(label3) ? "room" : "more";
       let item = body2.slice(cursor, match.index);
       cursor = match.index + match[0].length;
       const fields3 = item.split(/[\n·]+/).map(clean3).filter(Boolean);
@@ -23263,14 +25013,14 @@ Component that was made reactive: `,
           item = end[1];
         }
       }
-      if (key4 === "more" && label2 === "学分") {
+      if (key4 === "more" && label3 === "学分") {
         const credit = item.match(/\d+(?:\.\d+)?$/);
         if (credit && credit.index) {
           fragments.push(item.slice(0, credit.index));
           item = credit[0];
         }
       }
-      if (item) slots[key4].push(key4 === "more" ? label2 + " " + item : item);
+      if (item) slots[key4].push(key4 === "more" ? label3 + " " + item : item);
     }
     fragments.push(body2.slice(cursor));
     const title = clean3(fragments.join(" ").replace(/^\d+[.、]\s*/, ""));
@@ -23341,8 +25091,8 @@ Component that was made reactive: `,
   });
 
   // src/course-list.js
-  function field(label2) {
-    const token = key3(label2).replace(/[:：*↕↑↓▲▼]/g, "").replace(/\((?:必填|周次|节次|中文|学分|星期)\)$/, "");
+  function field(label3) {
+    const token = key3(label3).replace(/[:：*↕↑↓▲▼]/g, "").replace(/\((?:必填|周次|节次|中文|学分|星期)\)$/, "");
     return Object.keys(definitions).find((name2) => definitions[name2].test(token));
   }
   function dayIndex(value2) {
@@ -23387,11 +25137,11 @@ Component that was made reactive: `,
       const data = probe2?.cells[index];
       const id2 = cell.id || data?.getAttribute("aria-describedby") || "";
       const keyName = id2.slice(id2.lastIndexOf("_") + 1);
-      const label2 = clean4(cellText(cell.querySelector(".ui-jqgrid-sortable") || cell)) || clean4(cell.title) || keyName;
+      const label3 = clean4(cellText(cell.querySelector(".ui-jqgrid-sortable") || cell)) || clean4(cell.title) || keyName;
       return {
         index,
-        label: label2,
-        name: field(label2) || field(keyName) || field(cell.dataset.field),
+        label: label3,
+        name: field(label3) || field(keyName) || field(cell.dataset.field),
         visible: !cell.hidden && cell.style.display !== "none" && data?.style.display !== "none" && getComputedStyle(cell).display !== "none" && !cell.matches(".hidden,.hide")
       };
     });
@@ -23412,10 +25162,10 @@ Component that was made reactive: `,
         for (const [i, col] of columns2.entries()) {
           const cell = tr.cells[i];
           if (!cell) continue;
-          const text3 = cellText(cell);
-          if (!text3 || /^[-—]+$/.test(text3)) continue;
-          if (col.name && col.visible) data[col.name] = text3;
-          else if (col.visible && col.label && !/操作|序号|选择|详情/.test(col.label) && cell.style.display !== "none" && !cell.querySelector("input,button")) data.extra.push([col.label, text3]);
+          const text4 = cellText(cell);
+          if (!text4 || /^[-—]+$/.test(text4)) continue;
+          if (col.name && col.visible) data[col.name] = text4;
+          else if (col.visible && col.label && !/操作|序号|选择|详情/.test(col.label) && cell.style.display !== "none" && !cell.querySelector("input,button")) data.extra.push([col.label, text4]);
         }
         if (!data.name || data.year && filterYear && !data.year.includes(filterYear)) continue;
         if (data.semester && filterTerm) {
@@ -23500,11 +25250,11 @@ Component that was made reactive: `,
     return null;
   }
   function parseDetails(raw) {
-    const text3 = raw.replace(/\u00a0/g, " ").trim();
-    const fields3 = [...text3.matchAll(inlineField)];
-    const record = { name: strip(text3.slice(0, fields3[0]?.index ?? text3.length)), extra: [] };
+    const text4 = raw.replace(/\u00a0/g, " ").trim();
+    const fields3 = [...text4.matchAll(inlineField)];
+    const record = { name: strip(text4.slice(0, fields3[0]?.index ?? text4.length)), extra: [] };
     for (const [i, m] of fields3.entries()) {
-      const value2 = strip(text3.slice(m.index + m[0].length, fields3[i + 1]?.index ?? text3.length));
+      const value2 = strip(text4.slice(m.index + m[0].length, fields3[i + 1]?.index ?? text4.length));
       const name2 = detailKeys[m[1]];
       if (!value2) continue;
       if (["assessment", "remark", "hours"].includes(name2)) record.extra.push([m[1], value2]);
@@ -23512,7 +25262,7 @@ Component that was made reactive: `,
       else if (record[name2] !== value2) record[name2] += "、" + value2;
     }
     if (!fields3.length) {
-      const lines = text3.split(/\n+/).map(strip).filter(Boolean);
+      const lines = text4.split(/\n+/).map(strip).filter(Boolean);
       record.name = lines.shift() || "";
       if (lines.length) record.extra.push(["补充信息", lines.join(" · ")]);
     }
@@ -23608,12 +25358,12 @@ Component that was made reactive: `,
         const title = event.title || event.name;
         const d = event.d ?? -1, from = event.from, to = event.to;
         const teacher = record.teacher || event.teacher, room = record.room || event.room;
-        const label2 = event.weeks || record.weeks;
-        const identity = JSON.stringify([key3(title), d, from, to, key3(label2), key3(teacher), key3(room), record.group, record.code]);
+        const label3 = event.weeks || record.weeks;
+        const identity = JSON.stringify([key3(title), d, from, to, key3(label3), key3(teacher), key3(room), record.group, record.code]);
         if (unique.has(identity)) return;
         unique.add(identity);
         const facts = [
-          ["周次", label2],
+          ["周次", label3],
           ["教师", teacher],
           ["教室", [record.campus, room].filter(Boolean).join(" ")],
           ["学分", record.credits],
@@ -23644,7 +25394,7 @@ Component that was made reactive: `,
         h("div", { class: "list-count" }, "课程安排 · " + entries2.length + " 条"),
         entries2.length ? h("div", { class: "agenda-list" }, h("table", { class: "day-table", "aria-label": "按星期排列的课表" }, [
           h("colgroup", [h("col", { class: "day-col" }), h("col", { class: "time-col" }), h("col")]),
-          h("thead", h("tr", ["星期", "时间", "课程详情"].map((label2) => h("th", { scope: "col" }, label2)))),
+          h("thead", h("tr", ["星期", "时间", "课程详情"].map((label3) => h("th", { scope: "col" }, label3)))),
           ...groups.map((group) => h("tbody", { key: group.d }, group.items.map((item, i) => h("tr", [
             i === 0 ? h("th", { scope: "rowgroup", rowspan: group.items.length, class: "day-key" }, [
               h("strong", group.d < 0 ? "其他课程" : days[group.d]),
@@ -23656,8 +25406,8 @@ Component that was made reactive: `,
             ]),
             h("td", { class: "lesson-details" }, h("div", { class: "lesson-inner", style: courseStyle(item.title) }, [
               h("strong", item.title),
-              h("div", { class: "lesson-fields" }, item.facts.map(([label2, value2]) => h("span", [
-                h("em", label2),
+              h("div", { class: "lesson-fields" }, item.facts.map(([label3, value2]) => h("span", [
+                h("em", label3),
                 value2
               ]))),
               ...item.links.map((el) => h("button", { type: "button", onClick: /* @__PURE__ */ __name(() => el.isConnected && el.click(), "onClick") }, clean4(el.textContent) || el.title || "课程详情"))
@@ -23879,15 +25629,15 @@ Component that was made reactive: `,
       ctx.fill();
     }
     __name(box, "box");
-    function text3(value2, x, y2, w, size = 18, weight = 450, color2 = ink2, align = "left") {
+    function text4(value2, x, y2, w, size = 18, weight = 450, color2 = ink2, align = "left") {
       if (!value2 || w <= 0) return;
       font(size, weight);
       ctx.fillStyle = color2;
       ctx.textAlign = align;
       ctx.fillText(String(value2), x, y2, w);
     }
-    __name(text3, "text");
-    function wrap(string, w, size, weight) {
+    __name(text4, "text");
+    function wrap2(string, w, size, weight) {
       font(size, weight);
       const result = [];
       let line = "";
@@ -23901,7 +25651,7 @@ Component that was made reactive: `,
       if (line) result.push(line);
       return result;
     }
-    __name(wrap, "wrap");
+    __name(wrap2, "wrap");
     const timing = scheduleEditor()(model);
     const count = Math.max(1, model.count, ...events.map((e) => e.to));
     const inner = W - 2 * margin, axis = 128, column = (inner - axis) / 7;
@@ -23916,18 +25666,18 @@ Component that was made reactive: `,
     const rowHeight = (bottom - top - 12 * (bands.length - 1)) / count;
     const y = /* @__PURE__ */ __name((p2) => top + (p2 - 1) * rowHeight + bands.filter((i) => i > 1 && i <= p2).length * 12, "y");
     box(margin, 47, 8, 42, blue, 4);
-    text3("个人课表", margin + 22, 67, 215, 35, 700);
-    text3(compact2([caption4, week ? "第 " + week + " 教学周" : "全部教学周"]), margin + 215, 70, 900, 21, 500, muted);
-    text3("南京邮电大学", W - margin, 67, 290, 22, 600, blue, "right");
+    text4("个人课表", margin + 22, 67, 215, 35, 700);
+    text4(compact2([caption4, week ? "第 " + week + " 教学周" : "全部教学周"]), margin + 215, 70, 900, 21, 500, muted);
+    text4("南京邮电大学", W - margin, 67, 290, 22, 600, blue, "right");
     box(margin, 105, inner, 52, "#e9f1fd", 11);
-    text3("节次 / 时间", margin + axis / 2, 131, axis - 8, 17, 600, muted, "center");
-    days2.forEach((d, i) => text3(d, margin + axis + column * (i + 0.5), 131, column - 12, 20, 600, ink2, "center"));
+    text4("节次 / 时间", margin + axis / 2, 131, axis - 8, 17, 600, muted, "center");
+    days2.forEach((d, i) => text4(d, margin + axis + column * (i + 0.5), 131, column - 12, 20, 600, ink2, "center"));
     for (let p2 = 1; p2 <= count; p2++) {
       const row = timing.timeline[p2], a = y(p2);
       if (bands.includes(p2) && p2 > 1) box(margin, a - 7, inner, 2, "#aabdd7");
       box(margin, a, axis - 5, rowHeight - 3, "#f0f4fa", 6);
-      text3((bands.includes(p2) ? timing.parts[row?.section] + "  " : "") + "第 " + p2 + " 节", margin + (axis - 5) / 2, a + rowHeight * 0.32, axis - 12, Math.min(17, rowHeight * 0.33), 650, ink2, "center");
-      text3(row?.start && row?.end ? row.start + "–" + row.end : "时间待定", margin + (axis - 5) / 2, a + rowHeight * 0.68, axis - 12, Math.min(16, rowHeight * 0.3), 500, muted, "center");
+      text4((bands.includes(p2) ? timing.parts[row?.section] + "  " : "") + "第 " + p2 + " 节", margin + (axis - 5) / 2, a + rowHeight * 0.32, axis - 12, Math.min(17, rowHeight * 0.33), 650, ink2, "center");
+      text4(row?.start && row?.end ? row.start + "–" + row.end : "时间待定", margin + (axis - 5) / 2, a + rowHeight * 0.68, axis - 12, Math.min(16, rowHeight * 0.3), 500, muted, "center");
       for (let i = 0; i < 7; i++) box(margin + axis + i * column + 2, a, column - 5, rowHeight - 3, "#f7f9fc", 5);
     }
     for (let d = 0; d < 7; d++) {
@@ -23964,9 +25714,9 @@ Component that was made reactive: `,
           let size = 22, lines, total;
           for (; size >= 8; size -= 0.5) {
             lines = [
-              ...wrap(e.title, usable, size, 650).map((t) => [t, size, 650]),
-              ...wrap(room, usable, size * 0.82, 500).map((t) => [t, size * 0.82, 500]),
-              ...wrap(e.weeks || "", usable, size * 0.76, 450).map((t) => [t, size * 0.76, 450])
+              ...wrap2(e.title, usable, size, 650).map((t) => [t, size, 650]),
+              ...wrap2(room, usable, size * 0.82, 500).map((t) => [t, size * 0.82, 500]),
+              ...wrap2(e.weeks || "", usable, size * 0.76, 450).map((t) => [t, size * 0.76, 450])
             ];
             total = lines.reduce((sum, line) => sum + line[1] * 1.26, 0);
             if (total <= height - 9) break;
@@ -23975,29 +25725,29 @@ Component that was made reactive: `,
           let cursor = a + (height - total * scale2) / 2;
           for (const [value2, fs, weight] of lines) {
             const lineHeight = fs * 1.26 * scale2;
-            text3(value2, left + 14, cursor + lineHeight / 2, usable, fs * scale2, weight, colors["--deep"]);
+            text4(value2, left + 14, cursor + lineHeight / 2, usable, fs * scale2, weight, colors["--deep"]);
             cursor += lineHeight;
           }
           ctx.restore();
         }
       });
     }
-    if (!events.length) text3("当前范围没有已排时间的课程", W / 2, (top + bottom) / 2, 600, 23, 500, muted, "center");
+    if (!events.length) text4("当前范围没有已排时间的课程", W / 2, (top + bottom) / 2, 600, 23, 500, muted, "center");
     if (extraRows) {
-      text3("其他课程", margin, bottom + 25, 170, 20, 650);
+      text4("其他课程", margin, bottom + 25, 170, 20, 650);
       const line = (extraHeight - 48) / extraRows;
       const unit = inner / extraCols;
       others2.forEach((row, i) => {
         const x = margin + i % extraCols * unit, center = bottom + 48 + (Math.floor(i / extraCols) + 0.5) * line;
         box(x, center - line * 0.45, unit - 6, line * 0.9, "#f1f5fa", 5);
-        text3(row[0], x + 12, center, unit * 0.39, Math.min(17, line * 0.62), 600);
-        text3(compact2(row.slice(1)), x + unit * 0.43, center, unit * 0.54, Math.min(16, line * 0.6), 450, muted);
+        text4(row[0], x + 12, center, unit * 0.39, Math.min(17, line * 0.62), 600);
+        text4(compact2(row.slice(1)), x + unit * 0.43, center, unit * 0.54, Math.min(16, line * 0.6), 450, muted);
       });
     }
     box(margin, H - 69, inner, 1.5, "#d7e0ed");
     const reference = timing.timeline.some((t) => t?.reference);
-    text3(compact2([events.length + " 条排课", others2.length ? "其他课程 " + others2.length + " 门" : "", reference ? "含参考时间，请以学校作息为准" : ""]), margin, H - 46, inner - 250, 15, 450, muted);
-    text3("1 / 1", W - margin, H - 46, 120, 16, 550, muted, "right");
+    text4(compact2([events.length + " 条排课", others2.length ? "其他课程 " + others2.length + " 门" : "", reference ? "含参考时间，请以学校作息为准" : ""]), margin, H - 46, inner - 250, 15, 450, muted);
+    text4("1 / 1", W - margin, H - 46, 120, 16, 550, muted, "right");
     return canvas2;
   }
   async function makePDF(canvas2) {
@@ -24100,11 +25850,11 @@ Component that was made reactive: `,
   });
 
   // src/extras.js
-  function indexFor(label2) {
-    if (/教师|老师/.test(label2)) return 1;
-    if (/地点|场地|教室/.test(label2)) return 2;
-    if (/周次|时间/.test(label2)) return 3;
-    if (/课程/.test(label2)) return 0;
+  function indexFor(label3) {
+    if (/教师|老师/.test(label3)) return 1;
+    if (/地点|场地|教室/.test(label3)) return 2;
+    if (/周次|时间/.test(label3)) return 3;
+    if (/课程/.test(label3)) return 0;
     return 4;
   }
   function parseLine(raw) {
@@ -24382,8 +26132,8 @@ Component that was made reactive: `,
           const el = part.querySelectorAll(selector3)[index];
           return tidy(el?.getAttribute(attribute) || el?.textContent);
         }, "named");
-        const selected = /* @__PURE__ */ __name((pattern) => labeledLines.find(([label2]) => pattern.test(label2))?.[1], "selected");
-        const details2 = labeledLines.filter(([label2]) => !/^(?:上课地点|场地|教室|教师|任课教师|上课时间|时间|节次|周次|节\/周)$/.test(label2));
+        const selected = /* @__PURE__ */ __name((pattern) => labeledLines.find(([label3]) => pattern.test(label3))?.[1], "selected");
+        const details2 = labeledLines.filter(([label3]) => !/^(?:上课地点|场地|教室|教师|任课教师|上课时间|时间|节次|周次|节\/周)$/.test(label3));
         output.push({
           title: course,
           full,
@@ -24444,7 +26194,7 @@ Component that was made reactive: `,
     let last2 = 0;
     for (let y = first; y < matrix.length; y++) {
       const line = matrix[y];
-      const label2 = line.slice(0, offset).map((it2) => it2 ? tidy(it2.cell.innerText || it2.cell.textContent) : "").join(" ");
+      const label3 = line.slice(0, offset).map((it2) => it2 ? tidy(it2.cell.innerText || it2.cell.textContent) : "").join(" ");
       const extraRow = /其[他它]课程|未安排时间|未排课程/.test(line.map((e) => tidy(e?.cell.textContent)).join(" "));
       if (extraRow || line.some((it2) => it2?.cell.colSpan >= 5)) {
         if (extraRow || line.some((it2) => it2?.cell.querySelector(".kbcontent,table") || /其[他它]课程/.test(it2?.cell.textContent))) {
@@ -24456,7 +26206,7 @@ Component that was made reactive: `,
         continue;
       }
       if (!line.some((it2, x) => it2 && map.has(x) && it2.cell.tagName === "TD")) continue;
-      const strip2 = label2.replace(/\d{1,2}[:：]\d\d/g, " ");
+      const strip2 = label3.replace(/\d{1,2}[:：]\d\d/g, " ");
       const range = strip2.match(/(?:第)?(\d{1,2})(?:\s*[-~至]\s*(\d{1,2}))?节?/);
       let start2 = range ? +range[1] : last2 + 1;
       if (start2 < 1 || start2 > 24) start2 = last2 + 1;
@@ -24536,9 +26286,9 @@ Component that was made reactive: `,
       const schedule = readSchedule(model);
       const { timeline, format, parts: parts2 } = schedule;
       const period = /* @__PURE__ */ __name((e) => e.from === e.to ? "第 " + e.from + " 节" : e.from + "–" + e.to + " 节", "period");
-      const visible2 = model.events.filter((e) => happens(e, week.value) && e.full.toLowerCase().includes(filter2.trim().toLowerCase()));
+      const visible3 = model.events.filter((e) => happens(e, week.value) && e.full.toLowerCase().includes(filter2.trim().toLowerCase()));
       const columns2 = chosen.value < 0 ? model.days : [chosen.value];
-      const events = visible2.filter((e) => columns2.includes(e.d));
+      const events = visible3.filter((e) => columns2.includes(e.d));
       const current = events.find((e) => expanded.value === [e.d, e.from, e.full].join("/"));
       const button2 = /* @__PURE__ */ __name((caption4, selected, click) => h("button", { type: "button", "aria-pressed": selected, onClick: click }, caption4), "button");
       const tile = /* @__PURE__ */ __name((e) => {
@@ -24549,7 +26299,7 @@ Component that was made reactive: `,
           h("span", { class: "lesson-time" }, format(e.from, e.to)),
           e.room || !model.preview ? h("span", { class: "location" }, [courseIcon("room"), e.room || "未标明"]) : null,
           e.teacher || !model.preview ? h("span", { class: "lecturer" }, [courseIcon("teacher"), e.teacher || "未标明"]) : null,
-          ...(e.details || []).map(([label2, v]) => h("span", { class: "course-fact" }, (label2 ? label2 + "　" : "") + v)),
+          ...(e.details || []).map(([label3, v]) => h("span", { class: "course-fact" }, (label3 ? label3 + "　" : "") + v)),
           e.weeks ? h("span", { class: "weeks" }, e.weeks) : null
         ]);
       }, "tile");
@@ -24663,9 +26413,9 @@ Component that was made reactive: `,
     const code = get(doc2, sem);
     const part = { "3": 1, "12": 2, "16": 3, "1": 1, "2": 2, "一": 1, "二": 2 }[code];
     const banner = [...doc2.querySelectorAll(".index_xl,.index_grxx,.current-term,.semester,.term-info,.kb-title,.xnxq,.term-name,.navbar-header,.school-calendar")].map(text).join(" ");
-    const label2 = banner.match(/(20\d{2})\s*[-—–]\s*20\d{2}\s*(?:学年)?\s*[-第]?\s*([12一二])\s*(?:学期)?/);
-    const year = Number(raw || label2?.[1]);
-    const half = part || { "一": 1, "二": 2, "1": 1, "2": 2 }[label2?.[2]];
+    const label3 = banner.match(/(20\d{2})\s*[-—–]\s*20\d{2}\s*(?:学年)?\s*[-第]?\s*([12一二])\s*(?:学期)?/);
+    const year = Number(raw || label3?.[1]);
+    const half = part || { "一": 1, "二": 2, "1": 1, "2": 2 }[label3?.[2]];
     return { year, half };
   }
   function timeInfo(doc2, today) {
@@ -24840,8 +26590,7 @@ Component that was made reactive: `,
           d: e.d,
           room: e.room,
           teacher: e.teacher,
-          time: timing.format(e.from, e.to),
-          ref: timing.timeline[e.from]?.reference || timing.timeline[e.to]?.reference
+          time: timing.format(e.from, e.to)
         })).sort((a, b) => a.d - b.d || a.from - b.from);
         state.value = rows.length ? "" : data.events.some((e) => !e.weeks) ? "课程周次不完整，暂未确认本周安排" : "本周没有排课";
       }
@@ -24883,11 +26632,10 @@ Component that was made reactive: `,
           ...days4.flatMap((d, i) => {
             const day2 = list.filter((e) => e.d === i);
             return day2.length ? [h("div", { class: "week-day" }, [d, "　", dateText(view.first + i), i === active ? h("small", "今天") : null]), ...day2.map((e) => h("div", { class: "week-course", style: courseStyle(e.title) }, [
-              h("div", { class: "when" }, [h("b", e.from === e.to ? "第 " + e.from + " 节" : e.from + "–" + e.to + " 节"), h("small", e.time + (e.ref ? " *" : ""))]),
+              h("div", { class: "when" }, [h("b", e.from === e.to ? "第 " + e.from + " 节" : e.from + "–" + e.to + " 节"), h("small", e.time)]),
               h("div", { class: "what" }, [h("b", e.title), h("div", [courseIcon("room"), e.room || "地点待定", courseIcon("teacher"), e.teacher || "教师待定"])])
             ]))] : [];
-          }),
-          list.some((e) => e.ref) ? h("small", "* 参考时间，可在完整课表校正") : null
+          })
         ]))
       ]);
     }, "render");
@@ -25036,8 +26784,8 @@ Component that was made reactive: `,
       }
     }
     __name(loaded, "loaded");
-    function render(visible2) {
-      return h("div", { class: "work-surface", style: { display: visible2 ? "flex" : "none" } }, [
+    function render(visible3) {
+      return h("div", { class: "work-surface", style: { display: visible3 ? "flex" : "none" } }, [
         h("div", { class: "work-tabs" }, tabs.value.map((t) => h("div", { key: t.key, class: ["work-tab", { active: t.key === current.value }] }, [
           h("button", { type: "button", onClick: /* @__PURE__ */ __name(() => select(t.key), "onClick") }, t.title),
           h("button", { type: "button", "aria-label": "关闭" + t.title, onClick: /* @__PURE__ */ __name(() => remove2(t.key), "onClick") }, "×")
@@ -25165,12 +26913,12 @@ Component that was made reactive: `,
       ]);
     };
   }
-  function groupIcon(label2) {
-    for (const [pattern, id2] of [[/报名|申请|办理/, "form"], [/维护|个人|学籍/, "user"], [/教材|选课|课程/, "book"], [/查询|检索/, "query"], [/评价|反馈/, "chat"]]) if (pattern.test(label2)) return id2;
+  function groupIcon(label3) {
+    for (const [pattern, id2] of [[/报名|申请|办理/, "form"], [/维护|个人|学籍/, "user"], [/教材|选课|课程/, "book"], [/查询|检索/, "query"], [/评价|反馈/, "chat"]]) if (pattern.test(label3)) return id2;
     return "list";
   }
   function rail({ icon: icon2, rows, favorites, groups, active, onPick, opened, direct = false, sub = /* @__PURE__ */ __name(() => null, "sub"), mobileOpen = false }) {
-    const nav = /* @__PURE__ */ __name((label2, img, count) => h("button", { type: "button", class: "navitem", "aria-pressed": active === label2, onClick: /* @__PURE__ */ __name(() => onPick(label2), "onClick") }, [icon2(img), label2, h("small", String(count))]), "nav");
+    const nav = /* @__PURE__ */ __name((label3, img, count) => h("button", { type: "button", class: "navitem", "aria-pressed": active === label3, onClick: /* @__PURE__ */ __name(() => onPick(label3), "onClick") }, [icon2(img), label3, h("small", String(count))]), "nav");
     return h("aside", { class: ["shared-rail", { "direct-rail": direct, revealed: mobileOpen }] }, [
       h("div", { class: "brand" }, [h("i", icon2("cap", 25)), h("div", ["南邮教务", h("small", "南京邮电大学")])]),
       h("nav", [
@@ -25472,8 +27220,8 @@ Component that was made reactive: `,
       };
       __name(icon, "icon");
       __name(itemIcon, "itemIcon");
-      btn = /* @__PURE__ */ __name((label2, id2, act, opts = {}) => h("button", { type: "button", title: label2, "aria-label": label2, onClick: act, ...opts }, icon(id2, 19, opts["aria-pressed"] === true)), "btn");
-      action = /* @__PURE__ */ __name((label2, act, type = "default") => h(Y, { type, onClick: act }, () => label2), "action");
+      btn = /* @__PURE__ */ __name((label3, id2, act, opts = {}) => h("button", { type: "button", title: label3, "aria-label": label3, onClick: act, ...opts }, icon(id2, 19, opts["aria-pressed"] === true)), "btn");
+      action = /* @__PURE__ */ __name((label3, act, type = "default") => h(Y, { type, onClick: act }, () => label3), "action");
       __name(mount, "mount");
     }
   });
@@ -25497,10 +27245,10 @@ Component that was made reactive: `,
     const data = [...table.tBodies].flatMap((b) => [...b.rows]).filter((r) => r !== labels2 && !r.matches(nonData) && r.style.display !== "none");
     const section = table.closest(".ui-jqgrid-view") || table;
     const head2 = grid2?.querySelector(".ui-jqgrid-htable");
-    const label2 = clean6(grid2?.querySelector(".ui-jqgrid-title")) || clean6(table.caption) || clean6((grid2 || table).previousElementSibling?.matches("h2,h3,h4,.title,.panel-heading") ? (grid2 || table).previousElementSibling : null);
+    const label3 = clean6(grid2?.querySelector(".ui-jqgrid-title")) || clean6(table.caption) || clean6((grid2 || table).previousElementSibling?.matches("h2,h3,h4,.title,.panel-heading") ? (grid2 || table).previousElementSibling : null);
     const interactive = !!table.querySelector(controls) || !!head2?.querySelector(controls) || !!grid2?.querySelector(".ui-userdata button,.ui-userdata input,.ui-jqgrid-titlebar a,.ui-jqgrid-ftable tr.footrow") || !!table.querySelector('tbody td[rowspan],tbody td[colspan]:not([colspan="1"]),.jqgroup,.ui-subgrid,tbody img,.subgrid-cell') || !!labels2.querySelector('[colspan]:not([colspan="1"])') || !!table.tFoot || data.some((r) => r.cells.length !== columns2.length);
     const rows = data.map((node) => ({ node, values: fields3.map((f) => cellText(node.cells[f.index])) }));
-    return { fields: fields3, rows, grid: grid2, section, interactive, table, head: head2, label: label2 };
+    return { fields: fields3, rows, grid: grid2, section, interactive, table, head: head2, label: label3 };
   }
   function mountList() {
     const host = document.createElement("div");
@@ -25545,13 +27293,13 @@ Component that was made reactive: `,
       }
     }
     __name(reset, "reset");
-    function reconcile(enabled, excluded = /* @__PURE__ */ new Set()) {
+    function reconcile(enabled, excluded2 = /* @__PURE__ */ new Set()) {
       const keep = /* @__PURE__ */ new Set();
       if (enabled) {
         let count = 0;
         const candidates = [...document.querySelectorAll(candidate)];
         for (const table of candidates) {
-          if (excluded.has(table) || table.querySelector(".kbcontent") || table.matches(".timetable,.timetable1,.kbtable,#kbtable")) continue;
+          if (excluded2.has(table) || table.querySelector(".kbcontent") || table.matches(".timetable,.timetable1,.kbtable,#kbtable")) continue;
           const info = describe(table);
           if (!info) continue;
           const anchor2 = info.grid || table.closest(".ny-table-frame") || table;
@@ -25791,7 +27539,7 @@ button.course{padding:10px 11px;gap:2px}
   var business_default;
   var init_business = __esm({
     "src/business.css"() {
-      business_default = ".app{background:transparent}\n.content{width:100%;margin:0;padding:18px 0 12px}\n.top,.tools,.days,.back,.rowtitle{display:flex;align-items:center;gap:14px}\n.top{margin:0 0 15px}\n.back{color:#186de8;text-decoration:none;font-size:16px;gap:7px;font-weight:600}\n.top h1{margin:0 auto 0 0;font-size:25px;gap:10px;align-items:center}\n.top h1 svg{color:#2375ef}\n.top .m-button,.tools .m-button{background:white;color:#27599e;flex:none;border-radius:14px}\n.tools{gap:10px;flex-wrap:wrap;margin-bottom:12px}\n.tools .m-search-bar{max-width:460px;flex:1 1 200px;min-width:0}\n.tools .m-search-bar__field{background:white}\n.progress{color:#1966ce;background:#e4eefe;border-radius:14px;padding:11px 16px}\n.days{gap:4px;max-width:100%;overflow:auto}\n.days button{white-space:nowrap;border-radius:14px;padding:10px 14px;background:white}\n.days button[aria-pressed=true]{color:white;background:#2375ef}\n.records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:15px;max-height:47dvh;overflow:auto;padding-right:4px;scrollbar-width:thin}\n.record{padding:20px}\n.rowtitle{justify-content:space-between;font-size:18px;min-height:38px}\n.rowtitle strong{color:#196aea;font-size:25px;display:flex;align-items:center;gap:9px}\ndl{display:grid;grid-template-columns:minmax(75px,auto) 1fr;gap:8px 14px;margin:12px 0 0;font-size:14px}\ndt{color:#717e91}\ndd{margin:0;overflow-wrap:anywhere;text-align:right}\n.frame .content{padding:8px}\n.frame h1{font-size:19px}\n@media(max-width:660px){.top{gap:8px;flex-wrap:wrap}.back{font-size:0;gap:0}.top h1{font-size:19px}.top h1 svg{display:none}.content{padding:10px 0}.top .m-button{font-size:12px;padding-inline:8px}.records{max-height:50dvh}}\n.app .content{padding:0}\n.app .top{padding:7px 2px;margin-bottom:14px}\n.app .top h1{font-weight:650;font-size:27px;letter-spacing:-.35px}\n.app .top .back{display:inline-flex;align-items:center;background:#e4eeff;border-radius:15px;padding:11px 15px;color:#2065d8}\n.app .top .back:hover{background:#d8e8ff}\n.app .tools{margin-bottom:0}\n.app .results{padding:6px 0 14px}\n.app .records{max-height:none;overflow:visible;padding:0;gap:14px}\n.record{background:var(--m-color-surface-container)}\n.record dl{border-top:1px solid #edf1f7;margin-top:11px;padding-top:15px}\n.app .rowtitle{font-size:17px}\n.app .rowtitle strong{background:#eaf3ff;padding:4px 13px;border-radius:15px;color:#2169da}\n.app .rowtitle small{color:#407acb}\n.app .frame .top h1{font-size:19px}\n@media(max-width:650px){.app .top h1{font-size:19px}.app .top .back{padding:9px}.app .tools{gap:8px}.app .content{padding-bottom:4px}}\n.modern-results{background:white;border-radius:21px;margin-bottom:16px;padding:18px 20px 10px}\n.data-title{display:flex;gap:12px;align-items:baseline;margin:0 0 15px 5px}\n.data-title b{font-size:18px}\n.data-scroll{overflow:auto;max-height:68vh;scrollbar-width:thin}\n.new-data{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;text-align:left}\n.new-data thead{position:sticky;top:0;z-index:1}\n.new-data th{background:#f0f4fa;color:#54647d}\n.new-data th:first-child{border-radius:12px 0 0 12px}\n.new-data th:last-child{border-radius:0 12px 12px 0}\n.new-data th button{padding:12px 15px;white-space:nowrap;gap:10px;font-weight:500}\n.new-data th button span{color:#8495b0}\n.new-data th:not([aria-sort=none]) button{color:#1367da}\n.new-data td{padding:15px;min-width:98px;max-width:380px;border-bottom:1px solid #edf1f7;color:#455770}\n.new-data tbody tr:last-child td{border:none}\n.new-data tbody tr:hover,.new-data tr.selected{background:#f4f8ff}\n.new-data .emphasis{font-size:15px;font-weight:550;color:#162138}\n.new-data .grade b{background:#e7f1ff;color:#1767d2;padding:5px 13px;border-radius:10px;font-size:16px}\n.desktop.app .content{width:100%;max-width:none;margin:0;box-sizing:border-box}\n.desktop.app .top.page-heading{width:100%;max-width:none;justify-content:space-between;padding-inline:0}\n.desktop.app .top.page-heading h1{margin-left:0;margin-right:auto}\n.desktop.app .page-heading .direct{margin-left:auto;margin-right:0}\n.desktop.app .new-data :is(th,td){text-align:center!important;vertical-align:middle}\n.desktop.app .new-data th button{display:flex;width:100%;align-items:center;justify-content:center;text-align:center;gap:0;padding-inline:20px;position:relative}\n.desktop.app .new-data th button span{position:absolute;right:6px}\n.desktop.app .new-data{width:100%;table-layout:auto}\n";
+      business_default = ".app{background:transparent}\n.content{width:100%;margin:0;padding:18px 0 12px}\n.top,.tools,.days,.back,.rowtitle{display:flex;align-items:center;gap:14px}\n.top{margin:0 0 15px}\n.back{color:#186de8;text-decoration:none;font-size:16px;gap:7px;font-weight:600}\n.top h1{margin:0 auto 0 0;font-size:25px;gap:10px;align-items:center}\n.top h1 svg{color:#2375ef}\n.top .m-button,.tools .m-button{background:white;color:#27599e;flex:none;border-radius:14px}\n.tools{gap:10px;flex-wrap:wrap;margin-bottom:12px}\n.tools .m-search-bar{max-width:460px;flex:1 1 200px;min-width:0}\n.tools .m-search-bar__field{background:white}\n.progress{color:#1966ce;background:#e4eefe;border-radius:14px;padding:11px 16px}\n.evaluation-review{flex:1 0 100%;min-width:0;box-sizing:border-box;border-radius:16px;background:white;padding:13px 16px;color:#415671;font-size:14px;line-height:1.6;overflow-wrap:anywhere}\n.evaluation-review p{margin:0}\n.evaluation-review p+p{margin-top:4px}\n.days{gap:4px;max-width:100%;overflow:auto}\n.days button{white-space:nowrap;border-radius:14px;padding:10px 14px;background:white}\n.days button[aria-pressed=true]{color:white;background:#2375ef}\n.records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));gap:15px;max-height:47dvh;overflow:auto;padding-right:4px;scrollbar-width:thin}\n.record{padding:20px}\n.rowtitle{justify-content:space-between;font-size:18px;min-height:38px}\n.rowtitle strong{color:#196aea;font-size:25px;display:flex;align-items:center;gap:9px}\ndl{display:grid;grid-template-columns:minmax(75px,auto) 1fr;gap:8px 14px;margin:12px 0 0;font-size:14px}\ndt{color:#717e91}\ndd{margin:0;overflow-wrap:anywhere;text-align:right}\n.frame .content{padding:8px}\n.frame h1{font-size:19px}\n@media(max-width:660px){.top{gap:8px;flex-wrap:wrap}.back{font-size:0;gap:0}.top h1{font-size:19px}.top h1 svg{display:none}.content{padding:10px 0}.top .m-button{font-size:12px;padding-inline:8px}.records{max-height:50dvh}}\n.app .content{padding:0}\n.app .top{padding:7px 2px;margin-bottom:14px}\n.app .top h1{font-weight:650;font-size:27px;letter-spacing:-.35px}\n.app .top .back{display:inline-flex;align-items:center;background:#e4eeff;border-radius:15px;padding:11px 15px;color:#2065d8}\n.app .top .back:hover{background:#d8e8ff}\n.app .tools{margin-bottom:0}\n.app .results{padding:6px 0 14px}\n.app .records{max-height:none;overflow:visible;padding:0;gap:14px}\n.record{background:var(--m-color-surface-container)}\n.record dl{border-top:1px solid #edf1f7;margin-top:11px;padding-top:15px}\n.app .rowtitle{font-size:17px}\n.app .rowtitle strong{background:#eaf3ff;padding:4px 13px;border-radius:15px;color:#2169da}\n.app .rowtitle small{color:#407acb}\n.app .frame .top h1{font-size:19px}\n@media(max-width:650px){.app .top h1{font-size:19px}.app .top .back{padding:9px}.app .tools{gap:8px}.app .content{padding-bottom:4px}}\n.modern-results{background:white;border-radius:21px;margin-bottom:16px;padding:18px 20px 10px}\n.data-title{display:flex;gap:12px;align-items:baseline;margin:0 0 15px 5px}\n.data-title b{font-size:18px}\n.data-scroll{overflow:auto;max-height:68vh;scrollbar-width:thin}\n.new-data{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;text-align:left}\n.new-data thead{position:sticky;top:0;z-index:1}\n.new-data th{background:#f0f4fa;color:#54647d}\n.new-data th:first-child{border-radius:12px 0 0 12px}\n.new-data th:last-child{border-radius:0 12px 12px 0}\n.new-data th button{padding:12px 15px;white-space:nowrap;gap:10px;font-weight:500}\n.new-data th button span{color:#8495b0}\n.new-data th:not([aria-sort=none]) button{color:#1367da}\n.new-data td{padding:15px;min-width:98px;max-width:380px;border-bottom:1px solid #edf1f7;color:#455770}\n.new-data tbody tr:last-child td{border:none}\n.new-data tbody tr:hover,.new-data tr.selected{background:#f4f8ff}\n.new-data .emphasis{font-size:15px;font-weight:550;color:#162138}\n.new-data .grade b{background:#e7f1ff;color:#1767d2;padding:5px 13px;border-radius:10px;font-size:16px}\n.desktop.app .content{width:100%;max-width:none;margin:0;box-sizing:border-box}\n.desktop.app .top.page-heading{width:100%;max-width:none;justify-content:space-between;padding-inline:0}\n.desktop.app .top.page-heading h1{margin-left:0;margin-right:auto}\n.desktop.app .page-heading .direct{margin-left:auto;margin-right:0}\n.desktop.app .new-data :is(th,td){text-align:center!important;vertical-align:middle}\n.desktop.app .new-data th button{display:flex;width:100%;align-items:center;justify-content:center;text-align:center;gap:0;padding-inline:20px;position:relative}\n.desktop.app .new-data th button span{position:absolute;right:6px}\n.desktop.app .new-data{width:100%;table-layout:auto}\n";
     }
   });
 
@@ -25803,9 +27551,533 @@ button.course{padding:10px 11px;gap:2px}
     }
   });
 
+  // src/evaluation-slider.css
+  var evaluation_slider_default;
+  var init_evaluation_slider = __esm({
+    "src/evaluation-slider.css"() {
+      evaluation_slider_default = ':host{display:block;min-width:0;max-width:100%;width:100%;--m-color-primary:#2374ee}\n.scale{box-sizing:border-box;width:100%;min-width:0;padding:5px 0 0;font:14px/1.45 MiSans,"HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.scale .rail{padding-inline:max(0px,calc(50% / var(--n) - 14px));padding-block:6px}\n.scale .m-slider{\n  touch-action:pan-y;height:28px;margin:0;box-sizing:border-box;\n  background:linear-gradient(90deg,#28b982,#8ccc65 25%,#efc34b 50%,#f48d52 75%,#eb6065)\n}\n.scale .m-slider__fill,.scale .m-slider__drag-overlay{display:none}\n.scale .m-slider__keypoint{background:rgba(255,255,255,.85)}\n.scale .m-slider__thumb{background:white;box-shadow:0 1px 4px #17325040,0 0 0 1px #17325025}\n.scale.blank .m-slider__thumb{visibility:hidden}\n.scale .ticks{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:start;margin-top:2px}\n.ticks button{min-width:0;min-height:34px;max-width:100%;width:auto;cursor:pointer;align-self:start;justify-self:stretch;margin:0 2px;padding:5px 2px;background:transparent;border:0;font:inherit;line-height:1.4;overflow-wrap:anywhere;text-align:center;color:#50617c;border-radius:10px;white-space:normal}\n.ticks button:hover:not(:disabled){background:#f2f6fc}\n.ticks button.highlighted,.ticks button.highlighted:hover{background:#edf1f7;font-weight:600}\n.ticks button:disabled{cursor:default;opacity:.6}\n.scale .m-slider:focus-visible,.ticks button:focus-visible{outline:2px solid #2374ee;outline-offset:2px}\n.scale .unanswered{color:#6b7d98;text-align:center;font-size:12px;line-height:18px}\n.scale:not(.blank)::after{content:"";display:block;height:18px}\n@media(max-width:580px){.scale{font-size:13px}.ticks button{margin-inline:1px}}\n';
+    }
+  });
+
+  // src/evaluation.css
+  var evaluation_default;
+  var init_evaluation = __esm({
+    "src/evaluation.css"() {
+      evaluation_default = `@media screen {
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body [data-ny-eval-layout]{
+   display:grid!important;grid-template-columns:minmax(285px,26%) minmax(0,1fr);gap:20px;align-items:start;
+   width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;margin:0!important
+ }
+ [data-ny-eval-layout]::before,[data-ny-eval-layout]::after{content:none!important}
+ html[data-ny-shell][data-nybiz=evaluate] body :is([data-ny-eval-courses],[data-ny-eval-questions]){
+   box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;float:none!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-courses]{position:sticky!important;top:16px!important;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin}
+ html[data-nybiz=evaluate][data-ny-shell] body [data-ny-eval-courses] .panel-heading{padding:18px 18px 12px!important}
+ html[data-nybiz=evaluate][data-ny-shell] body :is(#kctitle,#pjzttts){
+   display:block!important;height:auto!important;white-space:normal!important;line-height:1.8!important;text-align:left!important;
+   font:500 14px/1.8 MiSans,"Microsoft YaHei",system-ui!important;margin:0!important;padding:0!important;color:#31435f!important;overflow-wrap:anywhere
+ }
+ html[data-nybiz=evaluate][data-ny-shell] body #pjzttts{margin-top:7px!important;color:#6c7d93!important;font-size:13px!important}
+ html[data-nybiz=evaluate][data-ny-shell] body #kctitle :is(a,a span){font:600 15px/1.5 system-ui!important;color:#176ada!important;padding:0!important}
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body [data-ny-eval-courses] .jxb-body{
+   padding:0 12px 12px!important;height:auto!important;overflow:visible!important;box-sizing:border-box;min-width:0!important
+ }
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body [data-ny-eval-grid],
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body [data-ny-eval-grid] :is(.ui-jqgrid-view,.ui-jqgrid-bdiv,.ui-jqgrid-bdiv>div,.ui-jqgrid-btable,.ui-jqgrid-btable>tbody){
+  box-sizing:border-box!important;width:100%!important;height:auto!important;min-width:0!important;max-width:100%!important;
+  max-height:none!important;float:none!important;background:none!important;overflow:visible!important;margin:0!important;box-shadow:none!important
+ }
+ html[data-nybiz=evaluate] body [data-ny-eval-grid] :is(.ui-jqgrid-resize,.jqgfirstrow,colgroup){display:none!important}
+ /* Keep jqGrid's clickable column headers as the course sorting controls. */
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body [data-ny-eval-grid] :is(.ui-jqgrid-hdiv,.ui-jqgrid-hbox,.ui-jqgrid-htable,.ui-jqgrid-htable thead){
+   display:block!important;box-sizing:border-box;width:100%!important;min-width:0!important;max-width:100%!important;
+   float:none!important;height:auto!important;background:transparent!important;border:0!important;padding:0!important;
+   position:static!important;margin:0!important;box-shadow:none!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] .ui-jqgrid-htable tr{
+   display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:0 0 10px!important;height:auto!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] table.ui-jqgrid-htable tr>th:not([colspan]){
+   flex:1 0 max-content;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;margin:0!important;
+   border:0!important;border-radius:10px!important;padding:0!important;background:#f1f5fb!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] table.ui-jqgrid-htable tr>th div.ui-jqgrid-sortable{
+   min-height:34px!important;height:auto!important;padding:6px!important;gap:2px;
+   font:500 13px/1.4 system-ui!important;color:#50617c!important;border-radius:10px
+ }
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] table.ui-jqgrid-htable th div.ui-jqgrid-sortable:is(:focus-visible,:hover){
+   color:#1762cb!important;background:#e5efff!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] .ui-jqgrid-htable .s-ico{position:static!important;transform:none!important}
+ html[data-nybiz=evaluate] body [data-ny-eval-grid] :is(.ui-jqgrid-btable,.ui-jqgrid-btable>tbody){display:block!important}
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] .ui-jqgrid-btable tr.jqgrow:has([data-ny-eval-field]):not([hidden],.hidden,.hide,[style*="display: none"],[style*="display:none"]){
+   display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;
+   cursor:pointer;box-sizing:border-box!important;margin:0 0 8px!important;padding:13px 14px!important;height:auto!important;
+   border:1px solid transparent!important;border-radius:16px!important;background:#f5f7fb!important;white-space:normal!important
+ }
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] .ui-jqgrid-btable tr.jqgrow:is(.ui-state-highlight,[aria-selected=true]):has([data-ny-eval-field]){
+   background:#eaf3ff!important;border-color:#aaccff!important
+ }
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] table.ui-jqgrid-btable tr.jqgrow>td[data-ny-eval-field]:not([colspan]){
+   grid-column:1/-1;box-sizing:border-box!important;margin:0!important;padding:0!important;width:auto!important;
+   height:auto!important;min-width:0!important;max-width:100%!important;min-height:0!important;border:0!important;
+   background:transparent!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;
+   color:#506583!important;font:400 13px/1.45 MiSans,"Microsoft YaHei",system-ui!important
+ }
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] table.ui-jqgrid-btable tr.jqgrow>td[data-ny-eval-field=course]:not([colspan]){
+   grid-column:1;grid-row:1;font-size:16px!important;color:#1c3351!important;font-weight:600!important
+ }
+ html[data-nybiz=evaluate][data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-eval-grid] table.ui-jqgrid-btable tr.jqgrow>td[data-ny-eval-field=status]:not([colspan]){
+   grid-column:2;grid-row:1;font-size:12px!important;border-radius:10px!important;
+   padding:4px 9px!important;background:#fff!important;color:#1762cb!important;max-width:96px!important
+ }
+ [data-ny-eval-grid] td:is([data-ny-eval-field=detail],[data-ny-eval-field=class],[data-ny-eval-field=teacher])::before{
+   content:attr(data-ny-eval-label);color:#73869f;margin-right:9px;font-size:12px
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .ui-jqgrid[data-ny-eval-grid] [data-ny-pager]{padding:8px 0!important;font-size:13px}
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-pager-control>.ui-pg-table>tbody>tr{justify-content:center}
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-pager-control>.ui-pg-table>tbody>tr>td{flex:0 1 auto}
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-paging-info{text-align:center}
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body :is([data-ny-eval-questions]>.panel,#panel_content,#ajaxForm1,.xspj-body,.panel-pjdx,.panel-pjdx>.panel-body){
+   box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;min-height:0!important;
+   height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;
+   background:transparent!important;border:0!important;box-shadow:none!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-questions] .panel-heading{
+   background:white!important;border-radius:18px!important;padding:16px 20px!important;height:auto!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-questions] .panel-heading .panel-title{
+   margin:0!important;padding:0!important;font-size:17px!important;line-height:1.55!important;white-space:normal!important;
+   font-weight:600!important;overflow-wrap:anywhere;color:#233858!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-questions] .panel-heading i{font-weight:500;font-size:14px;font-style:normal}
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-questions] .row{margin-inline:0!important;box-sizing:border-box}
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-questions] #ajaxForm1>.row:first-of-type{
+   display:flex;align-items:center;gap:12px;padding:13px 18px!important;margin-block:12px!important;
+   background:#eaf2ff!important;border-radius:17px!important;height:auto!important;color:#365b8b!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body #ajaxForm1>.row>.col-sm-8{
+   width:auto!important;min-width:0!important;flex:1;white-space:normal!important;overflow-wrap:anywhere;padding:0!important;font:14px/1.6 system-ui
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body #ajaxForm1>.row>.col-sm-4{
+   display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;width:auto!important;max-width:35%;padding:0!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body #ajaxForm1>.row img{width:44px!important;height:44px!important;object-fit:cover;border-radius:50%}
+ html[data-ny-shell][data-nybiz=evaluate] body .panel-pjdx>.panel-body{counter-reset:question}
+ html[data-ny-shell][data-nybiz=evaluate] body .panel-pjdx>.panel-body>blockquote{
+   display:flex;align-items:center;gap:13px;padding:16px 20px 0!important;margin:12px 0 0!important;
+   border:0!important;border-radius:19px 19px 0 0!important;background:white!important;color:#1e385d!important;
+   font:600 16px/1.45 MiSans,"Microsoft YaHei",system-ui!important;counter-increment:question
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .panel-pjdx>.panel-body>blockquote::before{
+   content:counter(question,decimal-leading-zero);display:inline-grid;place-items:center;color:#1b68db;background:#eaf2ff;
+   border-radius:10px;min-width:32px;height:29px;font:600 13px/1.45 system-ui
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .panel-pjdx>.panel-body>blockquote p{
+   min-width:0;margin:0!important;padding:0!important;border-left:0!important;overflow-wrap:anywhere;
+   color:inherit!important;font:inherit!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body table.table-xspj:not(.hidden,.hide,[hidden],[style*="display: none"],[style*="display:none"]){
+   display:block!important;width:100%!important;box-sizing:border-box!important;min-width:0!important;
+   margin:0!important;padding:0 20px!important;border:0!important;border-radius:0 0 19px 19px!important;
+   background:white!important;box-shadow:none!important;overflow:visible!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .table-xspj>tbody{display:block;width:100%}
+ html[data-ny-shell][data-nybiz=evaluate] body .table-xspj>tbody>tr:not([hidden],.hide,.hidden,[style*="display: none"],[style*="display:none"]){
+   display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);align-items:center;gap:4px 25px;
+   padding:8px 0 10px;height:auto!important;min-width:0
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .table-xspj>tbody>tr+tr{border-top:1px solid #e8eef8}
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body .panel-pjdx table.table-xspj>tbody>tr>td:not(.ui-pg-button){
+   display:block;white-space:normal!important;min-width:0!important;max-width:100%!important;width:auto!important;
+   padding:0!important;border:0!important;background:none!important;box-shadow:none!important;text-align:left!important;
+   font:14px/1.65 MiSans,"Microsoft YaHei",system-ui!important;overflow-wrap:anywhere!important;color:#415671!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .panel-pjdx table.table-xspj>tbody>tr:has(textarea):not(.hidden),
+ html[data-ny-shell][data-nybiz=evaluate] body table.table-xspj>tbody>tr:has(td:only-child){grid-template-columns:minmax(0,1fr)}
+ html[data-ny-shell][data-nybiz=evaluate] body .table-xspj td:first-child{padding-bottom:10px!important}
+ html[data-ny-shell][data-nybiz=evaluate] body .table-xspj .form-group{margin:0!important;height:auto!important}
+ html[data-ny-shell][data-nybiz=evaluate] body .table-xspj td[data-ny-scale-cell]>.form-group:empty{display:none}
+ html[data-ny-shell][data-nybiz=evaluate] body .ny-eval-scale{display:block;min-width:0;max-width:100%;width:100%}
+ /* Keep native form controls in their original group for validation. */
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body [data-ny-original-rating]{
+   position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;
+   clip-path:inset(50%)!important;overflow:hidden!important;pointer-events:none!important;white-space:nowrap!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .panel-pjdx #pyDiv{border:0!important;margin-top:12px!important;border-radius:18px!important}
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body :is(.panel-pjdx,.xspj-body) textarea.form-control{
+   width:100%!important;max-width:100%!important;padding:12px 15px!important;min-height:105px!important;resize:vertical;
+   line-height:1.65!important;background:#f2f5fa!important;color:#203451!important;box-sizing:border-box!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .xspj-body .btn-toolbar{
+   display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:12px 0!important;padding:0!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body .xspj-body .btn-group{display:flex;gap:12px;margin:0!important;padding:0!important}
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body :is(#btn_xspj_tj,#btn_xspj_bc){
+   margin:0!important;min-width:96px!important;height:43px!important;color:#1e60bc!important;border-radius:15px!important;
+   background:#e6f0ff!important;padding-inline:22px!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body #btn_xspj_tj{background:#246fed!important;color:white!important}
+ @media(max-width:1250px){
+  html[data-ny-shell][data-nybiz=evaluate] body .table-xspj>tbody>tr:not([hidden],.hide,.hidden,[style*="display: none"],[style*="display:none"]){grid-template-columns:minmax(0,1fr);gap:5px}
+ }
+ @media(max-width:1000px){
+  html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body [data-ny-eval-layout]{grid-template-columns:minmax(0,1fr);gap:12px}
+  html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-courses]{position:static!important;max-height:none;overflow:visible}
+  html[data-ny-shell][data-nybiz=evaluate] body .ui-jqgrid[data-ny-eval-grid] .ui-jqgrid-view .ui-jqgrid-bdiv{max-height:32dvh!important;overflow-y:auto!important}
+  html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body table.table-xspj:not([hidden]){padding-inline:14px!important}
+  html[data-ny-shell][data-nybiz=evaluate] body .panel-pjdx>.panel-body>blockquote{padding-inline:14px!important}
+ }
+}
+`;
+    }
+  });
+
+  // src/evaluation.js
+  function describe2(container) {
+    const radios = [...container.querySelectorAll(radio)].filter((input) => input.closest(groupSelector) === container);
+    const first = radios[0];
+    if (radios.length < 2 || !first.name || container.closest(excluded)) return;
+    const options = [];
+    for (const input of radios) {
+      if (input.name !== first.name || input.form !== first.form) return;
+      const label3 = input.labels?.[0] || input.closest("label");
+      const wrapper = input.closest(".input-xspj,.radio-inline,.radio") || label3;
+      if (!wrapper || !container.contains(wrapper) || wrapper.querySelectorAll(radio).length !== 1 || wrapper.querySelector("button,select,textarea,a,input:not([type=radio],[type=hidden])")) return;
+      if (wrapper.matches(".hidden,.hide,[hidden]") || getComputedStyle(wrapper).display === "none") return;
+      const title = text2(label3) || text2(wrapper) || input.getAttribute("aria-label") || input.title;
+      if (!title) return;
+      options.push({ input, wrapper, title, disabled: disabled(input) });
+    }
+    const row = container.closest("tr");
+    const prompt = container.querySelector(headingSelector) || row?.cells[0];
+    const name2 = prompt && prompt !== container ? text2(prompt) : container.getAttribute("aria-label");
+    return { options, name: name2 || "评价选项", selected: options.findIndex((o) => o.input.checked) };
+  }
+  function mountSlider(container, initial) {
+    const host = document.createElement("div");
+    host.className = "ny-eval-scale";
+    const root = host.attachShadow({ mode: "open" });
+    const css = document.createElement("style");
+    css.textContent = miuix_vue_default.replaceAll(":root", ":host") + "\n" + evaluation_slider_default;
+    const target = document.createElement("div");
+    root.append(css, target);
+    const state = shallowRef(initial);
+    const preview2 = ref(null);
+    let gesture = null;
+    const sameOptions = /* @__PURE__ */ __name((next) => next.options.length === state.value.options.length && next.options.every((o, i) => {
+      const current = state.value.options[i];
+      return o.input === current.input && o.wrapper === current.wrapper && o.title === current.title && o.disabled === current.disabled;
+    }), "sameOptions");
+    function sync(next) {
+      if (!next || !sameOptions(next)) return false;
+      if (state.value.selected !== next.selected || state.value.name !== next.name) {
+        cancel();
+        state.value = next;
+      }
+      return true;
+    }
+    __name(sync, "sync");
+    function cancel() {
+      gesture = null;
+      preview2.value = null;
+    }
+    __name(cancel, "cancel");
+    function choose2(i) {
+      const options = state.value.options;
+      const option = options[i];
+      if (!host.isConnected || !option?.input.isConnected || !container.contains(option.input) || disabled(option.input)) return;
+      const next = describe2(container);
+      if (!next || !sameOptions(next)) return;
+      if (!option.input.checked) option.input.click();
+      sync(describe2(container));
+    }
+    __name(choose2, "choose");
+    function begin(event) {
+      if (!event.target.closest(".m-slider") || state.value.options.every((o) => o.disabled)) return;
+      if (!event.isPrimary || event.button !== 0 || gesture !== null) {
+        event.stopPropagation();
+        return;
+      }
+      gesture = event.pointerId;
+    }
+    __name(begin, "begin");
+    function finish(event) {
+      if (gesture !== event.pointerId) return;
+      const i = preview2.value;
+      cancel();
+      if (i !== null) choose2(i);
+    }
+    __name(finish, "finish");
+    function key4(event) {
+      const { options, selected } = state.value;
+      const last2 = options.length - 1;
+      let i = selected, delta = 1;
+      switch (event.key) {
+        case "Home":
+          i = 0;
+          break;
+        case "End":
+          i = last2;
+          delta = -1;
+          break;
+        case "ArrowRight":
+        case "ArrowUp":
+          i++;
+          break;
+        case "ArrowLeft":
+        case "ArrowDown":
+          delta = -1;
+          i = selected < 0 ? last2 : selected - 1;
+          break;
+        case "Escape":
+          cancel();
+          return;
+        default:
+          return;
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      while (options[i]?.disabled) i += delta;
+      if (options[i]) choose2(i);
+    }
+    __name(key4, "key");
+    const app = createApp({ render() {
+      const { options, selected, name: name2 } = state.value;
+      const count = options.length;
+      const value2 = preview2.value ?? selected;
+      const answer = options[value2];
+      const locked = options.every((o) => o.disabled);
+      return h(
+        "div",
+        { class: ["scale", { blank: !answer, locked }], style: { "--n": count } },
+        [
+          h("div", {
+            class: "rail",
+            onPointerdownCapture: begin,
+            onPointerup: finish,
+            onPointercancelCapture: cancel,
+            onLostpointercapture: cancel,
+            onKeydown: key4
+          }, [
+            h(ve, {
+              min: 0,
+              max: count - 1,
+              step: 1,
+              modelValue: value2,
+              disabled: locked,
+              showKeyPoints: true,
+              "aria-label": name2,
+              "aria-valuetext": answer?.title || "未选择",
+              "aria-valuenow": answer ? value2 : 0,
+              tabindex: locked ? -1 : 0,
+              "onUpdate:modelValue": /* @__PURE__ */ __name((i) => {
+                if (gesture !== null) preview2.value = options[i]?.disabled ? null : i;
+              }, "onUpdate:modelValue")
+            })
+          ]),
+          h("div", { class: "ticks" }, options.map(({ title, disabled: disabled2 }, i) => h("button", {
+            type: "button",
+            disabled: disabled2,
+            "aria-pressed": selected === i,
+            class: { highlighted: value2 === i },
+            onClick: /* @__PURE__ */ __name(() => choose2(i), "onClick")
+          }, title))),
+          !answer ? h("div", { class: "unanswered" }, locked ? "不可选" : "未选择") : null
+        ]
+      );
+    } });
+    container.append(host);
+    app.mount(target);
+    const tabOrder = /* @__PURE__ */ new Map();
+    for (const { wrapper, input } of initial.options) {
+      wrapper.dataset.nyOriginalRating = "";
+      tabOrder.set(input, input.getAttribute("tabindex"));
+      input.tabIndex = -1;
+    }
+    container.dataset.nyScaleCell = "";
+    function destroy() {
+      cancel();
+      for (const { wrapper, input } of initial.options) {
+        delete wrapper.dataset.nyOriginalRating;
+        const tabindex = tabOrder.get(input);
+        if (tabindex === null) input.removeAttribute("tabindex");
+        else input.setAttribute("tabindex", tabindex);
+      }
+      delete container.dataset.nyScaleCell;
+      app.unmount();
+      host.remove();
+    }
+    __name(destroy, "destroy");
+    return { host, sync, destroy };
+  }
+  function sortKey(event) {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.click();
+  }
+  function decorateCourseList() {
+    const table = document.querySelector("#tempGrid,.jxb-body .ui-jqgrid-btable");
+    const left = document.querySelector(".jxb-body") || table?.closest(".panel");
+    const panel = document.querySelector("#panel_content,.xspj-body,.panel-pjdx");
+    if (left && panel) {
+      let shell = left.parentElement;
+      while (shell && shell !== document.body && !shell.contains(panel)) shell = shell.parentElement;
+      if (shell?.matches(".row,.innerContainer,.evaluation-layout")) {
+        const courses = [...shell.children].find((n) => n.contains(left));
+        const evaluation = [...shell.children].find((n) => n.contains(panel));
+        if (courses && evaluation && courses !== evaluation) {
+          shell.dataset.nyEvalLayout = "";
+          courses.dataset.nyEvalCourses = "";
+          evaluation.dataset.nyEvalQuestions = "";
+        }
+      }
+    }
+    const grid2 = table?.closest(".ui-jqgrid");
+    const labels2 = grid2?.querySelector(".ui-jqgrid-labels,.ui-jqgrid-htable tr");
+    if (!labels2) return;
+    const fields3 = [...labels2.cells].map((cell) => {
+      const name2 = text2(cell.querySelector(".ui-jqgrid-sortable") || cell).replace(/排序$/, "");
+      const kind = /^(课程|课程名称)$/.test(name2) ? "course" : /^(教师|教师姓名|任课教师)$/.test(name2) ? "teacher" : /状态/.test(name2) ? "status" : /教学班/.test(name2) ? "class" : "detail";
+      return { kind, name: name2 };
+    });
+    if (!fields3.some((f) => f.kind === "course")) return;
+    for (const header of labels2.querySelectorAll(".ui-jqgrid-sortable")) {
+      if (header.querySelector("input,select,button,a") || getComputedStyle(header).cursor !== "pointer") continue;
+      const label3 = "按" + text2(header) + "排序";
+      if (header.tabIndex !== 0) header.tabIndex = 0;
+      if (header.getAttribute("role") !== "button") header.setAttribute("role", "button");
+      if (header.getAttribute("aria-label") !== label3) header.setAttribute("aria-label", label3);
+      header.addEventListener("keydown", sortKey);
+    }
+    for (const row of table.querySelectorAll("tr.jqgrow")) {
+      if (row.cells.length !== fields3.length) continue;
+      for (const [i, cell] of [...row.cells].entries()) {
+        const { kind, name: name2 } = fields3[i];
+        cell.dataset.nyEvalField = kind;
+        cell.dataset.nyEvalLabel = name2;
+      }
+    }
+    grid2.dataset.nyEvalGrid = "";
+  }
+  function evaluationPage() {
+    let sheet;
+    const mounted = /* @__PURE__ */ new Map();
+    return (enabled) => {
+      if (!enabled && !mounted.size) return;
+      if (!sheet) {
+        sheet = document.createElement("style");
+        sheet.textContent = evaluation_default;
+        document.head.append(sheet);
+      }
+      const active = /* @__PURE__ */ new Set();
+      if (enabled) {
+        decorateCourseList();
+        for (const cell of document.querySelectorAll(groupSelector)) {
+          const next = describe2(cell);
+          if (!next) continue;
+          const item = mounted.get(cell);
+          if (!item?.host.isConnected || !item.sync(next)) {
+            item?.destroy();
+            mounted.set(cell, mountSlider(cell, next));
+          }
+          active.add(cell);
+        }
+      }
+      for (const [cell, item] of mounted) if (!active.has(cell)) {
+        item.destroy();
+        mounted.delete(cell);
+      }
+    };
+  }
+  var text2, radio, groupSelector, headingSelector, excluded, disabled;
+  var init_evaluation2 = __esm({
+    "src/evaluation.js"() {
+      init_vue_runtime_esm_bundler();
+      init_miuix_vue();
+      init_miuix_vue2();
+      init_evaluation_slider();
+      init_evaluation();
+      text2 = /* @__PURE__ */ __name((n) => String(n?.textContent || "").replace(/\s+/g, " ").trim(), "text");
+      radio = "input[type=radio]";
+      groupSelector = ".table-xspj td,.table-xspj th,.pjzb-item,.pj-item,.question,[data-evaluation-question]";
+      headingSelector = "legend,.question-title,.control-label,.pjzb-title,.title";
+      excluded = ".modal,.ui-dialog,[role=dialog],.ui-jqgrid,.dropdown-menu";
+      disabled = /* @__PURE__ */ __name((n) => n.matches(":disabled,[aria-disabled=true]") || !!n.closest("label.disabled,.input-xspj.disabled,[inert],[aria-disabled=true]"), "disabled");
+      __name(describe2, "describe");
+      __name(mountSlider, "mountSlider");
+      __name(sortKey, "sortKey");
+      __name(decorateCourseList, "decorateCourseList");
+      __name(evaluationPage, "evaluationPage");
+    }
+  });
+
+  // src/evaluation-review.js
+  function roster() {
+    const excellent = [], regular = [];
+    for (const row of document.querySelectorAll("[data-ny-eval-grid] tr.jqgrow")) {
+      if (!visible(row)) continue;
+      const cells = [...row.cells].filter(visible);
+      const field2 = /* @__PURE__ */ __name((pattern) => compact3(cells.find((c) => pattern.test(c.dataset.nyEvalLabel || ""))), "field");
+      const category = field2(/^(?:教师类别|教师类型|评价对象类别|评教类别)$/);
+      const target = /^优秀(?:教师)?$/.test(category) ? excellent : /^(?:一般|普通)(?:教师)?$/.test(category) ? regular : null;
+      if (!target) continue;
+      const status = field2(/状态/);
+      const saved2 = /^(已保存|已提交|已评|评价完成|已完成)$/.test(status);
+      const pending = /^(未评|未评价|未保存|待评价|待评|未完成|评教中)$/.test(status);
+      target.push({ pending, points: saved2 ? score(field2(/^(?:评价分数|评教分数|评价得分|评教得分|总分)$/)) : null });
+    }
+    return { excellent, regular };
+  }
+  function evaluationReview(groups) {
+    const messages = [];
+    const answers = groups.map((g) => g.find((input) => input.checked));
+    const missing = answers.filter((a) => !a).length;
+    const labels2 = answers.map((a) => (a?.labels?.[0]?.textContent || a?.getAttribute("aria-label") || "").trim());
+    if (missing) messages.push("当前表单还有 " + missing + " 道单选题未选。");
+    else if (labels2.length > 1 && labels2[0] && new Set(labels2).size === 1) messages.push("所有单选题都选了同一项，请逐题核对。");
+    else messages.push("当前表单的单选题已填完。");
+    const { excellent, regular } = roster();
+    const pending = excellent.filter((item) => item.pending).length;
+    if (pending) messages.push("本页还有 " + pending + " 条优秀教师评价待完成或保存，请先处理。");
+    const excellentScores = excellent.map((item) => item.points).filter((n) => n !== null);
+    const regularScores = regular.map((item) => item.points).filter((n) => n !== null);
+    if (excellentScores.length && regularScores.length && Math.min(...excellentScores) <= Math.max(...regularScores)) {
+      messages.push("本页已保存的优秀教师最低分未高于一般教师最高分，请核对。");
+    }
+    const panel = groups[0]?.[0]?.closest(".panel-pjdx");
+    const heading3 = panel?.querySelector(".panel-heading");
+    const rule = compact3(heading3);
+    if (/优秀教师最低分/.test(rule) && /本次评[价教]分(?:数)?(?:必须|须|应)低于/.test(rule)) {
+      const limit = rule.match(/优秀教师最低分(?:数)?[为是:]*\(?(\d+(?:\.\d+)?)(?![\d.])/);
+      const total = score(compact3(heading3.querySelector(".xspjSum")));
+      if (!limit) messages.push("未读取到优秀教师最低分，请先确认优秀教师评价均已保存。");
+      else if (missing || total === null) messages.push("本次评分须低于学校显示的 " + limit[1] + " 分。");
+      else messages.push("当前 " + total + " 分，" + (total < Number(limit[1]) ? "低于" : "未低于") + "学校显示的优秀教师最低分 " + limit[1] + " 分。");
+    } else if (!excellent.length || excellent.some((x) => x.points === null) || !regular.length || regular.some((x) => x.points === null)) {
+      messages.push("本页的教师类别或分数不全，暂时无法核对两组分数。");
+    }
+    return messages;
+  }
+  var compact3, visible, score;
+  var init_evaluation_review = __esm({
+    "src/evaluation-review.js"() {
+      compact3 = /* @__PURE__ */ __name((node) => (node?.innerText || "").normalize("NFKC").replace(/\s+/g, ""), "compact");
+      visible = /* @__PURE__ */ __name((node) => node?.getClientRects().length && getComputedStyle(node).visibility !== "hidden", "visible");
+      score = /* @__PURE__ */ __name((value2) => {
+        const number4 = value2.replace(/^\((.+)\)$/, "$1").match(/^(?:(?:本次)?(?:评价|评教|总)?分(?:数)?[:为]?)?(\d+(?:\.\d+)?)分?$/);
+        return number4 ? Number(number4[1]) : null;
+      }, "score");
+      __name(roster, "roster");
+      __name(evaluationReview, "evaluationReview");
+    }
+  });
+
   // src/grade.js
   function gradeFields(cols) {
-    const column = /* @__PURE__ */ __name((rx) => cols.find((c) => rx.test(compact3(c.name).replace(/[：:*↕↑↓]/g, ""))), "column");
+    const column = /* @__PURE__ */ __name((rx) => cols.find((c) => rx.test(compact4(c.name).replace(/[：:*↕↑↓]/g, ""))), "column");
     return {
       grade: column(/^(成绩|总评成绩|最终成绩|分数|课程成绩|得分|分项成绩)$/),
       point: column(/^(绩点|课程绩点|成绩绩点)$/),
@@ -25822,17 +28094,17 @@ button.course{padding:10px 11px;gap:2px}
   }
   function gradeOf(row, fields3) {
     const field2 = /* @__PURE__ */ __name((c) => c ? value(row.cells[c.index]) : "", "field");
-    const score = compact3(field2(fields3.grade));
-    const mark2 = number3(score);
-    const failed = mark2 !== null ? mark2 < 60 : /^(不及格|不合格|未通过|未及格|不通过|未达标)$/.test(score);
-    const voided = /^(是|1|作废|已作废|Y)$/i.test(compact3(field2(fields3.voided)));
+    const score2 = compact4(field2(fields3.grade));
+    const mark2 = number3(score2);
+    const failed = mark2 !== null ? mark2 < 60 : /^(不及格|不合格|未通过|未及格|不通过|未达标)$/.test(score2);
+    const voided = /^(是|1|作废|已作废|Y)$/i.test(compact4(field2(fields3.voided)));
     const credit = number3(field2(fields3.credit));
     let point = number3(field2(fields3.point));
     const weighted = number3(field2(fields3.weighted));
     if (point === null && weighted !== null && credit > 0) point = weighted / credit;
     if (point === null && failed) point = 0;
-    const pending = fields3.grade && /^(?:|[-—]+|尚未公布|未发布|未出分|未录入|待定|缓考|免修|免考|无成绩)$/.test(score);
-    const elective = [fields3.affiliation, fields3.category, fields3.type].some((c) => /全校任选课/.test(compact3(field2(c)))) || !!fields3.excluded?.has(row);
+    const pending = fields3.grade && /^(?:|[-—]+|尚未公布|未发布|未出分|未录入|待定|缓考|免修|免考|无成绩)$/.test(score2);
+    const elective = [fields3.affiliation, fields3.category, fields3.type].some((c) => /全校任选课/.test(compact4(field2(c)))) || !!fields3.excluded?.has(row);
     const valid2 = !elective && !pending && !voided && point !== null && point <= 5 && credit > 0;
     const zeroElective = elective && number3(field2(fields3.point)) === 0;
     const percent2 = failed || zeroElective ? 100 : point === null ? 0 : Math.min(100, Math.max(0, (point - 1) * 25));
@@ -25888,7 +28160,7 @@ button.course{padding:10px 11px;gap:2px}
     return "";
   }
   function nativeActions(item) {
-    return item.actions.map(({ control, label: label2 }) => h("button", {
+    return item.actions.map(({ control, label: label3 }) => h("button", {
       type: "button",
       class: "grade-link",
       disabled: control.matches(":disabled,.disabled,[aria-disabled=true]"),
@@ -25896,7 +28168,7 @@ button.course{padding:10px 11px;gap:2px}
         e.stopPropagation();
         if (control.isConnected) control.click();
       }, "onClick")
-    }, label2));
+    }, label3));
   }
   function fieldsList(values) {
     return h("dl", values.flatMap((v) => [h("dt", v.name), h("dd", v.value || "—")]));
@@ -25997,17 +28269,17 @@ button.course{padding:10px 11px;gap:2px}
     ]);
   }
   function gradeSwitch(mode, change) {
-    return h("div", { class: "grade-switch", role: "group", "aria-label": "成绩显示方式" }, [["table", "列表"], ["cards", "卡片"]].map(([key4, label2]) => h(Y, { type: "default", "aria-pressed": mode === key4, onClick: /* @__PURE__ */ __name(() => change(key4), "onClick") }, () => label2)));
+    return h("div", { class: "grade-switch", role: "group", "aria-label": "成绩显示方式" }, [["table", "列表"], ["cards", "卡片"]].map(([key4, label3]) => h(Y, { type: "default", "aria-pressed": mode === key4, onClick: /* @__PURE__ */ __name(() => change(key4), "onClick") }, () => label3)));
   }
-  var compact3, value, number3;
+  var compact4, value, number3;
   var init_grade2 = __esm({
     "src/grade.js"() {
       init_vue_runtime_esm_bundler();
       init_miuix_vue();
-      compact3 = /* @__PURE__ */ __name((s) => String(s ?? "").normalize("NFKC").replace(/\s+/g, ""), "compact");
+      compact4 = /* @__PURE__ */ __name((s) => String(s ?? "").normalize("NFKC").replace(/\s+/g, ""), "compact");
       value = /* @__PURE__ */ __name((n) => (n?.textContent || "").trim().replace(/\s+/g, " "), "value");
       number3 = /* @__PURE__ */ __name((s) => {
-        const n = compact3(s).replace(/(?:学分|分)$/, "");
+        const n = compact4(s).replace(/(?:学分|分)$/, "");
         return /^(?:\d+\.?\d*|\.\d+)$/.test(n) ? Number(n) : null;
       }, "number");
       __name(gradeFields, "gradeFields");
@@ -26046,9 +28318,9 @@ button.course{padding:10px 11px;gap:2px}
   function caption(table) {
     const header = table.querySelector(".timetable_title");
     if (!header) return "";
-    const text3 = [...header.childNodes].filter((n) => n.nodeType === 3).map(clean7).join("").trim();
+    const text4 = [...header.childNodes].filter((n) => n.nodeType === 3).map(clean7).join("").trim();
     const term2 = clean7(header.querySelector("h6.pull-left"));
-    return [text3.length < 50 && /课表/.test(text3) ? text3 : "", term2].filter(Boolean).join("　");
+    return [text4.length < 50 && /课表/.test(text4) ? text4 : "", term2].filter(Boolean).join("　");
   }
   function preview(style, table) {
     const { host, target } = attach(style, "ny-output ny-preview-host");
@@ -26100,9 +28372,9 @@ button.course{padding:10px 11px;gap:2px}
       const active = /* @__PURE__ */ __name((n) => !!n.closest("label.active,label.btn-primary,label[aria-pressed=true]"), "active");
       const on2 = active(yes) !== active(no) ? active(yes) : yes.checked;
       const next = on2 ? no : yes;
-      const disabled = next.matches(":disabled") || !!next.closest(".disabled,[aria-disabled=true]");
+      const disabled2 = next.matches(":disabled") || !!next.closest(".disabled,[aria-disabled=true]");
       const name2 = clean7(cell.previousElementSibling);
-      state.value = { on: on2, disabled, name: name2 };
+      state.value = { on: on2, disabled: disabled2, name: name2 };
     }
     __name(sync, "sync");
     function change(value2) {
@@ -26119,8 +28391,8 @@ button.course{padding:10px 11px;gap:2px}
     __name(change, "change");
     sync();
     const app = createApp({ render() {
-      const { on: on2, disabled, name: name2 } = state.value;
-      return h(De, { "aria-label": name2, modelValue: on2, disabled, "onUpdate:modelValue": change });
+      const { on: on2, disabled: disabled2, name: name2 } = state.value;
+      return h(De, { "aria-label": name2, modelValue: on2, disabled: disabled2, "onUpdate:modelValue": change });
     } });
     cell.appendChild(host);
     app.mount(target);
@@ -26158,7 +28430,7 @@ button.course{padding:10px 11px;gap:2px}
     return (kind) => {
       const live2 = /* @__PURE__ */ new Set(), fields3 = /* @__PURE__ */ new Set();
       for (const scope of document.querySelectorAll(modalSelector)) {
-        if (scope.parentElement.closest(modalSelector) || !visible(scope)) continue;
+        if (scope.parentElement.closest(modalSelector) || !visible2(scope)) continue;
         if (scope.querySelector(".dy-box")) scope.dataset.nyCustomQuery = "";
         if (kind === "week" || scope.id === "xszdConfigModal") syncFields(scope, fields3);
         let hasCalendar = false, hasScore = false;
@@ -26170,7 +28442,7 @@ button.course{padding:10px 11px;gap:2px}
             previews.delete(table);
             item = null;
           }
-          if (!item && !visible(table)) continue;
+          if (!item && !visible2(table)) continue;
           const schedule = table.matches(".timetable1,.timetable,.kbtable,#kbtable,[id^=kbgrid_table]") || !!table.querySelector(".timetable_con,.kbcontent");
           const model = schedule ? parseTimetable(table) : kind === "grade" ? gradeReport(table, report2) : null;
           if (!model) continue;
@@ -26212,7 +28484,7 @@ button.course{padding:10px 11px;gap:2px}
       }
     };
   }
-  var modalSelector, clean7, visible;
+  var modalSelector, clean7, visible2;
   var init_query_dialogs2 = __esm({
     "src/query-dialogs.js"() {
       init_vue_runtime_esm_bundler();
@@ -26223,7 +28495,7 @@ button.course{padding:10px 11px;gap:2px}
       init_query_dialogs();
       modalSelector = ".modal,.ui-dialog,.layui-layer,dialog,[role=dialog]";
       clean7 = /* @__PURE__ */ __name((n) => (n?.textContent || "").trim().replace(/\s+/g, " "), "clean");
-      visible = /* @__PURE__ */ __name((n) => n.isConnected && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden", "visible");
+      visible2 = /* @__PURE__ */ __name((n) => n.isConnected && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden", "visible");
       __name(attach, "attach");
       __name(caption, "caption");
       __name(preview, "preview");
@@ -26261,7 +28533,7 @@ button.course{padding:10px 11px;gap:2px}
   }
   function setAllTerms(doc2) {
     for (const select of doc2.querySelectorAll("select#xnm,select#xqm")) {
-      const all2 = [...select.options].find((o) => !o.disabled && /^(全部|所有)(学年|学期)?$/.test(compact4(o)));
+      const all2 = [...select.options].find((o) => !o.disabled && /^(全部|所有)(学年|学期)?$/.test(compact5(o)));
       if (!all2 || all2.selected) continue;
       select.selectedIndex = all2.index;
       select.dispatchEvent(new doc2.defaultView.Event("change", { bubbles: true }));
@@ -26273,7 +28545,7 @@ button.course{padding:10px 11px;gap:2px}
     }
   }
   function allTerms(doc2) {
-    return [...doc2.querySelectorAll("select#xnm,select#xqm,select#kcbjdm_cx,select#cjxnm,select#cjxqm")].every((el) => !el.value || /^(全部|所有)(学年|学期)?$/.test(compact4(el.selectedOptions[0])));
+    return [...doc2.querySelectorAll("select#xnm,select#xqm,select#kcbjdm_cx,select#cjxnm,select#cjxqm")].every((el) => !el.value || /^(全部|所有)(学年|学期)?$/.test(compact5(el.selectedOptions[0])));
   }
   function completeness(table) {
     const grid2 = table.closest(".ui-jqgrid");
@@ -26285,8 +28557,8 @@ button.course{padding:10px 11px;gap:2px}
       pages = Number(opts?.lastpage) || 0;
     } catch {
     }
-    const label2 = compact4(grid2?.querySelector(".ui-paging-info")).replace(/[,，]/g, "");
-    if (!total) total = Number(label2.match(/共(?:计)?(\d+)(?:条|项|个)/)?.[1]) || 0;
+    const label3 = compact5(grid2?.querySelector(".ui-paging-info")).replace(/[,，]/g, "");
+    if (!total) total = Number(label3.match(/共(?:计)?(\d+)(?:条|项|个)/)?.[1]) || 0;
     const next = grid2?.querySelector('[id^="next_"],[data-ny-page-button=next]');
     const multiple = total ? count < total : pages > 1 || !!next && !next.matches(".ui-state-disabled,.disabled,[disabled],[aria-disabled=true]");
     return { count, total, multiple };
@@ -26301,7 +28573,7 @@ button.course{padding:10px 11px;gap:2px}
     const native = pageNode(table);
     if (native.grid?.hDiv?.loading || native.grid?.loading) return false;
     const button2 = doc2.querySelector("button#search_go,input#search_go");
-    const query = initial && button2 && !button2.disabled && /^(查询|搜索|检索)$/.test(compact4(button2) || button2.value);
+    const query = initial && button2 && !button2.disabled && /^(查询|搜索|检索)$/.test(compact5(button2) || button2.value);
     const changed = select.value !== option.value;
     if (query) setAllTerms(doc2);
     select.value = option.value;
@@ -26317,7 +28589,7 @@ button.course{padding:10px 11px;gap:2px}
     return true;
   }
   function keyOf(row, cols, byName = false) {
-    const cell = /* @__PURE__ */ __name((rx) => compact4(row.cells[cols.find((c) => rx.test(c.name))?.index]), "cell");
+    const cell = /* @__PURE__ */ __name((rx) => compact5(row.cells[cols.find((c) => rx.test(c.name))?.index]), "cell");
     const year = cell(/^学年$/).match(/\d{4}/)?.[0];
     const term2 = cell(/^学期$/).replace(/[第学期]/g, "");
     const code = cell(/^(课程代码|课程号)$/);
@@ -26329,22 +28601,22 @@ button.course{padding:10px 11px;gap:2px}
     return name2 && credits > 0 ? JSON.stringify([year, term2, "name", name2, credits]) : "";
   }
   function columns(header) {
-    return [...header.cells].map((n, index) => ({ name: compact4(n.querySelector(".ui-jqgrid-sortable") || n).replace(/排序$/, ""), index }));
+    return [...header.cells].map((n, index) => ({ name: compact5(n.querySelector(".ui-jqgrid-sortable") || n).replace(/排序$/, ""), index }));
   }
   function gradeHistory(rows, cols, fields3) {
-    const scores = /* @__PURE__ */ new Map(), excluded = /* @__PURE__ */ new Set();
+    const scores = /* @__PURE__ */ new Map(), excluded2 = /* @__PURE__ */ new Set();
     for (const row of rows) {
       const grade = gradeOf(row, fields3);
       if (!grade.valid && !grade.elective) continue;
       for (const key4 of /* @__PURE__ */ new Set([keyOf(row, cols), keyOf(row, cols, true)])) {
-        if (key4 && grade.elective) excluded.add(key4);
+        if (key4 && grade.elective) excluded2.add(key4);
         if (key4) scores.set(key4, scores.has(key4) ? null : grade);
       }
     }
-    return { scores, excluded };
+    return { scores, excluded: excluded2 };
   }
-  function excludedCourses(report2, excluded) {
-    return new Set(report2.rows.filter((row) => excluded?.has(keyOf(row, report2.cols))));
+  function excludedCourses(report2, excluded2) {
+    return new Set(report2.rows.filter((row) => excluded2?.has(keyOf(row, report2.cols))));
   }
   function profileTab(element) {
     if (element?.closest("#content_xsxxgl_xscjxx,#ckCjTabGrid")) return "grade";
@@ -26395,7 +28667,7 @@ button.course{padding:10px 11px;gap:2px}
         if (!table || !size || !grid2.getClientRects().length) continue;
         const tab = profileTab(table);
         if (profile && !tab) continue;
-        const header = compact4(grid2.querySelector(".ui-jqgrid-htable"));
+        const header = compact5(grid2.querySelector(".ui-jqgrid-htable"));
         if (!/课程名|课程代码|课程号/.test(header) || (tab || kind) === "grade" && !/成绩|绩点/.test(header)) continue;
         const pager = size.closest(".ui-jqgrid-pager,.ui-jqgrid-toppager") || size.parentElement;
         if (!seen.has(table) || tab && seen.get(table) !== size) {
@@ -26423,7 +28695,7 @@ button.course{padding:10px 11px;gap:2px}
   }
   function gradeRoute(doc2) {
     for (const link of doc2.querySelectorAll(".navbar-nav a,#cdNav a")) {
-      if (!/^(学生|个人)?成绩查询$/.test(compact4(link))) continue;
+      if (!/^(学生|个人)?成绩查询$/.test(compact5(link))) continue;
       const match = link.getAttribute("onclick")?.match(/clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"](\/cjcx\/cjcx_cxDgXscj\.html)['"]/i);
       const raw = match?.[2] || link.dataset.url || link.getAttribute("href");
       if (!raw) continue;
@@ -26497,12 +28769,12 @@ button.course{padding:10px 11px;gap:2px}
       frame3.remove();
     }
   }
-  var rowsOf, compact4, mainGrid;
+  var rowsOf, compact5, mainGrid;
   var init_results_loader = __esm({
     "src/results-loader.js"() {
       init_grade2();
       rowsOf = /* @__PURE__ */ __name((t) => [...t.rows].filter((r) => r.cells.length > 1 && !r.matches(".jqgfirstrow,.jqgroup,.footrow,.ui-subgrid,[hidden]")), "rowsOf");
-      compact4 = /* @__PURE__ */ __name((n) => (n?.textContent || "").replace(/\s/g, ""), "compact");
+      compact5 = /* @__PURE__ */ __name((n) => (n?.textContent || "").replace(/\s/g, ""), "compact");
       mainGrid = ".ui-jqgrid:not(.modal *,.ui-dialog *,[role=dialog] *)";
       __name(pageNode, "pageNode");
       __name(pageSize, "pageSize");
@@ -26531,27 +28803,29 @@ button.course{padding:10px 11px;gap:2px}
   });
   function detect() {
     const raw = (document.title || "").split(/\s+[-|]\s+/)[0].trim();
-    const heading3 = text2(document.querySelector(".breadcrumb li:last-child,.page-header h1,.title-top,h1"));
-    const label2 = [raw, heading3].find((s) => s && s.length < 42 && !/教务管理系统|教学管理信息服务平台|^首页$/.test(s));
-    let rule = kindRules.find((r) => r[3].test(label2 || "")) || kindRules.find((r) => r[3].test(location.pathname));
-    if (document.querySelector(".timetable,.timetable1,.kbcontent") && !/成绩/.test(label2 || "")) rule = kindRules[0];
-    if (/\/cjcx\/cjcx_cxDgXscj\./i.test(location.pathname) || /学生成绩查询/.test(label2 || "")) rule = kindRules.find((r) => r[0] === "grade");
-    if (/查询空闲教室|空闲教室查询/.test(label2 || "") || document.querySelector("#azcjy_div .selectTH")) rule = kindRules.find((r) => r[0] === "room");
+    const heading3 = text3(document.querySelector(".breadcrumb li:last-child,.page-header h1,.title-top,h1"));
+    const label3 = [raw, heading3].find((s) => s && s.length < 42 && !/教务管理系统|教学管理信息服务平台|^首页$/.test(s));
+    let rule = kindRules.find((r) => r[3].test(label3 || "")) || kindRules.find((r) => r[3].test(location.pathname));
+    if (document.querySelector(".timetable,.timetable1,.kbcontent") && !/成绩/.test(label3 || "")) rule = kindRules[0];
+    if (/\/cjcx\/cjcx_cxDgXscj\./i.test(location.pathname) || /学生成绩查询/.test(label3 || "")) rule = kindRules.find((r) => r[0] === "grade");
+    if (/查询空闲教室|空闲教室查询/.test(label3 || "") || document.querySelector("#azcjy_div .selectTH")) rule = kindRules.find((r) => r[0] === "room");
     const [kind, fallback, glyph] = rule || ["other", "教务服务", "all"];
     const tab = activeProfileTab();
-    return { kind: tab || kind, tab, name: label2 || fallback, glyph };
+    return { kind: tab || kind, tab, name: label3 || fallback, glyph };
   }
   function controls2(kind) {
     const scope = all("input,textarea,select").filter((e) => !e.closest(special) && !e.disabled && !["hidden", "button", "submit", "reset", "image"].includes(e.type) && (e.getClientRects().length || e.closest("label")?.getClientRects().length));
     if (kind === "evaluate") {
       const questions = /* @__PURE__ */ new Map();
-      for (const el of scope) if (el.type === "radio" && el.name) {
+      const radios = scope.filter((el) => el.type === "radio" && el.name);
+      const ratings = radios.filter((el) => el.closest(".panel-pjdx,[data-evaluation-question]"));
+      for (const el of ratings.length ? ratings : radios) {
         const id2 = String([...document.forms].indexOf(el.form)) + "-" + el.name;
         if (!questions.has(id2)) questions.set(id2, []);
         questions.get(id2).push(el);
       }
       const pending2 = [...questions.values()].filter((g) => !g.some((x) => x.checked));
-      if (questions.size) return { line: "单选题已完成 " + (questions.size - pending2.length) + " / " + questions.size, first: pending2[0]?.[0], button: "下一道未选题" };
+      if (questions.size) return { groups: ratings.length ? [...questions.values()] : null, line: "单选题已完成 " + (questions.size - pending2.length) + " / " + questions.size, first: pending2[0]?.[0], button: "下一道未选题" };
     }
     const req = scope.filter((e) => e.matches("[required],[aria-required=true]"));
     const pending = req.filter((e) => e.validity?.valueMissing || !e.required && !e.value.trim());
@@ -26561,9 +28835,9 @@ button.course{padding:10px 11px;gap:2px}
   function report(table) {
     const grid2 = table.closest(".ui-jqgrid");
     const head2 = grid2?.querySelector(".ui-jqgrid-htable") || table;
-    const labels2 = head2.querySelector("tr.ui-jqgrid-labels") || all("thead tr", head2).at(-1) || (table.rows[0]?.querySelector("th") || /成绩分项|分项成绩|课程名称.*(?:成绩|绩点)/.test(text2(table.rows[0])) ? table.rows[0] : null);
+    const labels2 = head2.querySelector("tr.ui-jqgrid-labels") || all("thead tr", head2).at(-1) || (table.rows[0]?.querySelector("th") || /成绩分项|分项成绩|课程名称.*(?:成绩|绩点)/.test(text3(table.rows[0])) ? table.rows[0] : null);
     if (!labels2) return null;
-    const headers = [...labels2.cells].map((el, index) => ({ name: text2(el.querySelector(".ui-jqgrid-sortable") || el).replace(/排序$/, ""), index, el }));
+    const headers = [...labels2.cells].map((el, index) => ({ name: text3(el.querySelector(".ui-jqgrid-sortable") || el).replace(/排序$/, ""), index, el }));
     const cols = headers.filter((c) => c.name && c.el.style.display !== "none" && getComputedStyle(c.el).display !== "none");
     if (cols.length < 2) return null;
     const rows = [...table.tBodies].flatMap((t) => [...t.rows]).filter((r) => r !== labels2 && !r.matches(".jqgfirstrow,.jqgroup,.footrow,.ui-subgrid,[hidden],.hidden,.hide") && r.style.display !== "none" && r.cells.length > 1);
@@ -26571,12 +28845,13 @@ button.course{padding:10px 11px;gap:2px}
     const names2 = cols.map((c) => c.name).join(" ");
     const interactive = !!table.querySelector("a,button,select,textarea,input:not([type=hidden]),[onclick],[role=button],[contenteditable]") || /操作|选中|选择$/.test(names2);
     const title = cols.find((c) => /课程名称|课程名|教学班名称|教材名称|项目名称|考试名称|课程$|名称$/.test(c.name)) || cols.find((c) => !/^序号|^编号|^学年/.test(c.name)) || cols[0];
-    const score = cols.find((c) => /^(总评成绩|成绩|最终成绩|分数|课程成绩|得分|分项成绩)$/.test(c.name));
-    return { table, grid: grid2, rows, cols, headers, names: names2, title, score, interactive };
+    const score2 = cols.find((c) => /^(总评成绩|成绩|最终成绩|分数|课程成绩|得分|分项成绩)$/.test(c.name));
+    return { table, grid: grid2, rows, cols, headers, names: names2, title, score: score2, interactive };
   }
   function jump(node) {
     const target = node.closest("tr,.form-group,.panel,.question") || node;
     target.scrollIntoView({ block: "center", behavior: "smooth" });
+    target.querySelector(".ny-eval-scale")?.shadowRoot?.querySelector("[role=slider]")?.focus({ preventScroll: true });
     target.classList.add("ny-jump");
     setTimeout(() => target.classList.remove("ny-jump"), 1600);
   }
@@ -26608,6 +28883,8 @@ button.course{padding:10px 11px;gap:2px}
     const print = pdfAction();
     const nativeLists = liveLists();
     const syncDialogs = queryDialogs(style, report);
+    const syncEvaluation = evaluationPage();
+    const reviewOpen = ref(false);
     const renderCalendar = calendarView();
     const renderData = createDataView();
     const renderGrades = gradeView();
@@ -26681,8 +28958,9 @@ button.course{padding:10px 11px;gap:2px}
       rootPage.dataset.nybiz = kind;
       if (topLevel2) rootPage.dataset.nytop = "";
       syncDialogs(kind);
-      const visible2 = /* @__PURE__ */ __name((el) => !el.closest(special + ",.tab-pane:not(.active),[hidden],.hidden,.hide") && el.getClientRects().length, "visible");
-      const weekTables = all("table").filter((t) => t.matches(".timetable,.timetable1,#kbtable,.kbtable,table#myTab") || t.querySelector(".kbcontent") || kind === "week" && [...t.rows].slice(0, 8).some((row) => /课表信息|课程详情|课程信息/.test(row.textContent) && /节次/.test(row.textContent))).filter(visible2);
+      syncEvaluation(kind === "evaluate");
+      const visible3 = /* @__PURE__ */ __name((el) => !el.closest(special + ",.tab-pane:not(.active),[hidden],.hidden,.hide") && el.getClientRects().length, "visible");
+      const weekTables = all("table").filter((t) => t.matches(".timetable,.timetable1,#kbtable,.kbtable,table#myTab") || t.querySelector(".kbcontent") || kind === "week" && [...t.rows].slice(0, 8).some((row) => /课表信息|课程详情|课程信息/.test(row.textContent) && /节次/.test(row.textContent))).filter(visible3);
       let calendar = weekTables.map(parseTimetable).filter(Boolean).sort((a, b) => b.events.length - a.events.length)[0];
       if (calendar && !calendar.fromList && !calendar.datedGrid) enrichCalendar(calendar, document);
       if (kind === "week") hideSchoolSwitch(!!calendar);
@@ -26690,18 +28968,18 @@ button.course{padding:10px 11px;gap:2px}
       const week = calendar?.table || weekTables[0] || null;
       for (const control of all("button,a,input[type=button]")) {
         if (control.closest(".modal,.ui-dialog,.layui-layer,[role=dialog],dialog")) continue;
-        const label2 = (control.value || control.textContent || control.title || "").replace(/\s/g, "");
-        control.toggleAttribute("data-ny-print-old", !!(calendar || nativeCount) && /^(?:导出|输出|打印|下载)(?:课表)?PDF(?:文件|课表)?$/i.test(label2));
+        const label3 = (control.value || control.textContent || control.title || "").replace(/\s/g, "");
+        control.toggleAttribute("data-ny-print-old", !!(calendar || nativeCount) && /^(?:导出|输出|打印|下载)(?:课表)?PDF(?:文件|课表)?$/i.test(label3));
       }
-      const candidates = all("table").filter((t) => !t.closest(".sccon") && !t.querySelector(".selectTH") && !(kind === "room" && t.closest("#searchForm"))).filter((t) => t.matches(".ui-jqgrid-btable,.table,[id]") || t.tHead || t.rows[0]?.querySelector("th")).filter((t) => t !== week && visible2(t) && !t.matches(".timetable,.timetable1"));
-      const reports = candidates.filter((t) => !info.tab || profileTab(t) === info.tab).map(report).filter(Boolean);
+      const candidates = all("table").filter((t) => !t.closest(".sccon") && !t.querySelector(".selectTH") && !(kind === "room" && t.closest("#searchForm"))).filter((t) => t.matches(".ui-jqgrid-btable,.table,[id]") || t.tHead || t.rows[0]?.querySelector("th")).filter((t) => t !== week && visible3(t) && !t.matches(".timetable,.timetable1"));
+      const reports = kind === "evaluate" ? [] : candidates.filter((t) => !info.tab || profileTab(t) === info.tab).map(report).filter(Boolean);
       const r = kind === "grade" && reports.find((r2) => r2.score && /课程/.test(r2.names)) || reports.find((r2) => /课程名称|教材名称|项目名称|课程名/.test(r2.names)) || reports[0];
       if (r) {
         r.cards = kind !== "course" && kind !== "roster" && !/教材明细查询|教材领用明细/.test(info.name) && !location.pathname.includes("/jcmxcx/") && !nativeCount && !calendar && !r.interactive && !r.table.querySelector("table") && !r.table.closest("td,th") && !r.table.tFoot && !r.table.caption && !r.grid?.querySelector(".ui-jqgrid-htable input,.ui-jqgrid-htable button,.ui-jqgrid-ftable") && !r.table.querySelector("thead input,thead button,thead a") && !r.table.querySelector("img,svg,canvas,video,.jqgroup,.ui-subgrid") && r.cols.every((c) => c.name) && r.rows.length <= 400 && reports.length === 1 && !r.grid?.querySelector(".ui-userdata button,.ui-userdata a,.ui-userdata input,.ui-jqgrid-titlebar button") && !r.table.querySelector('[rowspan],[colspan]:not([colspan="1"])');
         if (r.cards && r.rows.some((row) => row.cells.length <= r.cols.at(-1).index)) r.cards = false;
         if (r.cards) {
           r.records = r.rows.map((node) => {
-            const values = r.cols.map((c) => ({ name: c.name, value: text2(node.cells[c.index]), col: c }));
+            const values = r.cols.map((c) => ({ name: c.name, value: text3(node.cells[c.index]), col: c }));
             return { node, values, content: values.map((v) => v.value).join(" ") };
           });
         }
@@ -26725,14 +29003,14 @@ button.course{padding:10px 11px;gap:2px}
         shadeRoster(historical.value?.scores);
       }
       const split = kind === "course" && document.querySelector(".right_table_head");
-      const nodes = split ? all("tr").filter((el) => visible2(el) && !el.closest(".right_table_head") && !el.querySelector("table") && text2(el)) : week ? all(".kbcontent,.festival,.kbcontent1,td", week).filter((n) => !n.querySelector(".kbcontent,.kbcontent1") && text2(n)) : r ? reports.flatMap((report2) => report2.rows) : all(".form-group,.question,.panel-title,.list-group-item,.course-item,tr").filter(visible2);
-      const search = r?.records || nodes.map((node) => ({ node, content: text2(node) }));
+      const nodes = split ? all("tr").filter((el) => visible3(el) && !el.closest(".right_table_head") && !el.querySelector("table") && text3(el)) : week ? all(".kbcontent,.festival,.kbcontent1,td", week).filter((n) => !n.querySelector(".kbcontent,.kbcontent1") && text3(n)) : r ? reports.flatMap((report2) => report2.rows) : all(".form-group,.question,.panel-title,.list-group-item,.course-item,tr").filter(visible3);
+      const search = r?.records || nodes.map((node) => ({ node, content: text3(node) }));
       const controlsInfo = controls2(kind);
       if (prior !== r?.table) {
         position.value = 0;
         prior = r?.table;
       }
-      const sections2 = nativeCount ? [] : reports.map((item, i) => ({ label: text2(item.table.caption) || text2(item.grid?.querySelector(".ui-jqgrid-title")) || "表格 " + (i + 1), table: item.grid || item.table }));
+      const sections2 = nativeCount ? [] : reports.map((item, i) => ({ label: text3(item.table.caption) || text3(item.grid?.querySelector(".ui-jqgrid-title")) || "表格 " + (i + 1), table: item.grid || item.table }));
       view.value = { ...info, nativeCount, calendar, report: r, week, search, controls: controlsInfo, sections: sections2 };
       update();
     }
@@ -26756,9 +29034,23 @@ button.course{padding:10px 11px;gap:2px}
       const records = r?.cards ? r.records.filter((x) => x.content.toLowerCase().includes(term2.value.trim().toLowerCase())) : null;
       const tools = [];
       if (!calendar && view.value.nativeCount) tools.push(print(null));
-      if (!records && view.value.sections?.length > 1) tools.push(h("div", { class: "days" }, view.value.sections.map(({ label: label2, table }) => h("button", { onClick: /* @__PURE__ */ __name(() => jump(table), "onClick") }, label2))));
+      if (!records && view.value.sections?.length > 1) tools.push(h("div", { class: "days" }, view.value.sections.map(({ label: label3, table }) => h("button", { onClick: /* @__PURE__ */ __name(() => jump(table), "onClick") }, label3))));
       if (c.line) tools.push(h("span", { class: "progress" }, c.line));
-      if (c.first) tools.push(action(c.button, () => jump(c.first)));
+      if (c.first) tools.push(action(c.button, () => {
+        const pending = kind === "evaluate" ? controls2(kind).first : c.first;
+        if (pending?.isConnected) jump(pending);
+      }));
+      if (kind === "evaluate" && c.groups) {
+        tools.push(action(reviewOpen.value ? "收起检查" : "一键检查", () => {
+          reviewOpen.value = !reviewOpen.value;
+          if (reviewOpen.value) refresh();
+        }));
+        if (reviewOpen.value) tools.push(h(
+          "div",
+          { class: "evaluation-review", role: "status" },
+          evaluationReview(c.groups).map((line) => h("p", line))
+        ));
+      }
       const graded = !!(r?.gradeFields?.point || r?.gradeFields?.weighted);
       const extra = graded && records ? gradeSwitch(gradeMode.value, (m) => {
         gradeMode.value = m;
@@ -26808,12 +29100,14 @@ button.course{padding:10px 11px;gap:2px}
     }
     __name(schedule, "schedule");
     const observer2 = new MutationObserver((rs) => {
-      if (rs.some((r) => r.target !== holder && (r.type !== "attributes" || r.target.matches(".tab-pane,table,tbody,tr,.ui-jqgrid,.panel,.container-fluid,select,input,button,textarea,.modal,.collapse") || rootPage.dataset.nybiz === "week" && r.target.matches("div,section,li,a,label") && (r.target.querySelector("table") || r.target.matches("[role=tab],.active,label.btn"))))) schedule();
+      const evaluation = rootPage.dataset.nybiz === "evaluate";
+      if (rs.some((r) => r.target !== holder && (r.type !== "attributes" || r.attributeName !== "aria-label" && r.target.matches(".tab-pane,table,tbody,tr,.ui-jqgrid,.panel,.container-fluid,select,input,button,textarea,.modal,.collapse") || evaluation && r.target.closest?.(".table-xspj,.question,.pj-item,.pjzb-item,[data-evaluation-question]") || rootPage.dataset.nybiz === "week" && r.target.matches("div,section,li,a,label") && (r.target.querySelector("table") || r.target.matches("[role=tab],.active,label.btn"))))) schedule();
     });
     document.addEventListener("click", (e) => {
+      if (rootPage.dataset.nybiz === "evaluate" && e.target.closest?.(".jxb-body,.table-xspj,.xspj-body")) schedule();
       if (rootPage.dataset.nybiz === "week" && e.target.closest?.("[role=tab],a,button,.nav-tabs li")) schedule();
     }, true);
-    observer2.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "disabled", "class", "style", "aria-selected", "aria-hidden"] });
+    observer2.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["hidden", "disabled", "class", "style", "aria-selected", "aria-hidden", "checked", "aria-disabled", "name", "value", "aria-label"] });
     document.addEventListener("change", schedule, true);
     document.addEventListener("reset", schedule, true);
     document.addEventListener("input", (e) => {
@@ -26822,7 +29116,7 @@ button.course{padding:10px 11px;gap:2px}
     window.addEventListener("load", schedule, { once: true });
     return { refresh };
   }
-  var rootPage, text2, all, special, kindRules;
+  var rootPage, text3, all, special, kindRules;
   var init_business2 = __esm({
     "src/business.js"() {
       init_timetable_pdf();
@@ -26838,12 +29132,14 @@ button.course{padding:10px 11px;gap:2px}
       init_panel2();
       init_business();
       init_grade();
+      init_evaluation2();
+      init_evaluation_review();
       init_query_dialogs2();
       init_grade2();
       init_results_loader();
       init_vue_runtime_esm_bundler();
       rootPage = document.documentElement;
-      text2 = /* @__PURE__ */ __name((n) => (n?.innerText || n?.textContent || "").trim().replace(/\s+/g, " "), "text");
+      text3 = /* @__PURE__ */ __name((n) => (n?.innerText || n?.textContent || "").trim().replace(/\s+/g, " "), "text");
       all = /* @__PURE__ */ __name((s, n = document) => [...n.querySelectorAll(s)], "all");
       special = ".modal,.ui-dialog,[role=dialog],.popover,.dropdown-menu,.navbar,.ui-pg-table,.ui-jqgrid-htable,.ui-jqgrid-ftable";
       kindRules = [
@@ -27137,15 +29433,15 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
           if (bands.length) setBand(cell, bands.shift());
           continue;
         }
-        const label2 = cell.textContent.trim().replace(/\s/g, "");
-        if (/清空|重置/.test(label2)) cell.dataset.nyRoomLabel = "clear";
-        else if (/上午|下午|晚上|晚间/.test(label2)) {
+        const label3 = cell.textContent.trim().replace(/\s/g, "");
+        if (/清空|重置/.test(label3)) cell.dataset.nyRoomLabel = "clear";
+        else if (/上午|下午|晚上|晚间/.test(label3)) {
           cell.dataset.nyRoomLabel = "section";
           setBand(cell, ++bandIndex);
           bands.push(...Array(cell.colSpan).fill(bandIndex));
           const span2 = String(cell.colSpan);
           if (cell.style.getPropertyValue("--ny-periods") !== span2) cell.style.setProperty("--ny-periods", span2);
-        } else if (label2 === name2) cell.dataset.nyRoomLabel = "title";
+        } else if (label3 === name2) cell.dataset.nyRoomLabel = "title";
       }
     }
   }
@@ -27183,6 +29479,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
   }
   function transform(table) {
     if (!table.isConnected || table.matches(ignored) || table.closest(".ui-pg-table,.ui-datepicker,.datepicker,.layui-laydate")) return;
+    if (table.matches(".table-xspj")) return;
     if (table.closest("table#myTab,.sccon:has(table#myTab)")) return;
     if (table.querySelector(".selectTH") && table.closest("#searchForm,.form-horizontal,#azcjy_div,#arqjy_div")) {
       tagRoomFilter(table);
@@ -27199,7 +29496,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     const merged = headerCells.some((cell) => cell.colSpan > 1 || cell.rowSpan > 1);
     const rows = [...table.rows].filter((r) => r !== labels2 && !r.closest("thead,tfoot") && !r.matches(".jqgfirstrow,.jqgroup,.footrow,.ui-subgrid"));
     const first = rows.find((r) => r.cells.length > 1);
-    const isForm = table.matches(".table-xspj") || !labels2 && !!table.querySelector("textarea,select,input:not([type=hidden],[type=checkbox])");
+    const isForm = !labels2 && !!table.querySelector("textarea,select,input:not([type=hidden],[type=checkbox])");
     const kind = engine ? "engine" : isForm ? "form" : !headerCells.length ? "plain" : "list";
     table.dataset.nyLayout = kind;
     if (gridHead) gridHead.dataset.nyLayout = "head";
@@ -27297,9 +29594,9 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
         if (parent.matches("div,section,aside") && (/已选|选中课程|已修学分/.test(parent.textContent) || parent.matches(chosenSelector))) return parent;
       }
     }
-    for (const label2 of document.querySelectorAll("h2,h3,h4,h5,.title,.panel-heading,.right_title,.right_top")) {
-      if (!/^(我的)?已选(课程|教学班|列表|科目)/.test(label2.textContent.trim())) continue;
-      const panel = label2.closest("aside,.panel,.col-md-3,.col-md-4,.col-sm-4,.col-sm-3") || label2.parentElement;
+    for (const label3 of document.querySelectorAll("h2,h3,h4,h5,.title,.panel-heading,.right_title,.right_top")) {
+      if (!/^(我的)?已选(课程|教学班|列表|科目)/.test(label3.textContent.trim())) continue;
+      const panel = label3.closest("aside,.panel,.col-md-3,.col-md-4,.col-sm-4,.col-sm-3") || label3.parentElement;
       if (panel && !panel.querySelector(".form-horizontal") && panel !== document.body) return panel;
     }
     return valid2.find((n) => n.matches(".selected-courses,[data-selected-courses],#selectedCourses,.yxkc,#yxkc")) || null;
@@ -28063,18 +30360,18 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
   function rowsIn(root) {
     const results = /* @__PURE__ */ new Map();
     const names2 = root.querySelectorAll("dt,th,td,span,label,b,strong,div,li,p,h4,legend,.control-label");
-    for (const label2 of names2) {
-      if (label2.closest(selector + ",[data-ny-selected],.ui-jqgrid,.ny-prefs,option,.ny-choice-host")) continue;
-      const key4 = normalize(label2);
-      if (!fieldNames.test(key4) || label2.querySelector("input:not([type=hidden]),select,button") || caption3(label2).length > 15) continue;
-      let row = label2.parentElement;
+    for (const label3 of names2) {
+      if (label3.closest(selector + ",[data-ny-selected],.ui-jqgrid,.ny-prefs,option,.ny-choice-host")) continue;
+      const key4 = normalize(label3);
+      if (!fieldNames.test(key4) || label3.querySelector("input:not([type=hidden]),select,button") || caption3(label3).length > 15) continue;
+      let row = label3.parentElement;
       for (let level = 0; row && row !== document.body && level < 5; level++, row = row.parentElement) {
         if (row.matches("table,tbody,form,.container,.container-fluid,[data-ny-selected]")) break;
-        const targets = [...row.querySelectorAll(fields2)].filter((x) => !label2.contains(x) && !x.contains(label2) && !x.closest(selector));
+        const targets = [...row.querySelectorAll(fields2)].filter((x) => !label3.contains(x) && !x.contains(label3) && !x.closest(selector));
         if (!targets.length && !key4.startsWith("已选")) continue;
         if (row.querySelectorAll("dt,.control-label").length > 1) break;
         if ([...results.keys()].some((other) => other === row || row.contains(other) || other.contains(row))) break;
-        let heading3 = label2;
+        let heading3 = label3;
         while (heading3.parentElement && heading3.parentElement !== row) heading3 = heading3.parentElement;
         results.set(row, { heading: heading3, key: key4 });
         break;
@@ -28115,10 +30412,10 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
       }
       for (const select of row.querySelectorAll("select")) {
         for (const opt of select.selectedOptions) {
-          const text3 = caption3(opt);
-          if (opt.value && text3 && !/^全部|不限|请选择/.test(text3) && !seen.has(key4 + text3)) {
-            seen.add(key4 + text3);
-            chips.push({ name: key4, value: text3 });
+          const text4 = caption3(opt);
+          if (opt.value && text4 && !/^全部|不限|请选择/.test(text4) && !seen.has(key4 + text4)) {
+            seen.add(key4 + text4);
+            chips.push({ name: key4, value: text4 });
           }
         }
       }
@@ -28187,12 +30484,12 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
       control.view.value = info;
       queryLayout(root);
       for (const el of document.querySelectorAll("button,input[type=button],a,.btn")) {
-        const text3 = (el.value || caption3(el)).trim();
-        if (!/^(查询|搜索|重置条件|重置|清空条件)$/.test(text3) || el.closest(selector + ",[data-ny-selected],table,.ny-filter-title")) continue;
+        const text4 = (el.value || caption3(el)).trim();
+        if (!/^(查询|搜索|重置条件|重置|清空条件)$/.test(text4) || el.closest(selector + ",[data-ny-selected],table,.ny-filter-title")) continue;
         const section = el.closest(".form-group,.searchbox,.input-group,.search-row,.search-bar,.form-inline") || el.parentElement;
         if (!section || section.querySelector("[data-ny-filter-row]")) continue;
         section.dataset.nyCourseQuery = "";
-        el.dataset.nyQueryAction = /查询|搜索/.test(text3) ? "search" : "reset";
+        el.dataset.nyQueryAction = /查询|搜索/.test(text4) ? "search" : "reset";
       }
     };
   }
@@ -28230,18 +30527,18 @@ html[data-ny-shell][data-nymx=on][data-nybiz=course] body [data-ny-selected] tr[
         if (row.cells.length < labels2.length - 1 || row.querySelector('td[colspan]:not([colspan="1"])')) continue;
         row.dataset.nyPreference = "";
         for (const [index, cell] of [...row.cells].entries()) {
-          const label2 = labels2[index] || "";
-          const text3 = caption3(cell);
-          let type = /志愿|排序|优先级|顺序/.test(label2) ? "rank" : /选上|状态|结果/.test(label2) ? "status" : /教学班|班级/.test(label2) ? "class" : /老师|教师|授课人/.test(label2) ? "teacher" : /上课|时间|节次/.test(label2) ? "time" : /操作|调整/.test(label2) ? "actions" : "other";
+          const label3 = labels2[index] || "";
+          const text4 = caption3(cell);
+          let type = /志愿|排序|优先级|顺序/.test(label3) ? "rank" : /选上|状态|结果/.test(label3) ? "status" : /教学班|班级/.test(label3) ? "class" : /老师|教师|授课人/.test(label3) ? "teacher" : /上课|时间|节次/.test(label3) ? "time" : /操作|调整/.test(label3) ? "actions" : "other";
           if (type === "other" && cell.querySelector("a,button,input,select,[onclick]")) type = "actions";
           cell.dataset.nyPrefField = type;
-          cell.dataset.nyPrefLabel = type === "rank" ? "志愿" : type === "status" || type === "actions" ? "" : label2;
-          if (type === "status") cell.dataset.nyAdmitted = /已选上|已选中|成功|已确认/.test(text3) ? "yes" : "other";
+          cell.dataset.nyPrefLabel = type === "rank" ? "志愿" : type === "status" || type === "actions" ? "" : label3;
+          if (type === "status") cell.dataset.nyAdmitted = /已选上|已选中|成功|已确认/.test(text4) ? "yes" : "other";
           delete cell.dataset.nyFullClass;
           if (type === "class") {
             const node = cell.querySelector("[title],[data-original-title],.ellipsis") || cell;
             const full = node.getAttribute("data-original-title") || node.title || cell.title;
-            if (full && full.length > text3.length && /…|\.\.\./.test(text3) && !cell.matches("[onclick]") && !cell.querySelector("a,button,select,input,[onclick],[draggable=true]")) cell.dataset.nyFullClass = full;
+            if (full && full.length > text4.length && /…|\.\.\./.test(text4) && !cell.matches("[onclick]") && !cell.querySelector("a,button,select,input,[onclick],[draggable=true]")) cell.dataset.nyFullClass = full;
           }
         }
       }
@@ -28415,9 +30712,9 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   __export(grid_fit_exports, {
     installGridFit: () => installGridFit
   });
-  function width(text3, bold = false) {
+  function width(text4, bold = false) {
     canvas.font = (bold ? "600 " : "400 ") + '14px "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif';
-    return Math.ceil(canvas.measureText(text3).width);
+    return Math.ceil(canvas.measureText(text4).width);
   }
   function stylePager(pager) {
     if (!pager.querySelector(".ui-pg-button,.ui-pg-input")) return;
@@ -28431,11 +30728,11 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
       node.dataset.nyPageButton = action2;
       node.setAttribute("aria-label", names[action2]);
       node.title = names[action2];
-      const disabled = node.matches(".ui-state-disabled,.disabled,[disabled]");
-      node.setAttribute("aria-disabled", String(disabled));
+      const disabled2 = node.matches(".ui-state-disabled,.disabled,[disabled]");
+      node.setAttribute("aria-disabled", String(disabled2));
       if (!node.matches("button,a")) {
         node.setAttribute("role", "button");
-        node.tabIndex = disabled ? -1 : 0;
+        node.tabIndex = disabled2 ? -1 : 0;
       }
     }
     const input = pager.querySelector("input.ui-pg-input");
@@ -28457,6 +30754,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   function fit(grid2) {
     bookTotals(grid2);
     for (const pager of grid2.querySelectorAll(".ui-jqgrid-pager,.ui-jqgrid-toppager")) stylePager(pager);
+    if (grid2.hasAttribute("data-ny-eval-grid")) return;
     const view = grid2.querySelector(".ui-jqgrid-view") || grid2;
     const head2 = view.querySelector(".ui-jqgrid-htable");
     const body2 = view.querySelector(".ui-jqgrid-btable");
@@ -28474,9 +30772,9 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
     const geometry2 = headers.map((th, i) => {
       if (getComputedStyle(th).display === "none" || th.hidden) return null;
       const checkbox = th.querySelector("input[type=checkbox]") || first?.cells[i]?.querySelector("input[type=checkbox]") || source[0]?.cells[i]?.querySelector("input[type=checkbox]");
-      const label2 = clean8(th.querySelector(".ui-jqgrid-sortable") || th);
-      let size = checkbox ? 44 : Math.max(64, width(label2, true) + 32);
-      const flex = checkbox ? 0 : /名称|地点|时间|教室|项目|课程/.test(label2) ? 1.65 : 1;
+      const label3 = clean8(th.querySelector(".ui-jqgrid-sortable") || th);
+      let size = checkbox ? 44 : Math.max(64, width(label3, true) + 32);
+      const flex = checkbox ? 0 : /名称|地点|时间|教室|项目|课程/.test(label3) ? 1.65 : 1;
       if (!checkbox) {
         for (const row of source.slice(0, 120)) {
           const cell = row.cells[i];
@@ -28484,7 +30782,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
           const extra2 = cell.querySelector("button,.btn,select,textarea") ? 52 : cell.dataset.nyStatus ? 43 : 26;
           size = Math.max(size, Math.min(360, width(clean8(cell), cell.dataset.nyColumn === "title") + extra2));
         }
-        if (/学年/.test(label2)) size = Math.max(size, 108);
+        if (/学年/.test(label3)) size = Math.max(size, 108);
       }
       total += size;
       weight += flex;
@@ -28742,20 +31040,20 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
   function styleNotice(el) {
     if (!el.matches(noticeRoots)) return false;
     const heading3 = el.querySelector(head);
-    const title = label(el.querySelector(".modal-title,.bootstrap-dialog-title,.ui-dialog-title,.layui-layer-title,.swal2-title,.swal-title,.jconfirm-title,h2,h3,h4") || heading3);
+    const title = label2(el.querySelector(".modal-title,.bootstrap-dialog-title,.ui-dialog-title,.layui-layer-title,.swal2-title,.swal-title,.jconfirm-title,h2,h3,h4") || heading3);
     const message = el.querySelector(body);
-    const content = label(message || el);
+    const content = label2(message || el);
     const actions = el.querySelector(footer);
     const controls3 = [...(actions || el).querySelectorAll(button)].filter((n) => !n.matches(closeSelector) && !n.closest(".modal-header,.ui-dialog-titlebar,.bootstrap-dialog-close-button"));
     const hasForm = el.querySelector(".dy-box,#selectUl,#unselectUl,iframe,object,canvas,.ui-jqgrid,table.timetable1,table.timetable,table#subtab,.bootstrap-table,table thead,table tr:nth-child(3),textarea,select,input:not([type=hidden],[type=button],[type=submit],[type=checkbox],[type=radio])");
     const explicit = el.matches("[role=alertdialog],.bootbox-alert,.bootbox-confirm,.layui-layer-dialog,.sweet-alert,.swal2-popup,.swal-modal,.jconfirm-box,.type-warning,.type-danger,.type-success") || !!el.querySelector(".bootbox-body,.bootstrap-dialog-message,.alert-warning,.alert-danger,.swal2-warning,.swal2-error,.glyphicon-warning-sign,.fa-exclamation-triangle");
-    const simple = !!actions && controls3.length > 0 && controls3.length <= 3 && controls3.every((n) => negative.test(label(n)) || /^(?:确定|确认|知道了|好|是|继续|好的|ok|yes)$/i.test(label(n)));
+    const simple = !!actions && controls3.length > 0 && controls3.length <= 3 && controls3.every((n) => negative.test(label2(n)) || /^(?:确定|确认|知道了|好|是|继续|好的|ok|yes)$/i.test(label2(n)));
     if (hasForm || !content || !(explicit || warningTitles.test(title) || word.test(content) || simple)) {
       if (el.hasAttribute("data-ny-notice")) clearNotice(el);
       return false;
     }
     const buttons = controls3.filter((n) => !n.hidden && n.style.display !== "none");
-    const cancel = buttons.find((n) => negative.test(label(n)) || n.matches(".swal2-cancel,[data-bb-handler=cancel],.cancel"));
+    const cancel = buttons.find((n) => negative.test(label2(n)) || n.matches(".swal2-cancel,[data-bb-handler=cancel],.cancel"));
     const danger = /错误|异常|失败|拒绝|禁止|无效|error/i.test(title) || el.matches(".type-danger,.swal2-icon-error") || !!el.querySelector(".swal2-error");
     const confirm = buttons.length > 1 && !!cancel || /是否|确定要|确认要|确认操作/.test(content + title);
     const destructive = confirm && /删除|移除|撤销|退选|放弃|作废|清空|注销/.test(content + title);
@@ -28765,14 +31063,14 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     const box = el.matches(frame2) ? el : el.querySelector(".modal-content,.swal2-popup,.jconfirm-box") || el.querySelector(".modal-dialog") || el;
     box.dataset.nyNoticeBox = "";
     for (const n of controls3) {
-      n.dataset.nyNoticeAction = n === cancel && buttons.length > 1 ? "cancel" : n.matches(".btn-danger,.swal2-deny") || destructive && n !== cancel ? "danger" : buttons.length === 1 || n.matches(".btn-primary,.swal2-confirm,[data-bb-handler=confirm],[data-bb-handler=ok],.layui-layer-btn0") || /^(?:确[定认]|知道了|好|好的|是|继续|ok|yes)$/i.test(label(n)) ? "primary" : "secondary";
+      n.dataset.nyNoticeAction = n === cancel && buttons.length > 1 ? "cancel" : n.matches(".btn-danger,.swal2-deny") || destructive && n !== cancel ? "danger" : buttons.length === 1 || n.matches(".btn-primary,.swal2-confirm,[data-bb-handler=confirm],[data-bb-handler=ok],.layui-layer-btn0") || /^(?:确[定认]|知道了|好|好的|是|继续|ok|yes)$/i.test(label2(n)) ? "primary" : "secondary";
     }
     return true;
   }
   function noticeCancel(el) {
     return [...el.querySelectorAll("[data-ny-notice-action=cancel],.swal2-cancel,.swal-button--cancel,[data-bb-handler=cancel]")].find((n) => !n.disabled && n.getClientRects().length > 0);
   }
-  var noticeRoots, head, body, footer, button, closeSelector, negative, label, frame2, warningTitles, word;
+  var noticeRoots, head, body, footer, button, closeSelector, negative, label2, frame2, warningTitles, word;
   var init_notices2 = __esm({
     "src/notices.js"() {
       init_notices();
@@ -28783,7 +31081,7 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
       button = 'button,a.btn,a[class*="layui-layer-btn"],input[type=button],input[type=submit],[role=button]';
       closeSelector = ".close,.ny-dismiss,.ui-dialog-titlebar-close,.swal2-close,.layui-layer-close,.jconfirm-closeIcon,.bootstrap-dialog-close-button button";
       negative = /^(?:取消|返回|关闭|否|放弃|不再提醒|稍后|cancel|no|close)$/i;
-      label = /* @__PURE__ */ __name((n) => (n?.value || n?.textContent || n?.title || "").replace(/\s/g, ""), "label");
+      label2 = /* @__PURE__ */ __name((n) => (n?.value || n?.textContent || n?.title || "").replace(/\s/g, ""), "label");
       frame2 = ".modal-content,.ui-dialog,.layui-layer,.sweet-alert,.swal2-popup,.swal-modal,.jconfirm-box,dialog";
       warningTitles = /警告|注意|提醒|提示|确认|错误|异常|失败|成功|消息|告警|警示|询问|warning|alert|confirm|error|notice|success/i;
       word = /请先|请选择|请选定|未选择|至少选择|请选择一|未选中|不能为空|不可为空|必填|不允许|不能|无权|操作失败|无法|是否|确定要|确认要|警告|注意|请检查|请填写|请勿|已过期|错误|无效/i;
@@ -28960,12 +31258,12 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
   function markProjects() {
     const cards = /* @__PURE__ */ new Set();
     for (const button2 of document.querySelectorAll("button,input[type=button],input[type=submit],a,.btn,[role=button]")) {
-      if (button2.closest(grid + "," + popup) || !/^报名$/.test((button2.value || compact5(button2)).replace(/\s+/g, ""))) continue;
+      if (button2.closest(grid + "," + popup) || !/^报名$/.test((button2.value || compact6(button2)).replace(/\s+/g, ""))) continue;
       let card = button2.parentElement;
       for (let i = 0; i < 8 && valid(card); i++, card = card.parentElement) {
-        const text3 = compact5(card);
-        if (card.querySelector(grid) || text3.length > 500) break;
-        if (/报名学年|报名学期/.test(text3) && /已报信息|已过报名时间|还剩余|还剩|已报人数|已报记录/.test(text3) && card.querySelectorAll('button.btn-primary,input[value="报名"]').length <= 1) {
+        const text4 = compact6(card);
+        if (card.querySelector(grid) || text4.length > 500) break;
+        if (/报名学年|报名学期/.test(text4) && /已报信息|已过报名时间|还剩余|还剩|已报人数|已报记录/.test(text4) && card.querySelectorAll('button.btn-primary,input[value="报名"]').length <= 1) {
           cards.add(card);
           break;
         }
@@ -29004,22 +31302,22 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     }
   }
   function markRadioGroups() {
-    for (const radio of document.querySelectorAll("input[type=radio]")) {
-      if (radio.closest(grid + ",[data-ny-notice]")) continue;
-      const dialog = radio.closest(popup);
-      const panel = dialog || radio.closest(".form-horizontal,.form-inline,.searchbox,.form-group") || document.body;
-      if (!dialog && !/替代|xskcthsq/i.test(document.title + location.pathname) && !/(替代课程|被替代课程|计划外课程|未修读或未通过课程)/.test(compact5(panel))) continue;
-      const wrapping = radio.closest("label");
-      const linked = radio.labels?.[0];
-      radio.dataset.nyAppRadio = "";
-      const label2 = wrapping || linked;
-      if (label2) label2.dataset.nyAppChoice = wrapping ? "wrap" : "linked";
-      let container = wrapping?.parentElement || radio.parentElement;
+    for (const radio2 of document.querySelectorAll("input[type=radio]")) {
+      if (radio2.closest(grid + ",[data-ny-notice]")) continue;
+      const dialog = radio2.closest(popup);
+      const panel = dialog || radio2.closest(".form-horizontal,.form-inline,.searchbox,.form-group") || document.body;
+      if (!dialog && !/替代|xskcthsq/i.test(document.title + location.pathname) && !/(替代课程|被替代课程|计划外课程|未修读或未通过课程)/.test(compact6(panel))) continue;
+      const wrapping = radio2.closest("label");
+      const linked = radio2.labels?.[0];
+      radio2.dataset.nyAppRadio = "";
+      const label3 = wrapping || linked;
+      if (label3) label3.dataset.nyAppChoice = wrapping ? "wrap" : "linked";
+      let container = wrapping?.parentElement || radio2.parentElement;
       for (let i = 0; i < 4 && valid(container); i++, container = container.parentElement) {
         if (container.matches(".modal-body,.modal-content,form,table,tbody,.row") || container.querySelector(".ui-jqgrid,table,select,input[type=text]")) break;
         const peers = [...container.querySelectorAll("input[type=radio]")];
         if (peers.length < 2) continue;
-        if (peers.some((n) => n.name !== radio.name)) break;
+        if (peers.some((n) => n.name !== radio2.name)) break;
         container.dataset.nyRadioSet = peers.every((n) => n.closest("label") && container.contains(n.closest("label"))) ? "labels" : "inline";
         const row = container.closest(".form-group,.form-inline,.row,.control-group");
         if (row && row !== container && !row.querySelector("table,.ui-jqgrid,select") && row.querySelectorAll("input[type=radio]").length === peers.length) row.dataset.nyRadioRow = "";
@@ -29028,14 +31326,14 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     }
   }
   function markQuery() {
-    for (const label2 of document.querySelectorAll("label,.control-label,dt,th,td,.form-label,.field-label,span[class*=label]")) {
-      if (!keyFields.test(compact5(label2)) || label2.closest(popup + "," + grid + ",.ny-table-frame table[data-ny-layout=list]")) continue;
-      let row = label2.parentElement;
+    for (const label3 of document.querySelectorAll("label,.control-label,dt,th,td,.form-label,.field-label,span[class*=label]")) {
+      if (!keyFields.test(compact6(label3)) || label3.closest(popup + "," + grid + ",.ny-table-frame table[data-ny-layout=list]")) continue;
+      let row = label3.parentElement;
       for (let i = 0; i < 4 && valid(row); i++, row = row.parentElement) {
         if (row.matches("form,.panel,.panel-body,table,tbody,fieldset,.container,.container-fluid") || row.querySelector(grid)) break;
-        const field2 = [...row.querySelectorAll(tags)].find((n) => !label2.contains(n));
+        const field2 = [...row.querySelectorAll(tags)].find((n) => !label3.contains(n));
         if (!field2) continue;
-        let tag = label2, box = field2;
+        let tag = label3, box = field2;
         while (tag.parentElement !== row) tag = tag.parentElement;
         while (box.parentElement !== row) box = box.parentElement;
         if (tag === box || row.querySelectorAll("select").length > 1 || row.querySelectorAll(".control-label").length > 1) break;
@@ -29048,8 +31346,8 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     }
     for (const title of document.querySelectorAll(".panel-heading,.panel-title,.ui-jqgrid-titlebar,.ui-jqgrid-title,.sl_title,.title-top,.header,h2,h3,h4,h5,legend,strong,div,span")) {
       if (title.closest("table," + popup + " ,#njupt-miuix")) continue;
-      const text3 = compact5(title);
-      if (text3.length > 50 || !/(课程性质.*申请列表|性质修改.*列表|课程性质.*修改记录|申请记录列表)/.test(text3)) continue;
+      const text4 = compact6(title);
+      if (text4.length > 50 || !/(课程性质.*申请列表|性质修改.*列表|课程性质.*修改记录|申请记录列表)/.test(text4)) continue;
       let line = title;
       for (let i = 0; i < 5 && valid(line); i++, line = line.parentElement) {
         if (line.matches(".ui-jqgrid-view,.ui-jqgrid,.panel,.container,.row") || line.querySelector("table,.ui-jqgrid,.ui-jqgrid-hdiv")) break;
@@ -29090,11 +31388,11 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     observer2.observe(document.body, { subtree: true, childList: true, characterData: true });
     refresh();
   }
-  var compact5, popup, grid, valid, keyFields, tags;
+  var compact6, popup, grid, valid, keyFields, tags;
   var init_application_layout2 = __esm({
     "src/application-layout.js"() {
       init_application_layout();
-      compact5 = /* @__PURE__ */ __name((node) => (node?.textContent || "").replace(/\s+/g, ""), "compact");
+      compact6 = /* @__PURE__ */ __name((node) => (node?.textContent || "").replace(/\s+/g, ""), "compact");
       popup = ".modal,.ui-dialog,[role=dialog],.layui-layer,dialog";
       grid = ".ui-jqgrid,.ui-jqgrid-view,.ui-jqgrid-pager,.ui-pg-table";
       valid = /* @__PURE__ */ __name((node) => node && node !== document.body && node !== document.documentElement, "valid");
@@ -29209,7 +31507,7 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
   var school_default = '@media screen {\nhtml[data-nymx=on] [data-nyapps]{background:white;border-radius:22px!important;box-shadow:0 4px 20px #2337540a!important}\nhtml[data-nymx=on] [data-nyapps] :is(h2,h3,h4,h5,.title,.panel-title){font-weight:600;color:#1d2330}\nhtml[data-nymx=on] [data-nyapps] li a{border-radius:16px!important}\nhtml[data-nymx=on] [data-nyapps] li a:is(:hover,:focus-visible){background-color:#edf4ff!important;color:#166be8!important;text-decoration:none}\nhtml[data-nymx=on] [data-nyapps] li a img{border-radius:30%}\nhtml[data-nymx=on] {\n --ny-blue:#2375ef;--ny-tint:#edf4ff;--ny-bg:#f4f5f8;--ny-text:#1d2330;--ny-sub:#606c80;--ny-line:#e8ebf1;\n}\nhtml[data-nymx=on] body:is(.body-container,.body_main,.body_main_content,.body-content,.body_box,.body_jw,.body-main,.body_container),\nhtml[data-nymx=on][data-nyhome] body {background:var(--ny-bg)!important;color:var(--ny-text)}\nhtml[data-nymx=on] :is(body,.btn,.form-control,.ui-jqgrid,.ui-widget,.modal-content,.navbar,.panel,.dropdown-menu,.form-group,.table){\n font-family:"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif!important\n}\nhtml[data-nymx=on] :is(.panel,.modal-content,.ui-dialog,.popover,.bootstrap-dialog .modal-content,.sl_mod,.searchbox,.tab-content.panel-body){\n background-color:white;border-radius:18px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 14px #22365206!important\n}\nhtml[data-nymx=on] :is(.panel-default,.panel-info,.panel-primary)>.panel-heading,\nhtml[data-nymx=on] :is(.modal-header,.ui-dialog-titlebar,.sl_mod .sl_title){\n background:#fff!important;border-color:var(--ny-line)!important;color:var(--ny-text)!important;border-radius:18px 18px 0 0!important\n}\nhtml[data-nymx=on] :is(.panel-title,.modal-title,.panel-heading h3,.ui-dialog-title){font-weight:600;color:var(--ny-text)!important}\nhtml[data-nymx=on] :is(.panel-footer,.modal-footer){border-radius:0 0 18px 18px;background:#fff;border-color:var(--ny-line)}\nhtml[data-nymx=on] :is(.navbar-default,.navbar_index,.navbar-nav,.navbar-header,.navbar-collapse,.navbar-static-top,.top2){\n border-color:transparent!important;box-shadow:none!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type{\n background:linear-gradient(108deg,#165ded,#3482ff 62%,#55a1ff)!important;color:#fff!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type :is(.navbar-brand,.navbar-brand span,.navbar-brand a){color:white!important;font-weight:600}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.dropdown,:has(.dropdown-menu))>a{\n color:var(--ny-text)!important;background:#fff!important;font-weight:500;border-radius:14px!important\n}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.open,:hover)>a.dropdown-toggle,\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li.dropdown>a:focus{\n color:var(--ny-blue)!important;background:var(--ny-tint)!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav,.btn-group) .dropdown-menu{\n background:#fff!important;padding:7px;border:1px solid var(--ny-line)!important;border-radius:16px!important;box-shadow:0 10px 35px #2337541c!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled,.active)>a{\n border-radius:11px;color:var(--ny-text);padding:9px 14px;background-color:transparent\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled)>a:is(:hover,:focus){\n background:var(--ny-tint)!important;color:var(--ny-blue)!important\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_grxx,.index_wdyy,.index_rctx,.index_xl,.index_gg,.index_kbcx,.index_news,.index_card,.index-box,.index_box,.index_panel,.index-panel,.content-box,.con-box,.index_zx,.index_xx,.index_kb,.index_tzgg,.index_ks,.index_xxts,.index_wdyy ul li a:hover,.index_wdyy .title,.index_content .panel){\n border-radius:19px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 16px #1f365908\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_wdyy,.index_grxx,.index-box,.index_box,.index_card,.index_panel,.index-panel,.index_content,.panel) a:hover{color:var(--ny-blue)}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index){background:#e8eef9!important;color:var(--ny-sub)!important}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index) :is(p,a,span){color:var(--ny-sub)!important}\nhtml[data-nymx=on] :is(.btn,.ui-button,.pagination>li>a,.pagination>li>span){border-radius:11px!important;box-shadow:none!important;text-shadow:none!important}\nhtml[data-nymx=on] :is(.btn-primary,.pagination>.active>a,.pagination>.active>span){\n background:var(--ny-blue)!important;color:white!important;border-color:var(--ny-blue)!important\n}\nhtml[data-nymx=on] .btn-primary:not(:disabled):hover{background:#135dd2!important}\nhtml[data-nymx=on] .btn-default:not(.active,.disabled,:disabled){\n color:#29384e!important;border-color:#e9edf3!important;background:#eef1f6!important\n}\nhtml[data-nymx=on] .btn-default:not(.disabled,:disabled):hover{color:var(--ny-blue)!important;background:var(--ny-tint)!important}\nhtml[data-nymx=on] :is(.form-control,.chosen-container-single .chosen-single,.select2-selection,.input-group-addon,.chosen-container-multi .chosen-choices){\n border-radius:10px!important;box-shadow:none!important\n}\nhtml[data-nymx=on] :is(.form-control,.select2-selection,.chosen-single):not(:disabled,[readonly],.error,.is-invalid,.has-error *){\n border-color:#e1e6ed;background-color:#f7f8fa\n}\nhtml[data-nymx=on] .form-control:not(.has-error *):focus{border-color:var(--ny-blue);box-shadow:0 0 0 2px #3482ff22!important}\nhtml[data-nymx=on] input:is([type=checkbox],[type=radio]){accent-color:var(--ny-blue)}\nhtml[data-nymx=on] :is(.ui-jqgrid,.ui-jqgrid .ui-jqgrid-pager,.ui-jqgrid .ui-jqgrid-hdiv,.table-bordered,.table-bordered>tbody>tr>td,.table-bordered>thead>tr>th,.ui-jqgrid .ui-jqgrid-htable th,.ui-jqgrid tr.jqgrow td){border-color:var(--ny-line)!important}\nhtml[data-nymx=on] :is(.table,.ui-jqgrid-htable)>thead>tr>th:not([style*="background"],.danger,.warning,.success),\nhtml[data-nymx=on] :is(.ui-jqgrid .ui-jqgrid-hdiv,.ui-jqgrid .ui-jqgrid-pager){\n background:#f3f6fb!important;color:#44536b!important;font-weight:500\n}\nhtml[data-nymx=on] :is(.ui-jqgrid tr.ui-state-highlight,.ui-jqgrid tr.ui-state-hover){background:var(--ny-tint)!important;color:#165ec5!important}\nhtml[data-nymx=on] :is(#table1,#kbtable,.timetable,.kbtable) .kbcontent{border-radius:10px;line-height:1.55}\nhtml[data-nymx=on] .nav-tabs>li>a{border-radius:11px 11px 0 0}\nhtml[data-nymx=on] .nav-tabs>li.active>a{color:var(--ny-blue);font-weight:600}\n}\n';
 
   // src/pages.css
-  var pages_default = '@media print {#njupt-miuix{display:none!important}}\n@media screen{\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:auto!important;min-height:100%;overflow:auto!important;margin:0!important;padding:0!important;background:#f5f6f9!important}\nhtml[data-nymx=on][data-nyhome=desk] body>:not(#njupt-miuix,.modal,.modal-backdrop,.bootstrap-dialog,.ui-dialog,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.alert,.toast,[role=dialog],[role=alert],dialog,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[data-ny-live]){display:none!important}\nhtml[data-nymx=on][data-nyhome=desk] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body{background:#f4f6fa!important;color:#202837}\nhtml[data-nymx=on][data-nytop] body{padding:0 clamp(12px,3.2vw,64px) 34px!important;margin:0!important;height:auto!important;overflow:auto!important;min-height:100vh}\nhtml[data-nymx=on][data-nytop] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body>:is(.container,.container-fluid,.body_main,.main-content,.body_main_content,form:not(.modal)){max-width:none;margin-inline:0}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.form-horizontal,.tab-content,.table-responsive,.ui-jqgrid,.panel,.toolbox,.bootbox-body,.formbox,.panel-body,.well,.table:not(.ui-jqgrid-btable)){background-color:white;border-color:#e7edf6;border-radius:17px;box-shadow:none}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.well,form.form-horizontal:not(.modal *,.ui-jqgrid *)){padding:16px 20px;margin-bottom:16px}\nhtml[data-nymx=on][data-nybiz] :is(.form-group,.form-inline) :is(select,input:not([type=checkbox],[type=radio],[type=submit],[type=button]),textarea):not(.has-error *,.error,[readonly],[disabled]){background-color:#f2f5fa;border-radius:11px;border:1px solid #e0e6f1;color:#1e2839}\nhtml[data-nymx=on][data-nybiz] :is(.form-control,.btn,.input-group-addon,.chosen-single){font-size:14px}\nhtml[data-nymx=on][data-nybiz] .control-label{font-weight:500;color:#596679}\nhtml[data-nymx=on][data-nybiz] .btn-primary{font-weight:500}\nhtml[data-nymx=on][data-nybiz] .nav-tabs{border:0;margin:10px 0;background:#e8edf6;padding:4px;border-radius:15px}\nhtml[data-nymx=on][data-nybiz] .nav-tabs>li>a{border:0!important;border-radius:12px!important;color:#47556c}\nhtml[data-nymx=on][data-nybiz] .nav-tabs>li.active>a{background:white!important;color:#176fe6!important}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-hdiv{border-radius:15px 15px 0 0}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-pager{border-radius:0 0 15px 15px}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid-btable tr.jqgrow:not(.ui-state-highlight,.ui-state-hover):nth-child(even){background-color:#f8faff}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td{font-size:14px}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable){border-collapse:separate;border-spacing:3px;background:transparent;border:0!important}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable) :is(td,th){border:0!important;background-color:#fff;border-radius:12px;vertical-align:middle;padding:7px}\nhtml[data-nymx=on][data-nybiz=week] :is(.kbcontent,.kbcontent1){padding:10px;background:#ebf3ff;color:#285599;line-height:1.65;border-radius:12px;text-align:left}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n) .kbcontent{background:#e2f7ef;color:#137461}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n+1) .kbcontent{background:#f0eaff;color:#6544aa}\nhtml[data-nymx=on][data-nybiz=week] [data-ny-day]{box-shadow:inset 0 0 0 2px #3084ff}\nhtml[data-nymx=on][data-nybiz=evaluate] :is(.question,.pjzb,.pj-item,.pjzb-item,.panel){background:white;border-radius:17px;box-shadow:0 3px 12px #24497607;margin-bottom:12px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input[type=radio]){padding:9px 13px 9px 26px;border-radius:13px;background:#f1f4f9;cursor:pointer;margin:4px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input:checked){background:#dfedff;color:#1464d6}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group{padding-block:5px}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group:focus-within{background:#f3f8ff;border-radius:12px}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.course-item,.list-group-item,.outer_xkxx,.tjxk_list,.panel-heading,.xk-list,.kcmc){border-radius:15px;border-color:#e0e7f3}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.list-group-item,.course-item,.table tr,.jqgrow):hover{box-shadow:inset 4px 0 0 #377ff8}\nhtml[data-nymx=on] [data-ny-replaced]{display:none!important}\nhtml[data-nymx=on][data-nybiz] :is([data-ny-hit],[data-ny-hit]>td){background:#fff2c4!important}\nhtml[data-nymx=on][data-nybiz] .ny-jump{outline:3px solid #3981f7!important;outline-offset:-3px}\n@media(max-width:700px){html[data-nymx=on][data-nybiz] :is(.sl_mod,.searchbox,.query,form.form-horizontal){padding:10px!important}html[data-nymx=on][data-nybiz] .form-group{margin-inline:0}html[data-nymx=on][data-nybiz=week] .kbcontent{min-width:105px}}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz=evaluate] .table-xspj{border-collapse:separate;border-spacing:0 6px;background:none;border:0!important}\nhtml[data-nymx=on][data-nybiz=evaluate] .table-xspj :is(td,th){padding:12px 14px;vertical-align:middle;background-color:white;border:0!important}\nhtml[data-nymx=on][data-nybiz=evaluate] .table-xspj tr>:first-child{border-radius:13px 0 0 13px}\nhtml[data-nymx=on][data-nybiz=evaluate] .table-xspj tr>:last-child{border-radius:0 13px 13px 0}\nhtml[data-nymx=on][data-nybiz=evaluate] .table-xspj td:has(input:checked){background:#eaf3ff;color:#175ec1}\nhtml[data-nymx=on][data-nybiz=evaluate] .table-xspj tr:focus-within{outline:2px solid #3981f7}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid:has([data-ny-replaced]){height:auto!important}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td[style*="height: 0"]{font-size:0}\nhtml[data-nymx=on][data-nyhome=desk] body>.modal-backdrop{z-index:1040}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz=course] .right_table_head{background:#e8f0ff!important;color:#204f92;border-radius:14px 14px 0 0;border-color:#d9e3f6!important}\nhtml[data-nymx=on][data-nybiz=course] .right_table_head :is(th,td){background-color:transparent!important;border-color:#d9e3f6!important;color:#234c88!important;font-weight:550}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div){border-color:#e3eaf6!important;background:white;border-radius:0 0 14px 14px}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div) tr:hover{background-color:#eef5ff}\n}\n@media screen{\nhtml[data-nymx=on] #njupt-miuix{display:block!important;visibility:visible!important;width:100%;height:auto;float:none;position:relative}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(.modal.in,.modal.show,.ui-dialog,[role=dialog][aria-modal=true]){display:block!important}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room],[data-nybiz=query]) :is(.table-striped,.table-bordered,.table-hover) tr:hover>td{box-shadow:inset 0 -2px #3384fc44}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room]) :is(.panel-group,.treeview,.ztree){border-radius:17px;padding:14px;background:white}\n}\n@media screen {\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:100%!important;overflow:hidden!important;min-width:0!important}\nhtml[data-nymx=on][data-nyhome=desk] #njupt-miuix{position:fixed!important;inset:0!important;z-index:5!important;overflow:hidden!important}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(iframe.tab_iframe, .tab-pane.active iframe){display:block!important;position:fixed!important;inset:0!important;z-index:30!important;background:#f5f6f9!important}\nhtml[data-nymx=on][data-nyhome=desk] body>iframe.tab_iframe{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:30!important}\n}\n@media screen {\nhtml[data-nybiz=week][data-nymx=on]:not(.modal-open),html[data-nybiz=week][data-nymx=on] body:not(.modal-open){\n height:auto!important;max-height:none!important;overscroll-behavior-y:auto!important;overflow-y:visible!important\n}\nhtml[data-nybiz=week][data-nymx=on] :is(.table-responsive,.tab-pane,.tab-content,.panel,.panel-body,.container-fluid,.ny-table-frame,.sl_mod:not(.modal),.body_main,.main-content):has(.ny-output:not([hidden])){\n height:auto!important;max-height:none!important;overflow-y:visible!important;overscroll-behavior-y:auto!important\n}\n}\n@media screen{html[data-nybiz=week] body [data-ny-print-old]{display:none!important}}\n@media screen{\nhtml[data-nybiz=week] body [data-ny-mode-switch]{display:none!important}\nhtml[data-nybiz=week] body .btn-group:has(>[data-ny-mode-switch]):not(:has(>:not([data-ny-mode-switch]))){display:none!important}\n}\n/* The personal profile uses a fixed 600px PDF frame. Leave the viewer,\n   zoom, print and download actions intact and give it a viewport of its own. */\n@media screen{\n html[data-ny-shell][data-nymx=on] body #content_xsxxgl_pyfaxx,\n html[data-ny-shell][data-nymx=on] body .tab-content:has(>#content_xsxxgl_pyfaxx.active){\n   height:auto!important;max-height:none!important;min-width:0!important;overflow:visible!important\n }\n html[data-ny-shell][data-nymx=on] body :is(#pyfaFrame,#content_xsxxgl_pyfaxx>iframe,#content_xsxxgl_pyfaxx>embed,#content_xsxxgl_pyfaxx>object){\n   display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;\n   height:calc(100vh - 48px)!important;height:calc(100dvh - 48px - env(safe-area-inset-bottom, 0px))!important;\n   max-height:none!important;box-sizing:border-box!important;border:0!important;border-radius:15px\n }\n}\n@media screen {\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #fzymnrxx{height:auto!important;min-height:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body .sccon[data-ny-replaced]{display:none!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #dx-block:has(#zs){position:relative;z-index:4;margin:0 0 12px!important;padding:10px 16px!important;background:white!important;border-radius:18px!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zcview #zsli{align-items:center;gap:12px;box-sizing:border-box;max-width:100%}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli :is(.zs,.chosen-container){min-width:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli .chosen-drop{border:1px solid #e2e9f4!important;border-radius:15px!important;overflow:hidden;padding:6px;box-shadow:0 10px 30px #192d5015}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li{line-height:1.5;padding:7px 12px;border-radius:10px}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li.highlighted{background:#e7f0ff;color:#1765df}\n}\n';
+  var pages_default = '@media print {#njupt-miuix{display:none!important}}\n@media screen{\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:auto!important;min-height:100%;overflow:auto!important;margin:0!important;padding:0!important;background:#f5f6f9!important}\nhtml[data-nymx=on][data-nyhome=desk] body>:not(#njupt-miuix,.modal,.modal-backdrop,.bootstrap-dialog,.ui-dialog,.ui-widget-overlay,.layui-layer,.layui-layer-shade,.bootbox,.alert,.toast,[role=dialog],[role=alert],dialog,.sweet-alert,.sweet-overlay,.swal2-container,.swal-overlay,.jconfirm,[role=alertdialog],[data-ny-live]){display:none!important}\nhtml[data-nymx=on][data-nyhome=desk] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body{background:#f4f6fa!important;color:#202837}\nhtml[data-nymx=on][data-nytop] body{padding:0 clamp(12px,3.2vw,64px) 34px!important;margin:0!important;height:auto!important;overflow:auto!important;min-height:100vh}\nhtml[data-nymx=on][data-nytop] body.modal-open{overflow:hidden!important}\nhtml[data-nymx=on][data-nybiz] body>:is(.container,.container-fluid,.body_main,.main-content,.body_main_content,form:not(.modal)){max-width:none;margin-inline:0}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.form-horizontal,.tab-content,.table-responsive,.ui-jqgrid,.panel,.toolbox,.bootbox-body,.formbox,.panel-body,.well,.table:not(.ui-jqgrid-btable)){background-color:white;border-color:#e7edf6;border-radius:17px;box-shadow:none}\nhtml[data-nymx=on][data-nybiz] :is(.searchbox,.searchBox,.sl_mod,.query,.well,form.form-horizontal:not(.modal *,.ui-jqgrid *)){padding:16px 20px;margin-bottom:16px}\nhtml[data-nymx=on][data-nybiz] :is(.form-group,.form-inline) :is(select,input:not([type=checkbox],[type=radio],[type=submit],[type=button]),textarea):not(.has-error *,.error,[readonly],[disabled]){background-color:#f2f5fa;border-radius:11px;border:1px solid #e0e6f1;color:#1e2839}\nhtml[data-nymx=on][data-nybiz] :is(.form-control,.btn,.input-group-addon,.chosen-single){font-size:14px}\nhtml[data-nymx=on][data-nybiz] .control-label{font-weight:500;color:#596679}\nhtml[data-nymx=on][data-nybiz] .btn-primary{font-weight:500}\nhtml[data-nymx=on][data-nybiz] .nav-tabs{border:0;margin:10px 0;background:#e8edf6;padding:4px;border-radius:15px}\nhtml[data-nymx=on][data-nybiz] .nav-tabs>li>a{border:0!important;border-radius:12px!important;color:#47556c}\nhtml[data-nymx=on][data-nybiz] .nav-tabs>li.active>a{background:white!important;color:#176fe6!important}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-hdiv{border-radius:15px 15px 0 0}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid .ui-jqgrid-pager{border-radius:0 0 15px 15px}\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid-btable tr.jqgrow:not(.ui-state-highlight,.ui-state-hover):nth-child(even){background-color:#f8faff}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td{font-size:14px}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable){border-collapse:separate;border-spacing:3px;background:transparent;border:0!important}\nhtml[data-nymx=on][data-nybiz=week] :is(.timetable1,.timetable,#kbtable,.kbtable) :is(td,th){border:0!important;background-color:#fff;border-radius:12px;vertical-align:middle;padding:7px}\nhtml[data-nymx=on][data-nybiz=week] :is(.kbcontent,.kbcontent1){padding:10px;background:#ebf3ff;color:#285599;line-height:1.65;border-radius:12px;text-align:left}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n) .kbcontent{background:#e2f7ef;color:#137461}\nhtml[data-nymx=on][data-nybiz=week] td:nth-child(3n+1) .kbcontent{background:#f0eaff;color:#6544aa}\nhtml[data-nymx=on][data-nybiz=week] [data-ny-day]{box-shadow:inset 0 0 0 2px #3084ff}\nhtml[data-nymx=on][data-nybiz=evaluate] :is(.question,.pjzb,.pj-item,.pjzb-item,.panel){background:white;border-radius:17px;box-shadow:0 3px 12px #24497607;margin-bottom:12px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input[type=radio]){padding:9px 13px 9px 26px;border-radius:13px;background:#f1f4f9;cursor:pointer;margin:4px}\nhtml[data-nymx=on][data-nybiz=evaluate] label:has(input:checked){background:#dfedff;color:#1464d6}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group{padding-block:5px}\nhtml[data-nymx=on]:is([data-nybiz=profile],[data-nybiz=request]) .form-group:focus-within{background:#f3f8ff;border-radius:12px}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.course-item,.list-group-item,.outer_xkxx,.tjxk_list,.panel-heading,.xk-list,.kcmc){border-radius:15px;border-color:#e0e7f3}\nhtml[data-nymx=on]:is([data-nybiz=course],[data-nybiz=books],[data-nybiz=request]) :is(.list-group-item,.course-item,.table tr,.jqgrow):hover{box-shadow:inset 4px 0 0 #377ff8}\nhtml[data-nymx=on] [data-ny-replaced]{display:none!important}\nhtml[data-nymx=on][data-nybiz] :is([data-ny-hit],[data-ny-hit]>td){background:#fff2c4!important}\nhtml[data-nymx=on][data-nybiz] .ny-jump{outline:3px solid #3981f7!important;outline-offset:-3px}\n@media(max-width:700px){html[data-nymx=on][data-nybiz] :is(.sl_mod,.searchbox,.query,form.form-horizontal){padding:10px!important}html[data-nymx=on][data-nybiz] .form-group{margin-inline:0}html[data-nymx=on][data-nybiz=week] .kbcontent{min-width:105px}}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz] .ui-jqgrid:has([data-ny-replaced]){height:auto!important}\nhtml[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td[style*="height: 0"]{font-size:0}\nhtml[data-nymx=on][data-nyhome=desk] body>.modal-backdrop{z-index:1040}\n}\n@media screen {\nhtml[data-nymx=on][data-nybiz=course] .right_table_head{background:#e8f0ff!important;color:#204f92;border-radius:14px 14px 0 0;border-color:#d9e3f6!important}\nhtml[data-nymx=on][data-nybiz=course] .right_table_head :is(th,td){background-color:transparent!important;border-color:#d9e3f6!important;color:#234c88!important;font-weight:550}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div){border-color:#e3eaf6!important;background:white;border-radius:0 0 14px 14px}\nhtml[data-nymx=on][data-nybiz=course] :is(.right_table_body,.right_table,.left_table,.right_table_head+div) tr:hover{background-color:#eef5ff}\n}\n@media screen{\nhtml[data-nymx=on] #njupt-miuix{display:block!important;visibility:visible!important;width:100%;height:auto;float:none;position:relative}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(.modal.in,.modal.show,.ui-dialog,[role=dialog][aria-modal=true]){display:block!important}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room],[data-nybiz=query]) :is(.table-striped,.table-bordered,.table-hover) tr:hover>td{box-shadow:inset 0 -2px #3384fc44}\nhtml[data-nymx=on]:is([data-nybiz=plan],[data-nybiz=room]) :is(.panel-group,.treeview,.ztree){border-radius:17px;padding:14px;background:white}\n}\n@media screen {\nhtml[data-nymx=on][data-nyhome=desk],html[data-nymx=on][data-nyhome=desk] body{height:100%!important;overflow:hidden!important;min-width:0!important}\nhtml[data-nymx=on][data-nyhome=desk] #njupt-miuix{position:fixed!important;inset:0!important;z-index:5!important;overflow:hidden!important}\nhtml[data-nymx=on][data-nyhome=desk] body>div:has(iframe.tab_iframe, .tab-pane.active iframe){display:block!important;position:fixed!important;inset:0!important;z-index:30!important;background:#f5f6f9!important}\nhtml[data-nymx=on][data-nyhome=desk] body>iframe.tab_iframe{display:block!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;z-index:30!important}\n}\n@media screen {\nhtml[data-nybiz=week][data-nymx=on]:not(.modal-open),html[data-nybiz=week][data-nymx=on] body:not(.modal-open){\n height:auto!important;max-height:none!important;overscroll-behavior-y:auto!important;overflow-y:visible!important\n}\nhtml[data-nybiz=week][data-nymx=on] :is(.table-responsive,.tab-pane,.tab-content,.panel,.panel-body,.container-fluid,.ny-table-frame,.sl_mod:not(.modal),.body_main,.main-content):has(.ny-output:not([hidden])){\n height:auto!important;max-height:none!important;overflow-y:visible!important;overscroll-behavior-y:auto!important\n}\n}\n@media screen{html[data-nybiz=week] body [data-ny-print-old]{display:none!important}}\n@media screen{\nhtml[data-nybiz=week] body [data-ny-mode-switch]{display:none!important}\nhtml[data-nybiz=week] body .btn-group:has(>[data-ny-mode-switch]):not(:has(>:not([data-ny-mode-switch]))){display:none!important}\n}\n/* The personal profile uses a fixed 600px PDF frame. Leave the viewer,\n   zoom, print and download actions intact and give it a viewport of its own. */\n@media screen{\n html[data-ny-shell][data-nymx=on] body #content_xsxxgl_pyfaxx,\n html[data-ny-shell][data-nymx=on] body .tab-content:has(>#content_xsxxgl_pyfaxx.active){\n   height:auto!important;max-height:none!important;min-width:0!important;overflow:visible!important\n }\n html[data-ny-shell][data-nymx=on] body :is(#pyfaFrame,#content_xsxxgl_pyfaxx>iframe,#content_xsxxgl_pyfaxx>embed,#content_xsxxgl_pyfaxx>object){\n   display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;\n   height:calc(100vh - 48px)!important;height:calc(100dvh - 48px - env(safe-area-inset-bottom, 0px))!important;\n   max-height:none!important;box-sizing:border-box!important;border:0!important;border-radius:15px\n }\n}\n@media screen {\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #fzymnrxx{height:auto!important;min-height:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body .sccon[data-ny-replaced]{display:none!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #dx-block:has(#zs){position:relative;z-index:4;margin:0 0 12px!important;padding:10px 16px!important;background:white!important;border-radius:18px!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zcview #zsli{align-items:center;gap:12px;box-sizing:border-box;max-width:100%}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli :is(.zs,.chosen-container){min-width:0!important;max-width:100%!important}\n html[data-ny-shell][data-nymx=on][data-nybiz=week] body #zsli .chosen-drop{border:1px solid #e2e9f4!important;border-radius:15px!important;overflow:hidden;padding:6px;box-shadow:0 10px 30px #192d5015}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li{line-height:1.5;padding:7px 12px;border-radius:10px}\n html[data-ny-shell][data-nybiz=week] body #zsli .chosen-results li.highlighted{background:#e7f0ff;color:#1765df}\n}\n';
 
   // src/menu.js
   var menuRoots = "nav,.navbar-nav,.navbar-collapse,#cdNav,#ul_cd,.nav-list,.nav_ul,.nav,.navbar,.menu-list,.top-menu,#menu,.menu,.mainnav,.main-nav,[role=menubar],[role=navigation],header [role=menu]";

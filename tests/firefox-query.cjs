@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const {spawn}=require('node:child_process')
-const samples=require('./query-fixture.cjs')
+const samples={...require('./query-fixture.cjs'),evaluation:require('./evaluation-fixture.cjs').markup}
 const script=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
 function test(){
   const report=t=>fetch('/result?data='+encodeURIComponent(JSON.stringify(t)))
@@ -37,11 +37,29 @@ function test(){
       item.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))
       await delay(220)
       metrics.change=item.getAttribute('aria-checked')==='true'&&klass.defaultView.switchChanges===1
+      const evaluation=doc('evaluation')
+      const root=()=>evaluation.querySelector('.ny-eval-scale').shadowRoot
+      const track=()=>root().querySelector('[role=slider]')
+      const css=n=>evaluation.defaultView.getComputedStyle(n)
+      const gradient=css(track()).backgroundImage
+      const textColor=css(root().querySelector('.ticks button')).color
+      metrics.blank=track().getAttribute('aria-valuetext')==='未选择'&&evaluation.defaultView.changes.length===0
+      metrics.fixed=gradient.startsWith('linear-gradient(')&&css(root().querySelector('.m-slider__fill')).display==='none'
+      metrics.spacing=css(evaluation.querySelector('blockquote p')).borderLeftWidth==='0px'
+      track().dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))
+      await delay(170)
+      metrics.answer=evaluation.defaultView.changes.length===1&&evaluation.querySelector('input[name=rating0]').checked
+      metrics.colors=css(track()).backgroundImage===gradient&&css(root().querySelector('.highlighted')).color===textColor
+      evaluation.querySelector('[data-ny-original-rating] label').lastChild.textContent='替换选项'
+      await delay(260)
+      metrics.dynamic=track().getAttribute('aria-valuetext')==='替换选项'&&evaluation.defaultView.changes.length===1
+      metrics.noScroll=evaluation.documentElement.scrollWidth<=evaluation.documentElement.clientWidth+1
+      metrics.noSubmit=evaluation.defaultView.actions.length===0
       report(metrics)
     }catch(err){report({error:String(err)})}
   })
 }
-const runner='<!doctype html><html><body style="margin:0">'+['profile','room','empty','klass'].map(id=>'<iframe id="'+id+'" width="390" height="880" src="/'+id+'"></iframe>').join('')+'<script>('+test.toString()+')()</script></body></html>'
+const runner='<!doctype html><html><body style="margin:0">'+['profile','room','empty','klass','evaluation'].map(id=>'<iframe id="'+id+'" width="390" height="880" src="/'+id+'"></iframe>').join('')+'<script>('+test.toString()+')()</script></body></html>'
 let browser
 function done(){clearTimeout(timer);server.closeAllConnections();server.close();browser?.kill()}
 const server=http.createServer((req,res)=>{
@@ -52,7 +70,7 @@ const server=http.createServer((req,res)=>{
   res.end('ok')
   setTimeout(done,30)
  }else if(req.url==='/script.js'){res.setHeader('Content-Type','application/javascript; charset=utf-8');res.end(script)}
- else if(['/profile','/room','/empty','/klass','/settings'].includes(req.url)){
+ else if(['/profile','/room','/empty','/klass','/evaluation','/settings'].includes(req.url)){
     res.setHeader('Content-Type','text/html; charset=utf-8')
     const sample=req.url==='/klass'?samples.klass.replace('</body>',samples.preview+'</body>'):samples[req.url.slice(1)]
     res.end(sample.replace('<body>','<body><script src="/script.js"></script>'))

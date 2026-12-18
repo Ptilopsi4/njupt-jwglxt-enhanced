@@ -39,12 +39,6 @@ html[data-nymx=on][data-nybiz] .ny-jump{outline:3px solid #3981f7!important;outl
 @media(max-width:700px){html[data-nymx=on][data-nybiz] :is(.sl_mod,.searchbox,.query,form.form-horizontal){padding:10px!important}html[data-nymx=on][data-nybiz] .form-group{margin-inline:0}html[data-nymx=on][data-nybiz=week] .kbcontent{min-width:105px}}
 }
 @media screen {
-html[data-nymx=on][data-nybiz=evaluate] .table-xspj{border-collapse:separate;border-spacing:0 6px;background:none;border:0!important}
-html[data-nymx=on][data-nybiz=evaluate] .table-xspj :is(td,th){padding:12px 14px;vertical-align:middle;background-color:white;border:0!important}
-html[data-nymx=on][data-nybiz=evaluate] .table-xspj tr>:first-child{border-radius:13px 0 0 13px}
-html[data-nymx=on][data-nybiz=evaluate] .table-xspj tr>:last-child{border-radius:0 13px 13px 0}
-html[data-nymx=on][data-nybiz=evaluate] .table-xspj td:has(input:checked){background:#eaf3ff;color:#175ec1}
-html[data-nymx=on][data-nybiz=evaluate] .table-xspj tr:focus-within{outline:2px solid #3981f7}
 html[data-nymx=on][data-nybiz] .ui-jqgrid:has([data-ny-replaced]){height:auto!important}
 html[data-nymx=on][data-nybiz] :is(.ui-jqgrid tr.jqgrow,.table>tbody>tr)>td[style*="height: 0"]{font-size:0}
 html[data-nymx=on][data-nyhome=desk] body>.modal-backdrop{z-index:1040}

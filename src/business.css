@@ -10,6 +10,9 @@
 .tools .m-search-bar{max-width:460px;flex:1 1 200px;min-width:0}
 .tools .m-search-bar__field{background:white}
 .progress{color:#1966ce;background:#e4eefe;border-radius:14px;padding:11px 16px}
+.evaluation-review{flex:1 0 100%;min-width:0;box-sizing:border-box;border-radius:16px;background:white;padding:13px 16px;color:#415671;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.evaluation-review p{margin:0}
+.evaluation-review p+p{margin-top:4px}
 .days{gap:4px;max-width:100%;overflow:auto}
 .days button{white-space:nowrap;border-radius:14px;padding:10px 14px;background:white}
 .days button[aria-pressed=true]{color:white;background:#2375ef}

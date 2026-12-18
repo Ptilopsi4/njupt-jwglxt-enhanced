@@ -191,7 +191,7 @@ export function dashboard(root,items,go){
       const timing=schedule(data)
       rows=data.events.filter(e=>weekMatch(e.weeks,weekValue)||(!e.weeks&&(byDate||dated===data.table))).map(e=>({
         title:e.title,from:e.from,to:e.to,d:e.d,room:e.room,teacher:e.teacher,
-        time:timing.format(e.from,e.to),ref:timing.timeline[e.from]?.reference||timing.timeline[e.to]?.reference
+        time:timing.format(e.from,e.to)
       })).sort((a,b)=>a.d-b.d||a.from-b.from)
       state.value=rows.length?'':data.events.some(e=>!e.weeks)?'课程周次不完整，暂未确认本周安排':'本周没有排课'
     }
@@ -228,11 +228,10 @@ export function dashboard(root,items,go){
         ...days.flatMap((d,i)=>{
           const day=list.filter(e=>e.d===i)
           return day.length?[h('div',{class:'week-day'},[d,'　',dateText(view.first+i),i===active?h('small','今天'):null]),...day.map(e=>h('div',{class:'week-course',style:courseStyle(e.title)},[
-            h('div',{class:'when'},[h('b',e.from===e.to?'第 '+e.from+' 节':e.from+'–'+e.to+' 节'),h('small',e.time+(e.ref?' *':''))]),
+            h('div',{class:'when'},[h('b',e.from===e.to?'第 '+e.from+' 节':e.from+'–'+e.to+' 节'),h('small',e.time)]),
             h('div',{class:'what'},[h('b',e.title),h('div',[courseIcon('room'),e.room||'地点待定',courseIcon('teacher'),e.teacher||'教师待定'])])
           ]))]:[]
-        }),
-        list.some(e=>e.ref)?h('small','* 参考时间，可在完整课表校正'):null
+        })
       ]))
     ])
   }

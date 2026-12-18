@@ -20,6 +20,7 @@ function columnType(name,cell){
 }
 function transform(table){
   if(!table.isConnected||table.matches(ignored)||table.closest('.ui-pg-table,.ui-datepicker,.datepicker,.layui-laydate'))return
+  if(table.matches('.table-xspj'))return
   if(table.closest('table#myTab,.sccon:has(table#myTab)'))return
   if(table.querySelector('.selectTH')&&table.closest('#searchForm,.form-horizontal,#azcjy_div,#arqjy_div')){
     tagRoomFilter(table)
@@ -36,7 +37,7 @@ function transform(table){
   const merged=headerCells.some(cell=>cell.colSpan>1||cell.rowSpan>1)
   const rows=[...table.rows].filter(r=>r!==labels&&!r.closest('thead,tfoot')&&!r.matches('.jqgfirstrow,.jqgroup,.footrow,.ui-subgrid'))
   const first=rows.find(r=>r.cells.length>1)
-  const isForm=table.matches('.table-xspj')||(!labels && !!table.querySelector('textarea,select,input:not([type=hidden],[type=checkbox])'))
+  const isForm=!labels && !!table.querySelector('textarea,select,input:not([type=hidden],[type=checkbox])')
   const kind=engine?'engine':isForm?'form':!headerCells.length?'plain':'list'
   table.dataset.nyLayout=kind
   if(gridHead)gridHead.dataset.nyLayout='head'

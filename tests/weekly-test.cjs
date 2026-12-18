@@ -44,6 +44,8 @@ const teacher=head('教师课表查询')+'<div id="searchBot"><div class="extra"
  await p.getByText('知道了').click()
  await p.getByText('第 16 教学周',{exact:true}).waitFor()
  assert.equal(await p.locator('.week-course').count(),3)
+ assert.equal(await p.locator('.week-course .when small').count(),3)
+ assert((await p.locator('.week-course .when small').allInnerTexts()).every(value=>!value.includes('*')))
  await p.locator('.profile-button').click()
  await p.evaluate(()=>document.querySelector('.media-body p').textContent='示例学院 T000002')
  await p.locator('.account-pop').getByText('T000002').waitFor()
