@@ -1,0 +1,40 @@
+@media screen{
+html[data-nymx=on] body .modal[data-ny-dialog]{
+ position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;max-height:100dvh!important;
+ overflow:auto!important;box-sizing:border-box!important;padding:0!important;overscroll-behavior:contain
+}
+html[data-nymx=on] body .modal[data-ny-dialog] .modal-dialog{
+ position:relative!important;inset:auto!important;transform:none!important;max-width:calc(100vw - 32px)!important;
+ margin:clamp(16px,5vh,56px) auto!important;height:auto!important;box-sizing:border-box!important
+}
+html[data-nymx=on] body .modal[data-ny-dialog=data] .modal-dialog{width:min(1510px,94vw)!important}
+html[data-nymx=on] body .modal[data-ny-dialog] .modal-content{
+ display:flex;flex-direction:column;min-height:0!important;max-height:90dvh!important;overflow:hidden!important;
+ width:100%!important;box-sizing:border-box!important;background:white
+}
+html[data-nymx=on] body [data-ny-dialog] :is(.modal-header,.ui-dialog-titlebar,.layui-layer-title){
+ position:relative!important;display:block!important;flex:none;min-height:56px!important;box-sizing:border-box;
+ padding:16px 68px 14px 22px!important;line-height:1.5!important;height:auto!important
+}
+html[data-nymx=on] body .modal[data-ny-dialog] .modal-body{
+ flex:1 1 auto!important;overflow:auto!important;overscroll-behavior:contain;min-height:0!important;
+ width:100%!important;max-height:none!important;height:auto!important;box-sizing:border-box!important
+}
+html[data-nymx=on] body [data-ny-dialog=data] .ui-jqgrid-bdiv{max-height:54dvh!important;overflow:auto!important}
+html[data-nymx=on] body [data-ny-dialog] .modal-footer{flex:none}
+html[data-nymx=on] body :is(.ui-dialog,.layui-layer)[data-ny-dialog=data]{
+ position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;margin:0!important;
+ width:min(1510px,94vw)!important;height:auto!important;max-height:90dvh!important;overflow:auto!important
+}
+html[data-nymx=on] body [data-ny-dialog] :is(.modal-header,.ui-dialog-titlebar,.layui-layer-title) :is(.close,.ui-dialog-titlebar-close,.bootstrap-dialog-close-button){display:none!important}
+html[data-nymx=on][data-ny-shell] body [data-ny-dialog] button.ny-dismiss,
+html[data-nymx=on] body [data-ny-dialog] button.ny-dismiss{
+ display:grid!important;place-items:center!important;position:absolute!important;top:11px!important;right:14px!important;
+ z-index:8!important;inset-inline-end:14px!important;border:0!important;border-radius:50%!important;padding:0!important;
+ width:36px!important;height:36px!important;min-height:36px!important;background:#eff2f7!important;color:#334865!important;
+ cursor:pointer!important;font:400 24px/1 system-ui!important;pointer-events:auto!important;opacity:1!important
+}
+html[data-nymx=on] body [data-ny-dialog] .ny-dismiss:hover{filter:brightness(.92)}
+html[data-nymx=on] body [data-ny-dialog] .modal-content>.ny-dismiss{position:sticky!important;align-self:flex-end;margin:8px 12px;flex-shrink:0}
+@media(max-width:640px){html[data-nymx=on] body .modal[data-ny-dialog] .modal-dialog{max-width:calc(100vw - 16px)!important;width:calc(100vw - 16px)!important;margin:12px auto!important}}
+}

@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+*.log
+*.zip
+tests/*.png
+tests/*.pdf
+tests/fx-test-*/
+test-results/
+playwright-report/
+.DS_Store
