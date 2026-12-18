@@ -112,3 +112,57 @@ html[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal .form
  }
  html[data-ny-selection] body [data-ny-empty-rail]{display:none!important;pointer-events:none!important}
 }
+@media screen {
+ html[data-ny-retake][data-ny-selection]{--ny-cart-width:clamp(340px,26vw,500px)}
+ html[data-ny-retake][data-ny-shell][data-nymx=on] body #innerContainer{min-width:0!important;max-width:100%!important;width:100%!important;margin:0!important;padding:0!important}
+ html[data-ny-retake][data-ny-shell] body #btn_area{margin-inline:0!important}
+ html[data-ny-retake][data-ny-shell][data-nymx=on] body #searchForm{
+  container:retake / inline-size;box-sizing:border-box!important;height:auto!important;
+  padding:18px 20px!important;border:0!important;width:100%!important;overflow:visible!important
+ }
+ html[data-ny-retake] #searchForm>.row{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(90px,max-content);
+  gap:16px;align-items:end;margin:0!important;width:100%!important;height:auto!important
+ }
+ html[data-ny-retake] #searchForm>.row::before,html[data-ny-retake] #searchForm>.row::after,
+ html[data-ny-retake] #searchForm>.row>div:empty,
+ html[data-ny-retake] #searchForm>.row>div:has(#search_go)>div:empty{display:none!important}
+ html[data-ny-retake][data-ny-shell] body #searchForm>.row :is([class*="col-"],.form-group){
+  width:100%!important;min-width:0!important;max-width:100%!important;float:none!important;
+  box-sizing:border-box!important;height:auto!important;margin:0!important;padding:0!important
+ }
+ html[data-ny-retake][data-ny-shell] body #searchForm .form-group>label.control-label{
+  display:block;text-align:left!important;white-space:nowrap!important;line-height:22px!important;margin-bottom:7px!important
+ }
+ html[data-ny-retake][data-ny-shell][data-nymx=on] body #searchForm :is(.form-control,.chosen-container,.chosen-single,.ny-choice-host,#search_go){
+  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;
+  height:42px!important;margin:0!important;float:none!important
+ }
+ html[data-ny-retake] body #searchForm .ny-choice-host{display:block}
+ html[data-ny-retake][data-ny-shell] body #searchForm .chosen-container .chosen-single{line-height:40px!important}
+ html[data-ny-retake][data-ny-shell][data-nymx=on] body #searchForm button#search_go{white-space:nowrap!important;min-width:90px!important}
+ @container retake (max-width: 960px){
+  html[data-ny-retake] #searchForm>.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+  html[data-ny-retake] #searchForm>.row>div:has(#search_go){grid-column:1/-1}
+ }
+ @container retake (max-width: 455px){
+  html[data-ny-retake] #searchForm>.row{grid-template-columns:minmax(0,1fr)}
+ }
+ html[data-ny-retake][data-ny-shell] body #right_div[data-ny-selected] :is(.panel,.panel-body,.panel-heading){
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:auto!important;overflow:visible!important;margin-inline:0!important;border:0!important;box-shadow:none!important;padding:0!important
+ }
+ html[data-ny-retake][data-ny-shell] body #right_div[data-ny-selected] .panel-heading{white-space:normal!important;line-height:1.6!important;margin-bottom:12px!important}
+ html[data-ny-retake] #right_div[data-ny-selected] .ui-jqgrid-bdiv{height:auto!important;max-height:48dvh!important;overflow:auto!important}
+ html[data-ny-retake] #right_div[data-ny-selected] .panel:not(:has(.ui-jqgrid,button,a,select)):has(#choosedCxbmGrid:empty):not(:has(.panel-title font:not(:empty))){display:none!important}
+}
+@media screen and (min-width:1041px){
+ html[data-ny-retake][data-ny-selection][data-ny-shell] body .ny-sheet-bar button.ny-sheet-handle{
+  cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:0 18px!important
+ }
+ html[data-ny-retake] .ny-sheet-handle::after{content:"收起";color:#216eea;font-size:14px;font-weight:500}
+ html[data-ny-retake-folded][data-ny-selection][data-ny-shell][data-nymx=on] body{padding-right:0!important;padding-bottom:60px!important}
+ html[data-ny-retake-folded][data-ny-selection] body #right_div[data-ny-selected]{display:none!important}
+ html[data-ny-retake-folded][data-ny-selection] body .ny-sheet-bar{top:auto;bottom:16px;width:208px;height:50px;border-radius:18px;box-shadow:0 4px 28px #234b8b24}
+ html[data-ny-retake-folded] .ny-sheet-handle::after{content:"展开"}
+}

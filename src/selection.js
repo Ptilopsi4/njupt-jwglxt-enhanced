@@ -26,7 +26,7 @@ function locate(){
   }
   return valid.find(n=>n.matches('.selected-courses,[data-selected-courses],#selectedCourses,.yxkc,#yxkc'))||null
 }
-export function installSelection(){
+export function installSelection(retake=false){
   const style=document.createElement('style')
   style.textContent=styles
   document.head.appendChild(style)
@@ -40,10 +40,12 @@ export function installSelection(){
     if(!area)return
     area.dataset.nyOpen=String(open)
     page.toggleAttribute('data-tray-open',mobile.matches&&open)
-    handle.setAttribute('aria-expanded',String(!mobile.matches||open))
+    const expanded=open||(!mobile.matches&&!retake)
+    handle.setAttribute('aria-expanded',String(expanded))
+    page.toggleAttribute('data-ny-retake-folded',retake&&!mobile.matches&&!open)
     mask.hidden=!mobile.matches||!open
-    area.inert=mobile.matches&&!open
-    if(open)requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
+    area.inert=!expanded
+    if(open||retake)requestAnimationFrame(()=>window.dispatchEvent(new Event('resize')))
   }
   // A parent left over from the sliding rail can still occupy the right edge
   // while only the inner list has moved to the bottom. Drop the parent's box,
@@ -87,11 +89,12 @@ export function installSelection(){
     mask.remove()
     page.removeAttribute('data-ny-selection')
     page.removeAttribute('data-tray-open')
+    page.removeAttribute('data-ny-retake-folded')
     area=null
     updateShells()
   }
   function mount(){
-    const next=locate()
+    const next=retake?document.querySelector('.outer .outer_right #right_div'):locate()
     if(next===area&&area?.isConnected&&bar?.isConnected){updateShells();return}
     uninstall()
     if(!next||next.id==='njupt-miuix'||next.contains(document.querySelector('#njupt-miuix'))||next.querySelector('.left_div,.available-courses,[data-available-courses]'))return
@@ -110,11 +113,11 @@ export function installSelection(){
     handle=document.createElement('button')
     handle.type='button'
     handle.className='ny-sheet-handle'
-    handle.textContent='已选课程'
+    handle.textContent=retake?'重修报名信息':'已选课程'
     if(area.id)handle.setAttribute('aria-controls',area.id)
     handle.addEventListener('click',()=>{
       if(dragged){dragged=false;return}
-      if(mobile.matches)setOpen(!open)
+      if(mobile.matches||retake)setOpen(!open)
     })
     handle.addEventListener('pointerdown',e=>{
       if(!mobile.matches)return
@@ -136,7 +139,7 @@ export function installSelection(){
     bar.appendChild(handle)
     document.body.append(mask,bar)
     updateShells()
-    setOpen(false)
+    setOpen(retake&&!mobile.matches)
   }
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&mobile.matches&&open&&!document.querySelector('.modal.in,.modal.show,dialog[open]')){
@@ -144,7 +147,7 @@ export function installSelection(){
       handle?.focus()
     }
   })
-  mobile.addEventListener('change',()=>{setOpen(false);updateShells()})
+  mobile.addEventListener('change',()=>{setOpen(retake&&!mobile.matches);updateShells()})
   mount()
   const observer=new MutationObserver(records=>{
     if(area?.isConnected&&bar?.isConnected){

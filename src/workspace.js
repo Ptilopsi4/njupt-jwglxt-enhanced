@@ -1,7 +1,7 @@
 import { h,ref,shallowRef,nextTick } from 'vue'
 import { MiuixSearchBar as Search,MiuixButton as Button } from 'miuix-vue'
 
-const catalogKey='njupt:menu:7'
+const catalogKey='njupt:menu:8'
 const requestKey='njupt:destination:7'
 const homepage='/xtgl/index_initMenu.html'
 function read(key,otherwise){

@@ -52,8 +52,9 @@
  }
 }
 @media screen {
+ /* Keep the school's stacking order for the dialog and its own backdrop. */
  html[data-ny-shell][data-nymx=on] body .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]){
-   z-index:1055;background:transparent!important;border-radius:0!important;box-shadow:none!important
+   background:transparent!important;border-radius:0!important;box-shadow:none!important
  }
  html[data-ny-shell][data-nymx=on] body:not(:has(.modal-backdrop)) .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]){background:#16294355!important}
  html[data-ny-shell] body :is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-title{margin:0!important;font:600 17px/1.5 system-ui}
@@ -79,7 +80,7 @@
  }
  html[data-ny-shell][data-nybiz=week] body #searchBot #zxszjjs{position:static!important;float:none!important;margin:0!important}
  html[data-ny-shell][data-nymx=on] body .modal[data-ny-custom-query]{
-   background:transparent!important;border-radius:0!important;z-index:1055
+   background:transparent!important;border-radius:0!important
  }
  html[data-ny-shell][data-nymx=on] body:not(:has(.modal-backdrop)) .modal[data-ny-custom-query]{background:#16294355!important}
  html[data-ny-shell][data-nymx=on] body .modal[data-ny-custom-query] .modal-dialog{width:min(1100px,95vw)!important}

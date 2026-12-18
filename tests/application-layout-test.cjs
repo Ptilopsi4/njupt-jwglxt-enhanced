@@ -92,8 +92,44 @@ async function test(){
  const title=await page.locator('[data-ny-result-heading] h4').boundingBox()
  const headers=await page.locator('.ui-jqgrid-hdiv').last().boundingBox()
  assert(title.y+title.height<headers.y)
+ const retakeFilters=['开课学院','课程','教师','教学班'].map((label,i)=>
+   '<div class="col-md-2 col-sm-5"><div class="form-group"><label class="col-sm-4 control-label">'+label+'</label><div class="col-sm-8">'+
+   (i?'<input class="form-control" placeholder="请输入查询条件">':'<select class="form-control"><option>全部</option></select>')+'</div></div></div>').join('')
+ const sidebar='<div class="outer" style="position:fixed;right:0;top:0;height:100vh;background:orange"><div class="outer_left"><a id="outer_xkxx">重修报名信息</a></div><div class="outer_right" style="width:0;overflow:hidden"><div class="mCSB_container"><div id="right_div" class="right_div" style="width:580px"><div class="panel"><div class="panel-heading">重修选课列表</div><div class="panel-body">'+grid('',['课程名称','学分','操作'],[['测试课程','3','<button id="original" onclick="window.calls++">详情</button>']])+'</div></div></div></div></div></div>'
+ await visit('cxbm/cxbm_cxXscxbmIndex','重修报名','<div id="innerContainer"><form id="searchForm" class="form-horizontal"><div class="row">　'+retakeFilters+'<div class="col-md-2"><div class="col-sm-8"></div><div class="col-sm-4"><div class="form-group"><button type="button" id="search_go">查询</button></div></div></div><div class="col-md-12"> </div></div></form>'+grid('',['课程','任课教师','学分'],[['测试课程','示例教师','3']])+sidebar+'</div><script>window.calls=0</script>')
+ const handle=page.locator('.ny-sheet-handle')
+ await handle.waitFor()
+ assert.equal(await handle.textContent(),'重修报名信息')
+ assert(await page.locator('.outer_left').isHidden())
+ for(const width of [2080,1500,1090,810,390,320]){
+   await page.setViewportSize({width,height:920})
+   await page.waitForTimeout(270)
+   assert(await page.evaluate(()=>{
+    const row=document.querySelector('#searchForm>.row')
+    const labels=[...row.querySelectorAll('label')]
+    return document.documentElement.scrollWidth<=innerWidth+1&&Math.abs(labels[0].getBoundingClientRect().x-row.getBoundingClientRect().x)<2&&
+      labels.every(l=>l.getBoundingClientRect().height<36&&l.nextElementSibling.getBoundingClientRect().width>=150)
+   }),'retake fields '+width)
+   const picker=await page.locator('#searchForm .mi-choice button').boundingBox()
+   const cell=await page.locator('#searchForm .ny-choice-host').boundingBox()
+   assert(Math.abs(picker.width-cell.width)<2,'retake picker width '+width)
+   if(width===2080){
+    assert(await page.locator('#right_div').isVisible())
+    await page.screenshot({path:'retake.png'})
+    await handle.click()
+    await page.locator('#right_div').waitFor({state:'hidden'})
+    await handle.click()
+    await page.locator('#right_div').waitFor()
+   }
+ }
+ await handle.click()
+ await page.waitForTimeout(350)
+ await page.locator('#original').click()
+ assert.equal(await page.evaluate(()=>window.calls),1)
+ await page.keyboard.press('Escape')
+ await page.locator('#right_div').waitFor({state:'hidden'})
  assert.deepEqual(errors,[])
- console.log('PASS registration desktop/mobile, replacement filter selection, title after DOM redraw')
+ console.log('PASS retake filters, drawer, registration desktop/mobile, replacement filter selection, title after DOM redraw')
  }finally{await browser.close()}
 }
 test().catch(err=>{console.error(err);process.exitCode=1})

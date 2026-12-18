@@ -14,6 +14,8 @@ function start(){
   if(!page || !document.body || document.getElementById('njupt-miuix') || !/html/i.test(document.contentType) ||
     /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(location.pathname))return
   const home=isHome()
+  const retake=!home&&/重修报名|\/cxbm\//i.test(document.title+' '+location.pathname)
+  page.toggleAttribute('data-ny-retake',retake)
   const style=document.createElement('style')
   style.textContent=skin+'\n'+pages
   ;(document.head||page).appendChild(style)
@@ -57,7 +59,9 @@ function start(){
       require('./table-layout.js').installTableLayout()
       require('./results-loader.js').installResultLoading(page.dataset.nybiz)
       require('./choices.js').installChoices()
-      if(page.dataset.nybiz==='course'||document.querySelector('.right_table_head,.selected-courses,[data-selected-courses]')){
+      if(retake){
+        require('./selection.js').installSelection(true)
+      }else if(page.dataset.nybiz==='course'||document.querySelector('.right_table_head,.selected-courses,[data-selected-courses]')){
         require('./selection.js').installSelection()
         require('./enrollment.js').installEnrollment()
       }

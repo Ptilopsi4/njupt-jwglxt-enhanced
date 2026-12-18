@@ -15,7 +15,7 @@ import {evaluationPage} from './evaluation.js'
 import {evaluationReview} from './evaluation-review.js'
 import {queryDialogs} from './query-dialogs.js'
 import {gradeCards,gradeView,gradeSummary,gradeSwitch,prepareGrades} from './grade.js'
-import {allTerms,completeness,readAllGrades,shadeRoster,gradeHistory,excludedCourses,activeProfileTab,profileTab} from './results-loader.js'
+import {allTerms,completeness,readAllGrades,gradeHistory,excludedCourses,activeProfileTab,profileTab} from './results-loader.js'
 import {Teleport} from 'vue'
 const rootPage=document.documentElement
 const text=n=>(n?.innerText||n?.textContent||'').trim().replace(/\s+/g,' ')
@@ -36,7 +36,7 @@ const kindRules=[
   ['request','实践与项目','form',/实践|实习|创新|竞赛|论文|毕设|项目|学科|第二课堂|转专业|辅修|免修|免听|退课|替换/i],
   ['profile','个人资料','user',/个人|学籍|学生证|联系方式|照片|档案|异动|注册|银行卡|基本资料|联系方式/],
   ['query','信息查询','query',/查询|名单|培养方案|执行计划/],
-  ['course','课程选择','plus',/选课|预选|xkgl|xsxk|zzxk/i],
+  ['course','课程选择','plus',/选课|预选|kcyx|xkgl|xsxk|zzxk/i],
 ]
 function detect(){
   const raw=(document.title||'').split(/\s+[-|]\s+/)[0].trim()
@@ -49,7 +49,9 @@ function detect(){
   if(/查询空闲教室|空闲教室查询/.test(label||'')||document.querySelector('#azcjy_div .selectTH'))rule=kindRules.find(r=>r[0]==='room')
   const [kind,fallback,glyph]=rule||['other','教务服务','all']
   const tab=activeProfileTab()
-  return {kind:tab||kind,tab,name:label||fallback,glyph}
+  const preselection=/\/kcyx\//i.test(location.pathname)||[raw,heading].some(t=>/课程\s*预选/.test(t))
+  const courseGpa=kind==='course'&&!tab&&!preselection
+  return {kind:tab||kind,tab,name:label||fallback,glyph,courseGpa}
 }
 function controls(kind){
   const scope=all('input,textarea,select').filter(e=>!e.closest(special)&&!e.disabled && !['hidden','button','submit','reset','image'].includes(e.type) && (e.getClientRects().length||e.closest('label')?.getClientRects().length))
@@ -137,7 +139,6 @@ export function mountBusiness({root,topLevel}){
     unavailable.value=false
     readAllGrades().then(summary=>{
       historical.value=summary
-      if(view.value.tab==='roster')shadeRoster(summary.scores)
       if(view.value.tab==='grade')schedule()
     }).catch(()=>{unavailable.value=true}).finally(()=>{busy.value=false})
   }
@@ -197,7 +198,7 @@ export function mountBusiness({root,topLevel}){
       control.toggleAttribute('data-ny-print-old',!!(calendar||nativeCount)&&/^(?:导出|输出|打印|下载)(?:课表)?PDF(?:文件|课表)?$/i.test(label))
     }
     const candidates=all('table').filter(t=>!t.closest('.sccon')&&!t.querySelector('.selectTH')&&!(kind==='room'&&t.closest('#searchForm'))).filter(t=>t.matches('.ui-jqgrid-btable,.table,[id]')||t.tHead||t.rows[0]?.querySelector('th')).filter(t=>t!==week && visible(t) && !t.matches('.timetable,.timetable1'))
-    const reports=kind==='evaluate'?[]:candidates.filter(t=>!info.tab||profileTab(t)===info.tab).map(report).filter(Boolean)
+    const reports=kind==='evaluate'||rootPage.hasAttribute('data-ny-retake')?[]:candidates.filter(t=>!info.tab||profileTab(t)===info.tab).map(report).filter(Boolean)
     const r=(kind==='grade'&&reports.find(r=>r.score&&/课程/.test(r.names)))||reports.find(r=>/课程名称|教材名称|项目名称|课程名/.test(r.names))||reports[0]
     if(r){
       r.cards=kind!=='course'&&kind!=='roster'&&!/教材明细查询|教材领用明细/.test(info.name)&&!location.pathname.includes('/jcmxcx/')&&!nativeCount && !calendar && !r.interactive && !r.table.querySelector('table') && !r.table.closest('td,th') && !r.table.tFoot && !r.table.caption && !r.grid?.querySelector('.ui-jqgrid-htable input,.ui-jqgrid-htable button,.ui-jqgrid-ftable') && !r.table.querySelector('thead input,thead button,thead a') && !r.table.querySelector('img,svg,canvas,video,.jqgroup,.ui-subgrid') && r.cols.every(c=>c.name) && r.rows.length<=400 && reports.length===1 && !r.grid?.querySelector('.ui-userdata button,.ui-userdata a,.ui-userdata input,.ui-jqgrid-titlebar button') && !r.table.querySelector('[rowspan],[colspan]:not([colspan="1"])')
@@ -214,8 +215,8 @@ export function mountBusiness({root,topLevel}){
       // record for this field and never report an unverified profile GPA.
       const needsCheck=info.tab==='grade'&&location.hostname==='jwglxt.njupt.edu.cn'&&!r.headers.some(c=>/课程归属|课程所属/.test(c.name))
       if(needsCheck){
-        if(!historical.value?.scores&&!busy.value&&!unavailable.value)readHistory()
-        r.verifying=!historical.value?.scores
+        if(!historical.value?.excluded&&!busy.value&&!unavailable.value)readHistory()
+        r.verifying=!historical.value?.excluded
         r.excluded=excludedCourses(r,historical.value?.excluded)
       }
       prepareGrades(r)
@@ -224,10 +225,6 @@ export function mountBusiness({root,topLevel}){
       if(!needsCheck&&r.summary&&r.all&&!r.incomplete){
         historical.value=info.tab?{...r.summary,...gradeHistory(r.rows,r.cols,r.gradeFields)}:r.summary
       }
-    }
-    if(info.tab==='roster'){
-      if(!historical.value&&!busy.value&&!unavailable.value&&location.hostname==='jwglxt.njupt.edu.cn')readHistory()
-      shadeRoster(historical.value?.scores)
     }
     const split=kind==='course' && document.querySelector('.right_table_head')
     const nodes=split?all('tr').filter(el=>visible(el) && !el.closest('.right_table_head') && !el.querySelector('table') && text(el)):week?all('.kbcontent,.festival,.kbcontent1,td',week).filter(n=>!n.querySelector('.kbcontent,.kbcontent1') && text(n)):
@@ -278,7 +275,7 @@ export function mountBusiness({root,topLevel}){
         unavailable.value?h('div',{class:'grade-unavailable'},['未能核对课程归属，暂不显示平均绩点',action('重试',readHistory)]):h('span','正在核对课程归属…'),extra]))
       else tools.push(gradeSummary(r.summary,scope,extra))
       if((!r.all||r.incomplete)&&historical.value)tools.push(h('small','全部学期平均学分绩点 '+historical.value.average))
-    }else if(kind==='course'||view.value.tab==='roster'){
+    }else if(view.value.courseGpa){
       if(historical.value||busy.value)tools.push(gradeSummary(historical.value,'全部学期'))
       else if(unavailable.value)tools.push(h('div',{class:'grade-unavailable'},['暂未读取到全部学期的成绩',action('重试',readHistory)]))
     }
@@ -305,7 +302,7 @@ export function mountBusiness({root,topLevel}){
   }
   refresh()
   createApp({render}).mount(target)
-  if(view.value.kind==='course'&&location.hostname==='jwglxt.njupt.edu.cn')readHistory()
+  if(view.value.courseGpa&&location.hostname==='jwglxt.njupt.edu.cn')readHistory()
   function schedule(){
     clearTimeout(timer)
     timer=setTimeout(refresh,100)

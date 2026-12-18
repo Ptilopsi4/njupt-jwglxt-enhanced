@@ -20,11 +20,12 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
   const mount=async key=>p.evaluate(html=>document.body.insertAdjacentHTML('beforeend',html),fixture[key])
   const width=async w=>p.setViewportSize({width:w,height:970})
   const snap=async name=>{await p.mouse.move(1,1);await p.waitForTimeout(280);await p.screenshot({path:name+'.png',animations:'disabled'})}
-  const close=async()=>{await p.locator('.ny-dismiss').click();await p.locator('.modal').waitFor({state:'detached'})}
+  const close=async()=>{await p.locator('.ny-dismiss').click();await p.locator('.modal,.modal-backdrop').waitFor({state:'detached'})}
   await load('klass')
   assert.equal(await p.locator('.ny-list-host').count(),0)
   await mount('preview')
   await p.locator('.ny-preview-host button.course').first().waitFor()
+  assert(await p.evaluate(()=>!!document.elementFromPoint(innerWidth/2,innerHeight/2)?.closest('.modal')))
   assert.equal(await p.locator('.course').count(),6)
   assert.equal(await p.locator('.other-courses tbody tr').count(),4)
   assert(await p.locator('.timetable1').isHidden())
@@ -77,8 +78,22 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
       return items.filter((a,i)=>a.width<20||a.height<18||a.x<form.x-1||a.right>form.right+1||a.bottom>form.bottom+1||items.some((b,j)=>i!==j&&a.x<b.right-1&&a.right>b.x+1&&a.y<b.bottom-1&&a.bottom>b.y+1)).length
     })
     assert.equal(issues,0,'overflow at '+w)
+    assert(await p.evaluate(()=>['#cdlb_id_chosen','#qszws'].every(s=>{
+      const card=document.querySelector(s).closest('.form-group')
+      const [label,a,b]=[...card.querySelectorAll('label,.chosen-container,input')].map(el=>el.getBoundingClientRect())
+      return Math.abs(label.left-a.left)<2&&a.top>=label.bottom-1&&Math.abs(a.y-b.y)<2&&a.right<b.left&&b.right<card.getBoundingClientRect().right&&a.width>=84
+    })),'paired fields at '+w)
   }
   await width(1700)
+  assert((await p.locator('#alert_zxxqjc .red').boundingBox()).height<25)
+  const popup=p.locator('#cdlb_id_chosen .chosen-drop')
+  await popup.evaluate(el=>{el.hidden=false})
+  await popup.locator('li').hover()
+  assert.deepEqual(await popup.locator('li').evaluate(el=>{
+    const s=getComputedStyle(el)
+    return [s.backgroundImage,s.backgroundColor,s.borderRadius]
+  }),['none','rgb(237, 243, 252)','11px'])
+  await popup.evaluate(el=>{el.hidden=true})
   const select=p.locator('th.selectTH')
   for(const i of [2,5,12,23,27,28,32,33])await select.nth(i).click()
   assert.equal(await p.evaluate(()=>hits),8)
@@ -110,9 +125,11 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
   await p.locator('.grade-switch').getByText('卡片').click()
   await p.locator('.record').nth(2).waitFor()
   await p.getByText('选课信息',{exact:true}).click()
-  await p.locator('#ckXkTabGrid tr[data-ny-shaded]').nth(2).waitFor()
+  await p.locator('#ckXkTabGrid tr.jqgrow:visible').nth(2).waitFor()
+  await p.locator('.gpa-main').waitFor({state:'detached'})
   assert.equal(await p.locator('.grade-switch').count(),0)
-  assert.equal(await p.locator('#ckXkTabGrid tr[data-ny-shaded=failed]').count(),1)
+  assert.equal(await p.locator('#ckXkTabGrid tr[data-ny-shaded],.grade-unavailable,.grade-summary').count(),0)
+  assert(await p.locator('#ckXkTabGrid tr.jqgrow').evaluateAll(rows=>rows.every(n=>!n.style.getPropertyValue('--ny-fill')&&getComputedStyle(n).backgroundImage==='none')))
   assert.equal(await p.locator('select.ui-pg-selbox:visible').count(),0)
   await p.getByText('培养方案',{exact:true}).click()
   for(const h of [680,970,1400]){

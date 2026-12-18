@@ -71,14 +71,6 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   height:58px!important;padding-block:15px!important;line-height:1.55!important
  }
 }
-@media screen {
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body table.ui-jqgrid-btable tr[data-ny-shaded]{
-  background:linear-gradient(to right,#e1efff 0 var(--ny-fill),white var(--ny-fill) 100%)!important
- }
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body table.ui-jqgrid-btable tr[data-ny-shaded=failed]{background:#ffecee!important}
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body table.ui-jqgrid-btable tr[data-ny-shaded]>td{background:transparent!important}
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body .ui-jqgrid table.ui-jqgrid-btable tr[data-ny-shaded].ui-state-highlight>td{box-shadow:inset 0 0 0 100px #196cd51a}
-}
 @media screen{
  html[data-ny-shell] body .ui-jqgrid[data-ny-no-books]{height:auto!important;background:white!important;border-radius:20px!important}
  html[data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-no-books] :is(.ui-jqgrid-view,.ui-jqgrid-pager,.ui-jqgrid-toppager){display:none!important}

@@ -28,7 +28,8 @@ function test(){
       klass.querySelector('.ny-dismiss').click()
       klass.body.insertAdjacentHTML('beforeend',await (await fetch('/settings')).text())
       await delay(620)
-      metrics.roster=profile.querySelectorAll('#ckXkTabGrid [data-ny-shaded]').length===3&&profile.defaultView.fetched===2
+      metrics.roster=profile.querySelectorAll('#ckXkTabGrid tr.jqgrow').length===3&&
+        !profile.querySelector('#ckXkTabGrid [data-ny-shaded]')&&!profile.getElementById('njupt-miuix').shadowRoot.querySelector('.gpa-main,.grade-unavailable')&&profile.defaultView.fetched===2
       select(2)
       await delay(260)
       metrics.pdf=profile.querySelector('#pyfaFrame').offsetHeight===832

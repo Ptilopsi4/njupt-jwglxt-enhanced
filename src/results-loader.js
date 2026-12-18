@@ -88,16 +88,15 @@ function columns(header){
   return [...header.cells].map((n,index)=>({name:compact(n.querySelector('.ui-jqgrid-sortable')||n).replace(/排序$/,''),index}))
 }
 export function gradeHistory(rows,cols,fields){
-  const scores=new Map(),excluded=new Set()
+  const excluded=new Set()
   for(const row of rows){
     const grade=gradeOf(row,fields)
-    if(!grade.valid&&!grade.elective)continue
+    if(!grade.elective)continue
     for(const key of new Set([keyOf(row,cols),keyOf(row,cols,true)])){
-      if(key&&grade.elective)excluded.add(key)
-      if(key)scores.set(key,scores.has(key)?null:grade)
+      if(key)excluded.add(key)
     }
   }
-  return {scores,excluded}
+  return {excluded}
 }
 export function excludedCourses(report,excluded){
   return new Set(report.rows.filter(row=>excluded?.has(keyOf(row,report.cols))))
@@ -112,25 +111,6 @@ export function activeProfileTab(){
     if(el.matches('.active')&&el.getClientRects().length)return profileTab(el)
   }
   return ''
-}
-export function shadeRoster(scores){
-  for(const grid of document.querySelectorAll(mainGrid)){
-    const table=grid.querySelector('table.ui-jqgrid-btable')
-    const header=grid.querySelector('.ui-jqgrid-labels,.ui-jqgrid-htable tr')
-    if(!table||!header||!grid.getClientRects().length||profileTab(table)!=='roster')continue
-    const cols=columns(header),fields=gradeFields(cols)
-    for(const row of rowsOf(table)){
-      const grade=fields.grade?gradeOf(row,fields):scores?.get(keyOf(row,cols))
-      if(grade&&(grade.failed||grade.valid)){
-        row.dataset.nyShaded=grade.failed?'failed':'passed'
-        const fill=grade.percent+'%'
-        if(row.style.getPropertyValue('--ny-fill')!==fill)row.style.setProperty('--ny-fill',fill)
-      }else if(row.hasAttribute('data-ny-shaded')){
-        delete row.dataset.nyShaded
-        row.style.removeProperty('--ny-fill')
-      }
-    }
-  }
 }
 export function installResultLoading(kind){
   const profile=kind==='profile'||!!document.querySelector('#content_xsxxgl_xscjxx,#content_xsxxgl_xsxkxx')||/xsgrxxwh_cxXsgrxx/i.test(location.pathname)

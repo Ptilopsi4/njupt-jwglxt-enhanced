@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         南邮教务 · Miuix
 // @namespace    local.njupt.miuix
-// @version      7.13.0
+// @version      7.13.1
 // @description  整页教务工作台、课程周历与日程、图表与成绩、考试、选课、申请、信息维护和评价。
 // @license      MIT
 // @homepageURL  https://github.com/WiIIiamWei/njupt-jwglxt-enhanced
@@ -24676,7 +24676,7 @@ Component that was made reactive: `,
   var choices_default;
   var init_choices = __esm({
     "src/choices.css"() {
-      choices_default = ':host{font:14px/1.5 "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.mi-choice{display:inline-flex;max-width:100%;vertical-align:middle;position:relative;align-items:center}\n.mi-choice>.m-button{background:#eef2f8!important;border:0;color:#26384e!important;min-height:39px;padding:8px 13px!important;font-size:14px;font-weight:500;border-radius:14px!important;gap:14px;display:flex;align-items:center;justify-content:space-between;max-width:100%}\n.mi-choice>.m-button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.mi-choice>.m-button svg{color:#617188;flex:none}\n.mi-choice>.m-button[aria-expanded=true]{background:#e2edff!important;color:#1763d5!important}\n.mi-choice>.m-button:disabled{opacity:.52}\n.mi-options{box-sizing:border-box;margin:0;position:fixed;inset:auto;z-index:2147483600;background:white;color:#1c2d49;border:0;padding:7px;box-shadow:0 12px 45px #10295128;border-radius:19px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}\n.mi-options .m-card{background:white!important;border-radius:13px}\n.mi-options button{font:inherit;line-height:1.4;display:flex;align-items:center;justify-content:space-between;width:100%;border:0;padding:11px 14px;gap:10px;color:#20304a;background:white;text-align:left;border-radius:12px;cursor:pointer}\n.mi-options button[data-focus=true],.mi-options button:hover{background:#f2f5fa}\n.mi-options button[aria-selected=true]{color:#1268de;background:#e7f0ff;font-weight:600}\n.mi-options button:disabled{color:#9aa6b6;cursor:default}\n:host([data-ny-query-field])>span,:host([data-ny-query-fill])>span{display:block;width:100%}\n:host([data-ny-query-field]) .mi-choice,:host([data-ny-query-fill]) .mi-choice,\n:host([data-ny-query-field]) .mi-choice>.m-button,:host([data-ny-query-fill]) .mi-choice>.m-button{width:100%}\n';
+      choices_default = ':host{font:14px/1.5 "MiSans","HarmonyOS Sans SC","Microsoft YaHei",system-ui,sans-serif}\n.mi-choice{display:inline-flex;max-width:100%;vertical-align:middle;position:relative;align-items:center}\n.mi-choice>.m-button{background:#eef2f8!important;border:0;color:#26384e!important;min-height:39px;padding:8px 13px!important;font-size:14px;font-weight:500;border-radius:14px!important;gap:14px;display:flex;align-items:center;justify-content:space-between;max-width:100%}\n.mi-choice>.m-button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n.mi-choice>.m-button svg{color:#617188;flex:none}\n.mi-choice>.m-button:not(:disabled):hover,.mi-choice>.m-button[aria-expanded=true]{background:#e2edff!important;color:#1763d5!important}\n.mi-choice>.m-button:disabled{opacity:.52}\n.mi-options{box-sizing:border-box;margin:0;position:fixed;inset:auto;z-index:2147483600;background:white;color:#1c2d49;border:0;padding:7px;box-shadow:0 12px 45px #10295128;border-radius:19px;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}\n.mi-options .m-card{background:white!important;border-radius:13px}\n.mi-options button{font:inherit;line-height:1.4;display:flex;align-items:center;justify-content:space-between;width:100%;border:0;padding:11px 14px;gap:10px;color:#20304a;background:white;text-align:left;border-radius:12px;cursor:pointer}\n.mi-options button[data-focus=true],.mi-options button:hover{background:#f2f5fa}\n.mi-options button[aria-selected=true]{color:#1268de;background:#e7f0ff;font-weight:600}\n.mi-options button:disabled{color:#9aa6b6;cursor:default}\n:host([data-ny-query-field])>span,:host([data-ny-query-fill])>span{display:block;width:100%}\n:host([data-ny-query-field]) .mi-choice,:host([data-ny-query-fill]) .mi-choice,\n:host([data-ny-query-field]) .mi-choice>.m-button,:host([data-ny-query-fill]) .mi-choice>.m-button{width:100%}\n:host([data-ny-choice-fill])>span{display:block;width:100%}\n:host([data-ny-choice-fill]) .mi-choice,:host([data-ny-choice-fill]) .mi-choice>.m-button{width:100%;min-width:0;box-sizing:border-box}\n:host([data-ny-choice-fill]) .mi-choice>.m-button{height:100%}\n:host([data-ny-choice-fill=pair]) .mi-choice>.m-button:not(:hover,[aria-expanded=true]){background:white!important}\n';
     }
   });
 
@@ -24705,6 +24705,7 @@ Component that was made reactive: `,
           if (!s.getClientRects().length || s.hidden || s.style.display === "none") continue;
           const host = document.createElement("span");
           host.className = "ny-choice-host";
+          if (s.closest("[data-ny-room-query],html[data-ny-retake] #searchForm")) host.dataset.nyChoiceFill = s.matches("#cdlb_id,#cdejlb_id") ? "pair" : "single";
           const root = host.attachShadow({ mode: "open" });
           const style = document.createElement("style");
           style.textContent = miuix_vue_default.replaceAll(":root", ":host") + "\n" + choices_default;
@@ -26936,7 +26937,7 @@ Component that was made reactive: `,
     "src/workspace.js"() {
       init_vue_runtime_esm_bundler();
       init_miuix_vue();
-      catalogKey = "njupt:menu:7";
+      catalogKey = "njupt:menu:8";
       requestKey = "njupt:destination:7";
       homepage = "/xtgl/index_initMenu.html";
       __name(read3, "read");
@@ -28301,7 +28302,140 @@ button.course{padding:10px 11px;gap:2px}
   var query_dialogs_default;
   var init_query_dialogs = __esm({
     "src/query-dialogs.css"() {
-      query_dialogs_default = '@media screen {\n html[data-ny-shell][data-nymx=on] body .modal[data-ny-settings-dialog] .modal-dialog,\n html[data-ny-shell][data-nymx=on] body .modal[data-ny-score-preview] .modal-dialog{\n   width:min(840px,94vw)!important\n }\n html[data-ny-shell][data-nymx=on] body .modal[data-ny-class-preview] .modal-dialog{\n   width:min(1650px,96vw)!important\n }\n html[data-ny-shell][data-nymx=on] body .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-body{\n   min-width:0!important;padding:12px 20px!important;background:#f5f7fb!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-class-preview] :is([data-ny-print-old],[data-ny-mode-switch]),\n html[data-ny-shell][data-nymx=on] body [data-ny-score-preview] [data-ny-replaced],\n html[data-ny-shell][data-nymx=on] body [data-ny-class-preview] [data-ny-replaced]{display:none!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-class-preview] :is(.sl_add_btn,.btn-toolbar,.tab-content,.tab-pane),\n html[data-ny-shell][data-nymx=on] body [data-ny-score-preview] .table-responsive{\n   width:100%!important;margin:0!important;padding:0!important;min-width:0!important;max-width:100%!important;\n   box-sizing:border-box!important;box-shadow:none!important;border:0!important;height:auto!important;float:none!important\n }\n html[data-ny-shell] body [data-ny-class-preview] .btn-toolbar{display:flex;justify-content:flex-end;padding-bottom:6px!important}\n html[data-ny-shell] body .ny-preview-host{width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] :is(.form-horizontal,.bootbox-body,.row,.col-md-12,.ny-table-frame){\n   margin:0!important;float:none!important;width:100%!important;height:auto!important;max-height:none!important;\n   padding:0!important;min-width:0!important;background:none!important;box-shadow:none!important;overflow:visible!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings]{\n   table-layout:fixed!important;display:table!important;width:100%!important;min-width:0!important;\n   border:0!important;border-spacing:0!important;border-collapse:separate!important;\n   background:#fff!important;border-radius:18px!important;overflow:hidden!important;margin:0!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td){\n   width:auto!important;max-width:none!important;min-width:0!important;vertical-align:middle!important;\n   line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important;\n   padding:12px 9px!important;height:58px!important;background:#fff!important;\n   border:0!important;border-bottom:1px solid #ecf0f6!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>th{\n   font-size:13px!important;color:#617793!important;background:#edf3fb!important;height:40px!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):first-child:not(:last-child):nth-last-child(3){\n   width:48px!important;color:#8797b2!important;font-size:13px!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):nth-last-child(2){\n   text-align:left!important;color:#263958!important;font-size:15px!important;font-weight:550!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):last-child{width:98px!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] td[data-ny-toggle]>:not(.ny-field-control){display:none!important}\n html[data-ny-shell] body .ny-field-control{display:grid;place-items:center;min-height:32px}\n @media(max-width:650px){\n  html[data-ny-shell][data-nymx=on] body .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-body{padding:8px!important}\n  html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):last-child{width:80px!important}\n }\n}\n@media screen {\n html[data-ny-shell][data-nymx=on] body .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]){\n   z-index:1055;background:transparent!important;border-radius:0!important;box-shadow:none!important\n }\n html[data-ny-shell][data-nymx=on] body:not(:has(.modal-backdrop)) .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]){background:#16294355!important}\n html[data-ny-shell] body :is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-title{margin:0!important;font:600 17px/1.5 system-ui}\n html[data-ny-shell] body :is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-footer{text-align:right}\n html[data-ny-shell] body [data-ny-settings-dialog] tr:has(>td:only-child[colspan]:empty){display:none!important}\n html[data-ny-shell] body [data-ny-score-preview] #subtab + .bigger-120{display:block;margin:8px 0 0 10px;color:#475d79;font-size:14px}\n}\n@media screen {\n html[data-ny-shell][data-nybiz=week] body #searchBot .extra:has(#xszdConfig){\n  display:flex!important;gap:16px;align-items:center;min-height:42px;flex-wrap:wrap\n }\n html[data-ny-shell][data-nybiz=week] body #searchBot .extra:has(#xszdConfig)>div{\n   margin:0!important;float:none!important;height:auto!important;line-height:1.45!important\n }\n html[data-ny-shell][data-nybiz=week] body #searchBot :is(#xszdConfig,#dyBtn){\n   display:inline-flex!important;box-sizing:border-box;align-items:center;justify-content:center;\n   min-width:36px!important;height:36px!important;background:#edf3ff!important;color:#2268da!important;\n   cursor:pointer;border-radius:12px;position:relative;top:0!important\n }\n html[data-ny-shell][data-nybiz=week] body #searchBot #dyBtn{margin-left:10px!important}\n html[data-ny-shell][data-nybiz=week] body #searchBot .checkbox-inline:has(#zxszjjs){\n   display:inline-flex;align-items:center;gap:9px;white-space:nowrap;margin:0!important;padding:0!important\n }\n html[data-ny-shell][data-nybiz=week] body #searchBot #zxszjjs{position:static!important;float:none!important;margin:0!important}\n html[data-ny-shell][data-nymx=on] body .modal[data-ny-custom-query]{\n   background:transparent!important;border-radius:0!important;z-index:1055\n }\n html[data-ny-shell][data-nymx=on] body:not(:has(.modal-backdrop)) .modal[data-ny-custom-query]{background:#16294355!important}\n html[data-ny-shell][data-nymx=on] body .modal[data-ny-custom-query] .modal-dialog{width:min(1100px,95vw)!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .modal-header :is(h3,h4,.modal-title){margin:0!important;font-size:17px!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .modal-footer{display:flex!important;justify-content:flex-end;align-items:center;gap:10px;padding:14px 20px!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .modal-body{padding:16px!important;background:#f3f6fa!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .dy-box{\n   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0!important;width:100%;align-items:stretch\n }\n html[data-ny-shell] body .dy-box::before,html[data-ny-shell] body .dy-box::after{content:none!important}\n html[data-ny-shell] body [data-ny-custom-query] .dy-box :is(.wpz,.ypz,.tab_box,.demo_college){\n   padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;\n   width:100%!important;min-width:0!important;float:none!important;box-sizing:border-box!important;height:auto!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .dy-box .tab_box{\n   background:#fff!important;padding:15px!important;border-radius:18px!important;height:100%!important\n }\n html[data-ny-shell] body [data-ny-custom-query] .dy-box .tit-box{\n   display:flex!important;align-items:center;flex-wrap:wrap;gap:8px;min-height:45px;height:auto!important;line-height:1.5!important;\n   padding:0!important;margin:0 0 12px!important;background:none!important;color:#1d304f!important;border:0!important\n }\n html[data-ny-shell] body [data-ny-custom-query] .tit-box .title{font-weight:650;font-size:16px;color:#1d304f!important}\n html[data-ny-shell] body [data-ny-custom-query] .tit-box .tit-ri{display:flex;align-items:center;gap:7px;margin-left:auto;color:#596b84;flex-wrap:wrap}\n html[data-ny-shell] body [data-ny-custom-query] .dy-box :is(#selectUl,#unselectUl){\n   display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));align-content:start;\n   box-sizing:border-box;gap:9px;height:auto!important;min-height:164px!important;max-height:45dvh!important;padding:4px!important;margin:0!important;\n   overflow:auto!important;scrollbar-width:thin;list-style:none!important;border:0!important\n }\n html[data-ny-shell] body [data-ny-custom-query] .dy-box ul:empty::after{\n   content:"暂无字段";display:grid;place-items:center;min-height:130px;color:#8493a7;font-size:14px;border-radius:14px;background:#f6f8fc\n }\n html[data-ny-shell] body [data-ny-custom-query] .dy-box ul>li{\n   width:auto!important;max-width:100%!important;min-width:0!important;float:none!important;height:auto!important;padding:0!important;margin:0!important\n }\n html[data-ny-shell] body [data-ny-custom-query] label.college_li{\n   display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:100%!important;min-height:44px;\n   padding:10px!important;margin:0!important;border:0!important;border-radius:13px!important;\n   font:500 14px/1.45 MiSans,"Microsoft YaHei",system-ui,sans-serif!important;color:#445975!important;\n   white-space:normal!important;overflow-wrap:anywhere;cursor:pointer;background:#eff3f9!important;height:auto!important\n }\n html[data-ny-shell] body [data-ny-custom-query] #selectUl label.college_li{background:#e9f2ff!important;color:#1960bc!important}\n html[data-ny-shell] body [data-ny-custom-query] label.college_li span{color:inherit!important;white-space:normal!important}\n html[data-ny-shell] body [data-ny-custom-query] label.college_li:is(:focus-within,:hover,.active,.selected){box-shadow:inset 0 0 0 2px #4284ef!important}\n @media(max-width:760px){\n   html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .dy-box{grid-template-columns:minmax(0,1fr);gap:10px}\n   html[data-ny-shell] body [data-ny-custom-query] .dy-box :is(#selectUl,#unselectUl){height:auto!important;min-height:74px!important;max-height:34dvh}\n   html[data-ny-shell] body [data-ny-custom-query] .dy-box ul:empty::after{min-height:66px}\n   html[data-ny-shell] body #searchBot:has(#zxszjjs) .opt-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}\n }\n}\n';
+      query_dialogs_default = `@media screen {
+ html[data-ny-shell][data-nymx=on] body .modal[data-ny-settings-dialog] .modal-dialog,
+ html[data-ny-shell][data-nymx=on] body .modal[data-ny-score-preview] .modal-dialog{
+   width:min(840px,94vw)!important
+ }
+ html[data-ny-shell][data-nymx=on] body .modal[data-ny-class-preview] .modal-dialog{
+   width:min(1650px,96vw)!important
+ }
+ html[data-ny-shell][data-nymx=on] body .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-body{
+   min-width:0!important;padding:12px 20px!important;background:#f5f7fb!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-class-preview] :is([data-ny-print-old],[data-ny-mode-switch]),
+ html[data-ny-shell][data-nymx=on] body [data-ny-score-preview] [data-ny-replaced],
+ html[data-ny-shell][data-nymx=on] body [data-ny-class-preview] [data-ny-replaced]{display:none!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-class-preview] :is(.sl_add_btn,.btn-toolbar,.tab-content,.tab-pane),
+ html[data-ny-shell][data-nymx=on] body [data-ny-score-preview] .table-responsive{
+   width:100%!important;margin:0!important;padding:0!important;min-width:0!important;max-width:100%!important;
+   box-sizing:border-box!important;box-shadow:none!important;border:0!important;height:auto!important;float:none!important
+ }
+ html[data-ny-shell] body [data-ny-class-preview] .btn-toolbar{display:flex;justify-content:flex-end;padding-bottom:6px!important}
+ html[data-ny-shell] body .ny-preview-host{width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] :is(.form-horizontal,.bootbox-body,.row,.col-md-12,.ny-table-frame){
+   margin:0!important;float:none!important;width:100%!important;height:auto!important;max-height:none!important;
+   padding:0!important;min-width:0!important;background:none!important;box-shadow:none!important;overflow:visible!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings]{
+   table-layout:fixed!important;display:table!important;width:100%!important;min-width:0!important;
+   border:0!important;border-spacing:0!important;border-collapse:separate!important;
+   background:#fff!important;border-radius:18px!important;overflow:hidden!important;margin:0!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td){
+   width:auto!important;max-width:none!important;min-width:0!important;vertical-align:middle!important;
+   line-height:1.45!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important;
+   padding:12px 9px!important;height:58px!important;background:#fff!important;
+   border:0!important;border-bottom:1px solid #ecf0f6!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>th{
+   font-size:13px!important;color:#617793!important;background:#edf3fb!important;height:40px!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):first-child:not(:last-child):nth-last-child(3){
+   width:48px!important;color:#8797b2!important;font-size:13px!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):nth-last-child(2){
+   text-align:left!important;color:#263958!important;font-size:15px!important;font-weight:550!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):last-child{width:98px!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] td[data-ny-toggle]>:not(.ny-field-control){display:none!important}
+ html[data-ny-shell] body .ny-field-control{display:grid;place-items:center;min-height:32px}
+ @media(max-width:650px){
+  html[data-ny-shell][data-nymx=on] body .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-body{padding:8px!important}
+  html[data-ny-shell][data-nymx=on] body [data-ny-settings-dialog] table[data-ny-settings] tr>:is(th,td):last-child{width:80px!important}
+ }
+}
+@media screen {
+ /* Keep the school's stacking order for the dialog and its own backdrop. */
+ html[data-ny-shell][data-nymx=on] body .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]){
+   background:transparent!important;border-radius:0!important;box-shadow:none!important
+ }
+ html[data-ny-shell][data-nymx=on] body:not(:has(.modal-backdrop)) .modal:is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]){background:#16294355!important}
+ html[data-ny-shell] body :is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-title{margin:0!important;font:600 17px/1.5 system-ui}
+ html[data-ny-shell] body :is([data-ny-settings-dialog],[data-ny-class-preview],[data-ny-score-preview]) .modal-footer{text-align:right}
+ html[data-ny-shell] body [data-ny-settings-dialog] tr:has(>td:only-child[colspan]:empty){display:none!important}
+ html[data-ny-shell] body [data-ny-score-preview] #subtab + .bigger-120{display:block;margin:8px 0 0 10px;color:#475d79;font-size:14px}
+}
+@media screen {
+ html[data-ny-shell][data-nybiz=week] body #searchBot .extra:has(#xszdConfig){
+  display:flex!important;gap:16px;align-items:center;min-height:42px;flex-wrap:wrap
+ }
+ html[data-ny-shell][data-nybiz=week] body #searchBot .extra:has(#xszdConfig)>div{
+   margin:0!important;float:none!important;height:auto!important;line-height:1.45!important
+ }
+ html[data-ny-shell][data-nybiz=week] body #searchBot :is(#xszdConfig,#dyBtn){
+   display:inline-flex!important;box-sizing:border-box;align-items:center;justify-content:center;
+   min-width:36px!important;height:36px!important;background:#edf3ff!important;color:#2268da!important;
+   cursor:pointer;border-radius:12px;position:relative;top:0!important
+ }
+ html[data-ny-shell][data-nybiz=week] body #searchBot #dyBtn{margin-left:10px!important}
+ html[data-ny-shell][data-nybiz=week] body #searchBot .checkbox-inline:has(#zxszjjs){
+   display:inline-flex;align-items:center;gap:9px;white-space:nowrap;margin:0!important;padding:0!important
+ }
+ html[data-ny-shell][data-nybiz=week] body #searchBot #zxszjjs{position:static!important;float:none!important;margin:0!important}
+ html[data-ny-shell][data-nymx=on] body .modal[data-ny-custom-query]{
+   background:transparent!important;border-radius:0!important
+ }
+ html[data-ny-shell][data-nymx=on] body:not(:has(.modal-backdrop)) .modal[data-ny-custom-query]{background:#16294355!important}
+ html[data-ny-shell][data-nymx=on] body .modal[data-ny-custom-query] .modal-dialog{width:min(1100px,95vw)!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .modal-header :is(h3,h4,.modal-title){margin:0!important;font-size:17px!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .modal-footer{display:flex!important;justify-content:flex-end;align-items:center;gap:10px;padding:14px 20px!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .modal-body{padding:16px!important;background:#f3f6fa!important}
+ html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .dy-box{
+   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0!important;width:100%;align-items:stretch
+ }
+ html[data-ny-shell] body .dy-box::before,html[data-ny-shell] body .dy-box::after{content:none!important}
+ html[data-ny-shell] body [data-ny-custom-query] .dy-box :is(.wpz,.ypz,.tab_box,.demo_college){
+   padding:0!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;
+   width:100%!important;min-width:0!important;float:none!important;box-sizing:border-box!important;height:auto!important
+ }
+ html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .dy-box .tab_box{
+   background:#fff!important;padding:15px!important;border-radius:18px!important;height:100%!important
+ }
+ html[data-ny-shell] body [data-ny-custom-query] .dy-box .tit-box{
+   display:flex!important;align-items:center;flex-wrap:wrap;gap:8px;min-height:45px;height:auto!important;line-height:1.5!important;
+   padding:0!important;margin:0 0 12px!important;background:none!important;color:#1d304f!important;border:0!important
+ }
+ html[data-ny-shell] body [data-ny-custom-query] .tit-box .title{font-weight:650;font-size:16px;color:#1d304f!important}
+ html[data-ny-shell] body [data-ny-custom-query] .tit-box .tit-ri{display:flex;align-items:center;gap:7px;margin-left:auto;color:#596b84;flex-wrap:wrap}
+ html[data-ny-shell] body [data-ny-custom-query] .dy-box :is(#selectUl,#unselectUl){
+   display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));align-content:start;
+   box-sizing:border-box;gap:9px;height:auto!important;min-height:164px!important;max-height:45dvh!important;padding:4px!important;margin:0!important;
+   overflow:auto!important;scrollbar-width:thin;list-style:none!important;border:0!important
+ }
+ html[data-ny-shell] body [data-ny-custom-query] .dy-box ul:empty::after{
+   content:"暂无字段";display:grid;place-items:center;min-height:130px;color:#8493a7;font-size:14px;border-radius:14px;background:#f6f8fc
+ }
+ html[data-ny-shell] body [data-ny-custom-query] .dy-box ul>li{
+   width:auto!important;max-width:100%!important;min-width:0!important;float:none!important;height:auto!important;padding:0!important;margin:0!important
+ }
+ html[data-ny-shell] body [data-ny-custom-query] label.college_li{
+   display:flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:100%!important;min-height:44px;
+   padding:10px!important;margin:0!important;border:0!important;border-radius:13px!important;
+   font:500 14px/1.45 MiSans,"Microsoft YaHei",system-ui,sans-serif!important;color:#445975!important;
+   white-space:normal!important;overflow-wrap:anywhere;cursor:pointer;background:#eff3f9!important;height:auto!important
+ }
+ html[data-ny-shell] body [data-ny-custom-query] #selectUl label.college_li{background:#e9f2ff!important;color:#1960bc!important}
+ html[data-ny-shell] body [data-ny-custom-query] label.college_li span{color:inherit!important;white-space:normal!important}
+ html[data-ny-shell] body [data-ny-custom-query] label.college_li:is(:focus-within,:hover,.active,.selected){box-shadow:inset 0 0 0 2px #4284ef!important}
+ @media(max-width:760px){
+   html[data-ny-shell][data-nymx=on] body [data-ny-custom-query] .dy-box{grid-template-columns:minmax(0,1fr);gap:10px}
+   html[data-ny-shell] body [data-ny-custom-query] .dy-box :is(#selectUl,#unselectUl){height:auto!important;min-height:74px!important;max-height:34dvh}
+   html[data-ny-shell] body [data-ny-custom-query] .dy-box ul:empty::after{min-height:66px}
+   html[data-ny-shell] body #searchBot:has(#zxszjjs) .opt-box{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ }
+}
+`;
     }
   });
 
@@ -28516,8 +28650,7 @@ button.course{padding:10px 11px;gap:2px}
     gradeHistory: () => gradeHistory,
     installResultLoading: () => installResultLoading,
     profileTab: () => profileTab,
-    readAllGrades: () => readAllGrades,
-    shadeRoster: () => shadeRoster
+    readAllGrades: () => readAllGrades
   });
   function pageNode(n) {
     try {
@@ -28604,16 +28737,15 @@ button.course{padding:10px 11px;gap:2px}
     return [...header.cells].map((n, index) => ({ name: compact5(n.querySelector(".ui-jqgrid-sortable") || n).replace(/排序$/, ""), index }));
   }
   function gradeHistory(rows, cols, fields3) {
-    const scores = /* @__PURE__ */ new Map(), excluded2 = /* @__PURE__ */ new Set();
+    const excluded2 = /* @__PURE__ */ new Set();
     for (const row of rows) {
       const grade = gradeOf(row, fields3);
-      if (!grade.valid && !grade.elective) continue;
+      if (!grade.elective) continue;
       for (const key4 of /* @__PURE__ */ new Set([keyOf(row, cols), keyOf(row, cols, true)])) {
-        if (key4 && grade.elective) excluded2.add(key4);
-        if (key4) scores.set(key4, scores.has(key4) ? null : grade);
+        if (key4) excluded2.add(key4);
       }
     }
-    return { scores, excluded: excluded2 };
+    return { excluded: excluded2 };
   }
   function excludedCourses(report2, excluded2) {
     return new Set(report2.rows.filter((row) => excluded2?.has(keyOf(row, report2.cols))));
@@ -28628,25 +28760,6 @@ button.course{padding:10px 11px;gap:2px}
       if (el.matches(".active") && el.getClientRects().length) return profileTab(el);
     }
     return "";
-  }
-  function shadeRoster(scores) {
-    for (const grid2 of document.querySelectorAll(mainGrid)) {
-      const table = grid2.querySelector("table.ui-jqgrid-btable");
-      const header = grid2.querySelector(".ui-jqgrid-labels,.ui-jqgrid-htable tr");
-      if (!table || !header || !grid2.getClientRects().length || profileTab(table) !== "roster") continue;
-      const cols = columns(header), fields3 = gradeFields(cols);
-      for (const row of rowsOf(table)) {
-        const grade = fields3.grade ? gradeOf(row, fields3) : scores?.get(keyOf(row, cols));
-        if (grade && (grade.failed || grade.valid)) {
-          row.dataset.nyShaded = grade.failed ? "failed" : "passed";
-          const fill = grade.percent + "%";
-          if (row.style.getPropertyValue("--ny-fill") !== fill) row.style.setProperty("--ny-fill", fill);
-        } else if (row.hasAttribute("data-ny-shaded")) {
-          delete row.dataset.nyShaded;
-          row.style.removeProperty("--ny-fill");
-        }
-      }
-    }
   }
   function installResultLoading(kind) {
     const profile = kind === "profile" || !!document.querySelector("#content_xsxxgl_xscjxx,#content_xsxxgl_xsxkxx") || /xsgrxxwh_cxXsgrxx/i.test(location.pathname);
@@ -28788,7 +28901,6 @@ button.course{padding:10px 11px;gap:2px}
       __name(excludedCourses, "excludedCourses");
       __name(profileTab, "profileTab");
       __name(activeProfileTab, "activeProfileTab");
-      __name(shadeRoster, "shadeRoster");
       __name(installResultLoading, "installResultLoading");
       __name(gradeRoute, "gradeRoute");
       __name(gradeSource, "gradeSource");
@@ -28811,7 +28923,9 @@ button.course{padding:10px 11px;gap:2px}
     if (/查询空闲教室|空闲教室查询/.test(label3 || "") || document.querySelector("#azcjy_div .selectTH")) rule = kindRules.find((r) => r[0] === "room");
     const [kind, fallback, glyph] = rule || ["other", "教务服务", "all"];
     const tab = activeProfileTab();
-    return { kind: tab || kind, tab, name: label3 || fallback, glyph };
+    const preselection = /\/kcyx\//i.test(location.pathname) || [raw, heading3].some((t) => /课程\s*预选/.test(t));
+    const courseGpa = kind === "course" && !tab && !preselection;
+    return { kind: tab || kind, tab, name: label3 || fallback, glyph, courseGpa };
   }
   function controls2(kind) {
     const scope = all("input,textarea,select").filter((e) => !e.closest(special) && !e.disabled && !["hidden", "button", "submit", "reset", "image"].includes(e.type) && (e.getClientRects().length || e.closest("label")?.getClientRects().length));
@@ -28897,7 +29011,6 @@ button.course{padding:10px 11px;gap:2px}
       unavailable.value = false;
       readAllGrades().then((summary) => {
         historical.value = summary;
-        if (view.value.tab === "roster") shadeRoster(summary.scores);
         if (view.value.tab === "grade") schedule();
       }).catch(() => {
         unavailable.value = true;
@@ -28972,7 +29085,7 @@ button.course{padding:10px 11px;gap:2px}
         control.toggleAttribute("data-ny-print-old", !!(calendar || nativeCount) && /^(?:导出|输出|打印|下载)(?:课表)?PDF(?:文件|课表)?$/i.test(label3));
       }
       const candidates = all("table").filter((t) => !t.closest(".sccon") && !t.querySelector(".selectTH") && !(kind === "room" && t.closest("#searchForm"))).filter((t) => t.matches(".ui-jqgrid-btable,.table,[id]") || t.tHead || t.rows[0]?.querySelector("th")).filter((t) => t !== week && visible3(t) && !t.matches(".timetable,.timetable1"));
-      const reports = kind === "evaluate" ? [] : candidates.filter((t) => !info.tab || profileTab(t) === info.tab).map(report).filter(Boolean);
+      const reports = kind === "evaluate" || rootPage.hasAttribute("data-ny-retake") ? [] : candidates.filter((t) => !info.tab || profileTab(t) === info.tab).map(report).filter(Boolean);
       const r = kind === "grade" && reports.find((r2) => r2.score && /课程/.test(r2.names)) || reports.find((r2) => /课程名称|教材名称|项目名称|课程名/.test(r2.names)) || reports[0];
       if (r) {
         r.cards = kind !== "course" && kind !== "roster" && !/教材明细查询|教材领用明细/.test(info.name) && !location.pathname.includes("/jcmxcx/") && !nativeCount && !calendar && !r.interactive && !r.table.querySelector("table") && !r.table.closest("td,th") && !r.table.tFoot && !r.table.caption && !r.grid?.querySelector(".ui-jqgrid-htable input,.ui-jqgrid-htable button,.ui-jqgrid-ftable") && !r.table.querySelector("thead input,thead button,thead a") && !r.table.querySelector("img,svg,canvas,video,.jqgroup,.ui-subgrid") && r.cols.every((c) => c.name) && r.rows.length <= 400 && reports.length === 1 && !r.grid?.querySelector(".ui-userdata button,.ui-userdata a,.ui-userdata input,.ui-jqgrid-titlebar button") && !r.table.querySelector('[rowspan],[colspan]:not([colspan="1"])');
@@ -28987,8 +29100,8 @@ button.course{padding:10px 11px;gap:2px}
       if (r && kind === "grade" && !calendar && !nativeCount) {
         const needsCheck = info.tab === "grade" && location.hostname === "jwglxt.njupt.edu.cn" && !r.headers.some((c) => /课程归属|课程所属/.test(c.name));
         if (needsCheck) {
-          if (!historical.value?.scores && !busy.value && !unavailable.value) readHistory();
-          r.verifying = !historical.value?.scores;
+          if (!historical.value?.excluded && !busy.value && !unavailable.value) readHistory();
+          r.verifying = !historical.value?.excluded;
           r.excluded = excludedCourses(r, historical.value?.excluded);
         }
         prepareGrades(r);
@@ -28997,10 +29110,6 @@ button.course{padding:10px 11px;gap:2px}
         if (!needsCheck && r.summary && r.all && !r.incomplete) {
           historical.value = info.tab ? { ...r.summary, ...gradeHistory(r.rows, r.cols, r.gradeFields) } : r.summary;
         }
-      }
-      if (info.tab === "roster") {
-        if (!historical.value && !busy.value && !unavailable.value && location.hostname === "jwglxt.njupt.edu.cn") readHistory();
-        shadeRoster(historical.value?.scores);
       }
       const split = kind === "course" && document.querySelector(".right_table_head");
       const nodes = split ? all("tr").filter((el) => visible3(el) && !el.closest(".right_table_head") && !el.querySelector("table") && text3(el)) : week ? all(".kbcontent,.festival,.kbcontent1,td", week).filter((n) => !n.querySelector(".kbcontent,.kbcontent1") && text3(n)) : r ? reports.flatMap((report2) => report2.rows) : all(".form-group,.question,.panel-title,.list-group-item,.course-item,tr").filter(visible3);
@@ -29063,7 +29172,7 @@ button.course{padding:10px 11px;gap:2px}
         ]));
         else tools.push(gradeSummary(r.summary, scope, extra));
         if ((!r.all || r.incomplete) && historical.value) tools.push(h("small", "全部学期平均学分绩点 " + historical.value.average));
-      } else if (kind === "course" || view.value.tab === "roster") {
+      } else if (view.value.courseGpa) {
         if (historical.value || busy.value) tools.push(gradeSummary(historical.value, "全部学期"));
         else if (unavailable.value) tools.push(h("div", { class: "grade-unavailable" }, ["暂未读取到全部学期的成绩", action("重试", readHistory)]));
       }
@@ -29093,7 +29202,7 @@ button.course{padding:10px 11px;gap:2px}
     }, "render");
     refresh();
     createApp({ render }).mount(target);
-    if (view.value.kind === "course" && location.hostname === "jwglxt.njupt.edu.cn") readHistory();
+    if (view.value.courseGpa && location.hostname === "jwglxt.njupt.edu.cn") readHistory();
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(refresh, 100);
@@ -29157,7 +29266,7 @@ button.course{padding:10px 11px;gap:2px}
         ["request", "实践与项目", "form", /实践|实习|创新|竞赛|论文|毕设|项目|学科|第二课堂|转专业|辅修|免修|免听|退课|替换/i],
         ["profile", "个人资料", "user", /个人|学籍|学生证|联系方式|照片|档案|异动|注册|银行卡|基本资料|联系方式/],
         ["query", "信息查询", "query", /查询|名单|培养方案|执行计划/],
-        ["course", "课程选择", "plus", /选课|预选|xkgl|xsxk|zzxk/i]
+        ["course", "课程选择", "plus", /选课|预选|kcyx|xkgl|xsxk|zzxk/i]
       ];
       __name(detect, "detect");
       __name(controls2, "controls");
@@ -29284,6 +29393,45 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive]{border-radius:0 0 2
 html[data-nybiz=week] body [data-ny-course-grid=read]{margin-block:0 20px!important;height:auto!important;box-shadow:none!important}
 html[data-nybiz=week] body [data-ny-course-grid=interactive] :is(.ui-jqgrid-hdiv,.ui-jqgrid-bdiv){max-width:100%;scrollbar-width:thin}
 html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{height:auto!important;max-height:66vh!important;overflow:auto!important}
+}
+/* Keep Chosen's search and change handlers, including cascading school filters. */
+@media screen {
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body :is([data-ny-room-query],#searchForm) .chosen-container-single .chosen-single{
+  display:flex!important;align-items:center;text-decoration:none!important;gap:6px;
+  padding:0 12px!important;height:40px;min-width:0!important;box-sizing:border-box!important;
+  color:#26384e!important;background-image:none!important;border-radius:13px!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-single>span{flex:1;min-width:0;margin-right:0!important;line-height:1.4!important}
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-single>div{display:grid!important;place-items:center;position:static!important;width:16px!important;flex:none}
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-single>div>b{
+  background:none!important;box-sizing:border-box!important;width:8px!important;height:8px!important;
+  border:solid #667c96!important;border-width:0 2px 2px 0!important;transform:translateY(-2px) rotate(45deg)
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-with-drop .chosen-single>div>b{transform:translateY(2px) rotate(225deg)}
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-container-single:not(.chosen-disabled):is(:hover,.chosen-with-drop) a.chosen-single{
+  color:#1765d6!important;background:#e6efff!important;box-shadow:none!important;text-decoration:none!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-container-single .chosen-drop{
+  box-sizing:border-box!important;margin-top:6px!important;border:0!important;padding:7px!important;
+  background:white!important;box-shadow:0 12px 38px #12254527!important;border-radius:18px!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results{
+  margin:0!important;padding:0!important;scrollbar-width:thin;max-height:min(315px,40dvh)!important;overscroll-behavior:contain
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results li{
+  border:0!important;box-shadow:none!important;border-radius:11px!important;line-height:1.5!important;
+  text-align:left!important;padding:9px 12px!important;margin:0!important;overflow-wrap:anywhere!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results li.result-selected{
+  background:#e7f0ff!important;color:#1467da!important;font-weight:600!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results li.active-result:is(:hover,.highlighted){
+  background:#edf3fc!important;color:#175cb8!important;text-shadow:none!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-search input{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;height:36px!important;
+  border:0!important;border-radius:11px!important;background:#f0f4f9!important;padding:6px 10px!important
+ }
 }
 `;
     }
@@ -29455,7 +29603,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
   var room_filter_default;
   var init_room_filter2 = __esm({
     "src/room-filter.css"() {
-      room_filter_default = '@media screen {\n html[data-ny-shell][data-nymx=on] body form[data-ny-room-query]{\n  container:room-query / inline-size;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;\n  height:auto!important;padding:18px!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row{\n  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;min-width:0!important;\n  margin-inline:0!important;width:100%!important;height:auto!important;box-sizing:border-box\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row::before,\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row::after,\n html[data-ny-shell] body [data-ny-room-band]::before,html[data-ny-shell] body [data-ny-room-band]::after{content:none!important}\n html[data-ny-shell] body [data-ny-room-query]>.row>:is(.row,#arqjy_div,#azcjy_div,[data-ny-room-band]){grid-column:1/-1;min-width:0!important;margin:0!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"],\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] :is([data-ny-room-column],[data-ny-room-group],.form-group){\n  padding:0!important;float:none!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;\n  height:auto!important;min-height:0!important;box-sizing:border-box!important;position:static!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"]>.form-group{\n  display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px\n }\n html[data-ny-shell] body [data-ny-room-query]>.row>[class*="col-"]>.form-group::before,\n html[data-ny-shell] body [data-ny-room-query]>.row>[class*="col-"]>.form-group::after{content:none!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"]>.form-group>[class*="col-"]{\n  width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;margin:0!important;\n  box-sizing:border-box!important;float:none!important;height:auto!important\n }\n html[data-ny-shell] body [data-ny-room-query] :is(.form-control,.chosen-container,.input-group,.ny-choice-host){\n  max-width:100%!important;min-width:0!important;box-sizing:border-box!important\n }\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]{\n  grid-column:1/-1;width:100%!important;max-width:100%!important;height:auto!important;min-width:0!important;float:none!important;\n  grid-template-columns:minmax(0,10fr) minmax(0,7fr) minmax(0,12fr);gap:12px;align-items:stretch;box-sizing:border-box\n }\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]:not([hidden],.hidden,.hide,[style*="display:none"],[style*="display: none"]){display:grid!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] [data-ny-room-column]{\n  border-radius:16px!important;background:#f4f7fc!important;padding:10px 13px 13px!important;align-self:stretch\n }\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-group]::before,\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-group]::after{content:none!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker]{\n  --ny-columns:10;display:grid!important;grid-template-columns:repeat(var(--ny-columns),minmax(0,1fr));gap:6px;\n  box-sizing:border-box!important;float:none!important;position:static!important;inset:auto!important;transform:none!important;\n  margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-width:0!important;max-width:100%!important;\n  border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=day]{--ny-columns:7}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=period]{--ny-columns:12}\n html[data-ny-shell] body [data-ny-room-query] table[data-ny-room-picker] :is(thead,tbody,tr){display:contents!important}\n html[data-ny-shell] body [data-ny-room-query] table[data-ny-room-picker] colgroup{display:none!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>:is(td,th){\n   display:flex!important;align-items:center;justify-content:center;position:static!important;inset:auto!important;\n   padding:0!important;width:auto!important;max-width:100%!important;min-width:0!important;min-height:34px;height:auto!important;\n   border:0!important;border-radius:10px!important;box-sizing:border-box!important;background:white!important;\n   font:500 14px/1.4 MiSans,"Microsoft YaHei",system-ui!important;color:#3d5778!important;cursor:pointer\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>[data-ny-room-label]{\n   min-height:28px;color:#536983!important;background:none!important;cursor:default;font-weight:600!important\n }\n html[data-ny-shell] body [data-ny-room-label=title]{grid-area:1 / 1 / 2 / -3;justify-content:flex-start!important}\n html[data-ny-shell] body [data-ny-room-label=clear]{grid-area:1 / -3 / 2 / -1;justify-content:flex-end!important;cursor:pointer!important}\n html[data-ny-shell] body [data-ny-room-label=clear] a{color:#216ae1!important;white-space:nowrap}\n html[data-ny-shell] body table[data-ny-room-picker] [data-ny-room-label=section]{grid-column:span var(--ny-periods)}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>.selectTH:hover{background:#deebff!important;color:#1463c5!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>.selectTH:is(.ui-selected,.selected,.active,.ui-selecting,.selectTH_selected,[aria-selected=true]){\n   background:#2573ed!important;color:#fff!important;box-shadow:0 3px 9px #2978f21f!important\n }\n @container room-query (max-width:1199px){\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row{grid-template-columns:repeat(2,minmax(0,1fr))}\n   html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]{grid-template-columns:minmax(0,10fr) minmax(0,7fr)}\n   html[data-ny-shell] body [data-ny-room-column=period]{grid-column:1/-1}\n }\n @container room-query (max-width:729px){\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row,\n   html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]{grid-template-columns:minmax(0,1fr)}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"]>.form-group{grid-template-columns:minmax(0,1fr);gap:5px}\n   html[data-ny-shell] body [data-ny-room-query] .form-group .control-label{text-align:left!important}\n }\n @container room-query (max-width:475px){\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=week]{--ny-columns:5}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=period]{--ny-columns:6}\n   html[data-ny-shell] body table[data-ny-room-picker=period] [data-ny-room-label=section]{grid-column:1;grid-row:var(--ny-band)}\n   html[data-ny-shell] body table[data-ny-room-picker=period] .selectTH{grid-row:var(--ny-band)}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] [data-ny-room-column]{padding:8px!important}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker]{gap:4px}\n }\n}\n';
+      room_filter_default = '@media screen {\n html[data-ny-shell][data-nymx=on] body form[data-ny-room-query]{\n  container:room-query / inline-size;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;\n  height:auto!important;padding:18px!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row{\n  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;min-width:0!important;\n  margin-inline:0!important;width:100%!important;height:auto!important;box-sizing:border-box\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row::before,\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row::after,\n html[data-ny-shell] body [data-ny-room-band]::before,html[data-ny-shell] body [data-ny-room-band]::after{content:none!important}\n html[data-ny-shell] body [data-ny-room-query]>.row>:is(.row,#arqjy_div,#azcjy_div,[data-ny-room-band]){grid-column:1/-1;min-width:0!important;margin:0!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"],\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] :is([data-ny-room-column],[data-ny-room-group],.form-group){\n  padding:0!important;float:none!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;\n  height:auto!important;min-height:0!important;box-sizing:border-box!important;position:static!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"]>.form-group{\n  display:grid;grid-template-columns:80px minmax(0,1fr);align-items:center;gap:8px\n }\n html[data-ny-shell] body [data-ny-room-query]>.row>[class*="col-"]>.form-group::before,\n html[data-ny-shell] body [data-ny-room-query]>.row>[class*="col-"]>.form-group::after{content:none!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"]>.form-group>[class*="col-"]{\n  width:100%!important;min-width:0!important;max-width:100%!important;padding:0!important;margin:0!important;\n  box-sizing:border-box!important;float:none!important;height:auto!important\n }\n html[data-ny-shell] body [data-ny-room-query] :is(.form-control,.chosen-container,.input-group,.ny-choice-host){\n  max-width:100%!important;min-width:0!important;box-sizing:border-box!important\n }\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]{\n  grid-column:1/-1;width:100%!important;max-width:100%!important;height:auto!important;min-width:0!important;float:none!important;\n  grid-template-columns:minmax(0,10fr) minmax(0,7fr) minmax(0,12fr);gap:12px;align-items:stretch;box-sizing:border-box\n }\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]:not([hidden],.hidden,.hide,[style*="display:none"],[style*="display: none"]){display:grid!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] [data-ny-room-column]{\n  border-radius:16px!important;background:#f4f7fc!important;padding:10px 13px 13px!important;align-self:stretch\n }\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-group]::before,\n html[data-ny-shell] body [data-ny-room-query] [data-ny-room-group]::after{content:none!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker]{\n  --ny-columns:10;display:grid!important;grid-template-columns:repeat(var(--ny-columns),minmax(0,1fr));gap:6px;\n  box-sizing:border-box!important;float:none!important;position:static!important;inset:auto!important;transform:none!important;\n  margin:0!important;padding:0!important;width:100%!important;height:auto!important;min-width:0!important;max-width:100%!important;\n  border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;border-radius:0!important\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=day]{--ny-columns:7}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=period]{--ny-columns:12}\n html[data-ny-shell] body [data-ny-room-query] table[data-ny-room-picker] :is(thead,tbody,tr){display:contents!important}\n html[data-ny-shell] body [data-ny-room-query] table[data-ny-room-picker] colgroup{display:none!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>:is(td,th){\n   display:flex!important;align-items:center;justify-content:center;position:static!important;inset:auto!important;\n   padding:0!important;width:auto!important;max-width:100%!important;min-width:0!important;min-height:34px;height:auto!important;\n   border:0!important;border-radius:10px!important;box-sizing:border-box!important;background:white!important;\n   font:500 14px/1.4 MiSans,"Microsoft YaHei",system-ui!important;color:#3d5778!important;cursor:pointer\n }\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>[data-ny-room-label]{\n   min-height:28px;color:#536983!important;background:none!important;cursor:default;font-weight:600!important\n }\n html[data-ny-shell] body [data-ny-room-label=title]{grid-area:1 / 1 / 2 / -3;justify-content:flex-start!important}\n html[data-ny-shell] body [data-ny-room-label=clear]{grid-area:1 / -3 / 2 / -1;justify-content:flex-end!important;cursor:pointer!important}\n html[data-ny-shell] body [data-ny-room-label=clear] a{color:#216ae1!important;white-space:nowrap}\n html[data-ny-shell] body table[data-ny-room-picker] [data-ny-room-label=section]{grid-column:span var(--ny-periods)}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>.selectTH:hover{background:#deebff!important;color:#1463c5!important}\n html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker] tr>.selectTH:is(.ui-selected,.selected,.active,.ui-selecting,.selectTH_selected,[aria-selected=true]){\n   background:#2573ed!important;color:#fff!important;box-shadow:0 3px 9px #2978f21f!important\n }\n @container room-query (max-width:1199px){\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row{grid-template-columns:repeat(2,minmax(0,1fr))}\n   html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]{grid-template-columns:minmax(0,10fr) minmax(0,7fr)}\n   html[data-ny-shell] body [data-ny-room-column=period]{grid-column:1/-1}\n }\n @container room-query (max-width:729px){\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row,\n   html[data-ny-shell] body [data-ny-room-query] [data-ny-room-band]{grid-template-columns:minmax(0,1fr)}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query]>.row>[class*="col-"]>.form-group{grid-template-columns:minmax(0,1fr);gap:5px}\n   html[data-ny-shell] body [data-ny-room-query] .form-group .control-label{text-align:left!important}\n }\n @container room-query (max-width:475px){\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=week]{--ny-columns:5}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker=period]{--ny-columns:6}\n   html[data-ny-shell] body table[data-ny-room-picker=period] [data-ny-room-label=section]{grid-column:1;grid-row:var(--ny-band)}\n   html[data-ny-shell] body table[data-ny-room-picker=period] .selectTH{grid-row:var(--ny-band)}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] [data-ny-room-column]{padding:8px!important}\n   html[data-ny-shell][data-nymx=on] body [data-ny-room-query] table[data-ny-room-picker]{gap:4px}\n }\n}\n@media screen {\n /* Keep each pair of related fields together, including the dependent category. */\n html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query]>.row>[class*="col-"]>.form-group:has(#cdlb_id,#qszws,#cdmc){\n   display:grid!important;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;\n   background:#f4f7fc!important;border:0!important;border-radius:16px!important;padding:12px 14px 14px!important\n }\n html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] .form-group:has(#cdlb_id,#qszws,#cdmc)>.control-label{\n   display:block!important;height:auto!important;text-align:left!important;white-space:nowrap!important;\n   font:600 14px/1.5 MiSans,system-ui!important;color:#536983!important\n }\n html[data-ny-shell] body #searchForm[data-ny-room-query] .form-group>div:has(>#cdlb_id,>#qszws){\n   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center\n }\n html[data-ny-shell] body #searchForm[data-ny-room-query] .form-group>div:has(>#qszws){\n   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)\n }\n html[data-ny-shell] body #searchForm[data-ny-room-query] .form-group>div:has(>#qszws)>span{\n   width:auto!important;height:auto!important;float:none!important;line-height:1.5!important;color:#62758e!important\n }\n html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] :is(.chosen-container,.ny-choice-host,#qszws,#jszws,#cdmc){\n   float:none!important;width:100%!important;margin:0!important;min-width:0!important\n }\n html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] :is(#qszws,#jszws,#cdmc,#cdlb_id_chosen .chosen-single,#cdejlb_id_chosen .chosen-single){\n   height:40px!important;min-height:40px!important;border:1px solid transparent!important;\n   background:#fff!important;border-radius:12px!important;box-sizing:border-box!important\n }\n html[data-ny-shell][data-nymx=on] body #searchForm[data-ny-room-query] :is(#qszws,#jszws,#cdmc):focus{\n   border-color:#88b8ff!important;box-shadow:0 0 0 3px #3177ee15!important\n }\n html[data-ny-shell][data-nybiz=room] body #searchForm1:has(#alert_zxxqjc){\n   height:auto!important;min-height:0!important;margin:0 0 16px!important;\n   padding:0!important;background:none!important;border:0!important;box-shadow:none!important\n }\n html[data-ny-shell][data-nybiz=room] body #searchForm1>div:has(>#alert_zxxqjc){\n   display:flex!important;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;\n   width:100%!important;padding:0!important;float:none!important;height:auto!important\n }\n html[data-ny-shell][data-nybiz=room] body #searchForm1 #alert_zxxqjc{\n   flex:1 1 min(100%,32em);float:none!important;width:auto!important;height:auto!important;min-width:0!important;\n   padding:0!important;white-space:normal!important;text-align:left!important;text-wrap:balance\n }\n html[data-ny-shell][data-nybiz=room] body #alert_zxxqjc .red{color:#506480!important;font:14px/1.6 system-ui!important}\n html[data-ny-shell][data-nybiz=room] body #searchForm1 button{margin:0!important;float:none!important}\n}\n';
     }
   });
 
@@ -29571,7 +29719,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
   var selection_default;
   var init_selection = __esm({
     "src/selection.css"() {
-      selection_default = '@media screen {\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal:not(.modal *) {\n background:#fff!important;border:0!important;border-radius:20px!important;margin:0 0 18px!important;\n padding:18px 20px!important;min-width:0!important;box-sizing:border-box!important;box-shadow:0 2px 14px #19345207!important\n}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.row,.form-group,.control-group,.form-inline){\n margin-inline:0!important;min-width:0;max-width:100%;box-sizing:border-box\n}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.row,.form-group,.control-group,.form-inline):not(.hidden,.hide,[hidden],[style*="display: none"],[style*="display:none"]){\n display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px\n}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal .form-group{padding:5px 0;margin-block:0 8px!important}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal .form-group>[class*="col-"]{min-width:0;width:auto;float:none;padding-inline:0}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.control-label,.form-group>label){font-size:14px!important;line-height:1.5;margin:0!important;padding-block:0;text-align:left}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.form-control,.chosen-container,.select2,.ny-choice-host){max-width:100%!important;min-width:0;vertical-align:middle}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal .form-control{width:auto;max-width:100%;padding:9px 13px!important}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.checkbox-inline,.radio-inline){display:inline-flex;align-items:center;gap:7px;margin:3px 4px!important;padding:7px 12px!important;background:#f1f4fa;border-radius:13px}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.checkbox-inline,.radio-inline):has(input:checked){background:#e4efff;color:#176aea}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal label input:is([type=checkbox],[type=radio]){position:static!important;margin:0!important}\nhtml[data-ny-selection]{--ny-cart-width:clamp(290px,24vw,425px);--ny-cart-top:20px}\nhtml[data-ny-selection][data-ny-shell][data-nymx=on] body{padding-right:calc(var(--ny-cart-width) + 14px)!important;box-sizing:border-box!important}\nhtml[data-ny-selection] body [data-ny-available]{width:100%!important;max-width:100%!important;margin:0!important;float:none!important;min-width:0!important;box-sizing:border-box}\nhtml[data-ny-selection] body [data-ny-selected]{\n display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;\n width:var(--ny-cart-width)!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:none!important;\n top:calc(var(--ny-cart-top) + 58px)!important;bottom:20px!important;right:18px!important;left:auto!important;\n padding:6px 14px 22px!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;\n background:white!important;color:#1c2a40!important;border:0!important;box-sizing:border-box!important;\n border-radius:0 0 22px 22px!important;z-index:1012!important;margin:0!important;transform:none!important;\n box-shadow:0 12px 32px #1c3b6c0b!important\n}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_table_head,.right_table_body,.right_table_body table,.right_table){width:100%!important;max-width:none!important;min-width:0;position:static!important;border:0!important}\nhtml[data-ny-selection] body [data-ny-selected] .right_table_body{height:auto!important;overflow:auto!important}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_table_head td,.right_table_head th){font-size:13px!important;white-space:normal!important;line-height:1.55!important;padding-block:9px!important}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_title,.panel-heading,.right_top){border:0!important;background:#fff!important;color:#254469!important}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_toggle,.right_open,.right_close,.right_show,.right_hide,.slide_toggle){display:none!important}\nhtml[data-ny-selection] body .ny-sheet-bar{\n position:fixed;top:var(--ny-cart-top);right:18px;width:var(--ny-cart-width);height:58px;z-index:1013;\n display:flex;align-items:stretch;border-radius:22px 22px 0 0;background:white\n}\nhtml[data-ny-selection][data-ny-shell] body .ny-sheet-bar button.ny-sheet-handle{\n background:transparent!important;font-size:18px!important;font-weight:650!important;letter-spacing:.1px;\n width:100%;color:#202b40!important;text-align:left;cursor:default;touch-action:none;user-select:none;filter:none!important\n}\nhtml[data-ny-selection] body .ny-sheet-mask{display:none}\n@media(max-width:1040px){\n html[data-ny-selection][data-ny-shell][data-nymx=on] body{padding-right:0!important;padding-bottom:90px!important}\n html[data-ny-selection] body [data-ny-selected]{\n   width:100%!important;height:66dvh!important;top:auto!important;right:0!important;bottom:0!important;border-radius:0!important;\n   padding:8px 18px calc(18px + env(safe-area-inset-bottom))!important;transform:translateY(101%)!important;transition:transform .22s ease\n }\n html[data-ny-selection] body [data-ny-selected][data-ny-open=true]{transform:translateY(0)!important}\n html[data-ny-selection] body .ny-sheet-bar{top:auto;left:0;right:0;bottom:0;width:100%;height:calc(68px + env(safe-area-inset-bottom));box-shadow:0 -5px 22px #16366419;transition:bottom .22s ease;padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}\n html[data-tray-open] body .ny-sheet-bar{bottom:66dvh;height:64px;padding-bottom:0}\n html[data-ny-selection] body .ny-sheet-bar:before{content:"";width:38px;height:5px;background:#c5ccda;border-radius:8px;position:absolute;top:8px;left:calc(50% - 19px);pointer-events:none}\n html[data-ny-selection][data-ny-shell] body .ny-sheet-bar button.ny-sheet-handle{cursor:pointer;padding-top:18px!important}\n html[data-ny-selection] body .ny-sheet-handle:after{content:"上拉查看  ↑";float:right;color:#226de1;font-size:14px;background:#e8f1ff;padding:6px 14px;border-radius:14px}\n html[data-tray-open] body .ny-sheet-handle:after{content:"收起  ↓"}\n html[data-ny-selection] body .ny-sheet-mask:not([hidden]){display:block;position:fixed;inset:0;background:#17233b55;z-index:1011}\n html[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal:not(.modal *){padding:14px!important}\n html[data-nybiz=course][data-ny-shell] .form-horizontal .form-group{width:100%;gap:8px}\n}\n@media(prefers-reduced-motion:reduce){html[data-ny-selection] body :is(.ny-sheet-bar,[data-ny-selected]){transition:none!important}}\n}\n@media screen {\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(table.right_table_head,.right_table_body>table,.ny-table-frame>table):not([data-ny-replaced],[hidden],.hide,.hidden){\n display:table!important;width:100%!important;max-width:none!important;table-layout:fixed!important;overflow:visible!important\n}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.ny-table-frame,.right_table_body){width:100%!important;margin:0!important;border-radius:0 0 14px 14px!important}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.right_table_head,.right_table_body table) tr> :is(th,td):first-child:nth-last-child(2){\n width:68%!important;padding-inline:12px!important;text-align:center!important\n}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.right_table_head,.right_table_body table) tr> :is(th,td):nth-child(2):last-child{\n width:32%!important;text-align:center!important;padding-inline:12px!important\n}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.right_table_head,.right_table_body table) tr>:is(th,td){box-sizing:border-box;overflow-wrap:anywhere;white-space:normal!important}\n@media(max-width:600px){\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal .form-group{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal .form-group>.ny-choice-host{grid-column:2}\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal .form-group>.btn{grid-column:1/-1}\n}\n}\n/* The school creates its grip and custom scrollbars as siblings of the\n   list, sometimes after a resize. Scope this to the marked drawer path so\n   tables and dialogs can keep their own horizontal scrollbars. */\n@media screen {\n html[data-ny-selection][data-ny-shell][data-nymx=on] body .outer[data-ny-drawer-shell] > .outer_left,\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell] > .mCSB_scrollTools{\n   display:none!important;visibility:hidden!important;pointer-events:none!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell]{\n   display:contents!important;position:static!important;inset:auto!important;transform:none!important;\n   background:none!important;box-shadow:none!important;border:0!important;filter:none!important;\n   contain:none!important;will-change:auto!important;perspective:none!important;overflow:visible!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell]::before,\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell]::after{\n   content:none!important;display:none!important;pointer-events:none!important\n }\n}\n@media screen and (max-width:1040px){\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected]::before,\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected]::after{\n   content:none!important;display:none!important;pointer-events:none!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected][data-ny-open=false]{\n   display:none!important;pointer-events:none!important;visibility:hidden!important;box-shadow:none!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected][data-ny-open=true]{\n   left:0!important;right:0!important;width:100%!important;max-width:100%!important;\n   box-sizing:border-box!important;pointer-events:auto!important\n }\n html[data-ny-selection] body [data-ny-empty-rail]{display:none!important;pointer-events:none!important}\n}\n';
+      selection_default = '@media screen {\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal:not(.modal *) {\n background:#fff!important;border:0!important;border-radius:20px!important;margin:0 0 18px!important;\n padding:18px 20px!important;min-width:0!important;box-sizing:border-box!important;box-shadow:0 2px 14px #19345207!important\n}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.row,.form-group,.control-group,.form-inline){\n margin-inline:0!important;min-width:0;max-width:100%;box-sizing:border-box\n}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.row,.form-group,.control-group,.form-inline):not(.hidden,.hide,[hidden],[style*="display: none"],[style*="display:none"]){\n display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px\n}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal .form-group{padding:5px 0;margin-block:0 8px!important}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal .form-group>[class*="col-"]{min-width:0;width:auto;float:none;padding-inline:0}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.control-label,.form-group>label){font-size:14px!important;line-height:1.5;margin:0!important;padding-block:0;text-align:left}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.form-control,.chosen-container,.select2,.ny-choice-host){max-width:100%!important;min-width:0;vertical-align:middle}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal .form-control{width:auto;max-width:100%;padding:9px 13px!important}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.checkbox-inline,.radio-inline){display:inline-flex;align-items:center;gap:7px;margin:3px 4px!important;padding:7px 12px!important;background:#f1f4fa;border-radius:13px}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal :is(.checkbox-inline,.radio-inline):has(input:checked){background:#e4efff;color:#176aea}\nhtml[data-nybiz=course][data-ny-shell] .form-horizontal label input:is([type=checkbox],[type=radio]){position:static!important;margin:0!important}\nhtml[data-ny-selection]{--ny-cart-width:clamp(290px,24vw,425px);--ny-cart-top:20px}\nhtml[data-ny-selection][data-ny-shell][data-nymx=on] body{padding-right:calc(var(--ny-cart-width) + 14px)!important;box-sizing:border-box!important}\nhtml[data-ny-selection] body [data-ny-available]{width:100%!important;max-width:100%!important;margin:0!important;float:none!important;min-width:0!important;box-sizing:border-box}\nhtml[data-ny-selection] body [data-ny-selected]{\n display:block!important;visibility:visible!important;opacity:1!important;position:fixed!important;\n width:var(--ny-cart-width)!important;min-width:0!important;max-width:none!important;height:auto!important;max-height:none!important;\n top:calc(var(--ny-cart-top) + 58px)!important;bottom:20px!important;right:18px!important;left:auto!important;\n padding:6px 14px 22px!important;overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;\n background:white!important;color:#1c2a40!important;border:0!important;box-sizing:border-box!important;\n border-radius:0 0 22px 22px!important;z-index:1012!important;margin:0!important;transform:none!important;\n box-shadow:0 12px 32px #1c3b6c0b!important\n}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_table_head,.right_table_body,.right_table_body table,.right_table){width:100%!important;max-width:none!important;min-width:0;position:static!important;border:0!important}\nhtml[data-ny-selection] body [data-ny-selected] .right_table_body{height:auto!important;overflow:auto!important}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_table_head td,.right_table_head th){font-size:13px!important;white-space:normal!important;line-height:1.55!important;padding-block:9px!important}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_title,.panel-heading,.right_top){border:0!important;background:#fff!important;color:#254469!important}\nhtml[data-ny-selection] body [data-ny-selected] :is(.right_toggle,.right_open,.right_close,.right_show,.right_hide,.slide_toggle){display:none!important}\nhtml[data-ny-selection] body .ny-sheet-bar{\n position:fixed;top:var(--ny-cart-top);right:18px;width:var(--ny-cart-width);height:58px;z-index:1013;\n display:flex;align-items:stretch;border-radius:22px 22px 0 0;background:white\n}\nhtml[data-ny-selection][data-ny-shell] body .ny-sheet-bar button.ny-sheet-handle{\n background:transparent!important;font-size:18px!important;font-weight:650!important;letter-spacing:.1px;\n width:100%;color:#202b40!important;text-align:left;cursor:default;touch-action:none;user-select:none;filter:none!important\n}\nhtml[data-ny-selection] body .ny-sheet-mask{display:none}\n@media(max-width:1040px){\n html[data-ny-selection][data-ny-shell][data-nymx=on] body{padding-right:0!important;padding-bottom:90px!important}\n html[data-ny-selection] body [data-ny-selected]{\n   width:100%!important;height:66dvh!important;top:auto!important;right:0!important;bottom:0!important;border-radius:0!important;\n   padding:8px 18px calc(18px + env(safe-area-inset-bottom))!important;transform:translateY(101%)!important;transition:transform .22s ease\n }\n html[data-ny-selection] body [data-ny-selected][data-ny-open=true]{transform:translateY(0)!important}\n html[data-ny-selection] body .ny-sheet-bar{top:auto;left:0;right:0;bottom:0;width:100%;height:calc(68px + env(safe-area-inset-bottom));box-shadow:0 -5px 22px #16366419;transition:bottom .22s ease;padding-bottom:env(safe-area-inset-bottom);box-sizing:border-box}\n html[data-tray-open] body .ny-sheet-bar{bottom:66dvh;height:64px;padding-bottom:0}\n html[data-ny-selection] body .ny-sheet-bar:before{content:"";width:38px;height:5px;background:#c5ccda;border-radius:8px;position:absolute;top:8px;left:calc(50% - 19px);pointer-events:none}\n html[data-ny-selection][data-ny-shell] body .ny-sheet-bar button.ny-sheet-handle{cursor:pointer;padding-top:18px!important}\n html[data-ny-selection] body .ny-sheet-handle:after{content:"上拉查看  ↑";float:right;color:#226de1;font-size:14px;background:#e8f1ff;padding:6px 14px;border-radius:14px}\n html[data-tray-open] body .ny-sheet-handle:after{content:"收起  ↓"}\n html[data-ny-selection] body .ny-sheet-mask:not([hidden]){display:block;position:fixed;inset:0;background:#17233b55;z-index:1011}\n html[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal:not(.modal *){padding:14px!important}\n html[data-nybiz=course][data-ny-shell] .form-horizontal .form-group{width:100%;gap:8px}\n}\n@media(prefers-reduced-motion:reduce){html[data-ny-selection] body :is(.ny-sheet-bar,[data-ny-selected]){transition:none!important}}\n}\n@media screen {\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(table.right_table_head,.right_table_body>table,.ny-table-frame>table):not([data-ny-replaced],[hidden],.hide,.hidden){\n display:table!important;width:100%!important;max-width:none!important;table-layout:fixed!important;overflow:visible!important\n}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.ny-table-frame,.right_table_body){width:100%!important;margin:0!important;border-radius:0 0 14px 14px!important}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.right_table_head,.right_table_body table) tr> :is(th,td):first-child:nth-last-child(2){\n width:68%!important;padding-inline:12px!important;text-align:center!important\n}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.right_table_head,.right_table_body table) tr> :is(th,td):nth-child(2):last-child{\n width:32%!important;text-align:center!important;padding-inline:12px!important\n}\nhtml[data-ny-selection][data-nymx=on][data-ny-shell] body [data-ny-selected] :is(.right_table_head,.right_table_body table) tr>:is(th,td){box-sizing:border-box;overflow-wrap:anywhere;white-space:normal!important}\n@media(max-width:600px){\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal .form-group{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal .form-group>.ny-choice-host{grid-column:2}\nhtml[data-nybiz=course][data-ny-shell][data-nymx=on] body .form-horizontal .form-group>.btn{grid-column:1/-1}\n}\n}\n/* The school creates its grip and custom scrollbars as siblings of the\n   list, sometimes after a resize. Scope this to the marked drawer path so\n   tables and dialogs can keep their own horizontal scrollbars. */\n@media screen {\n html[data-ny-selection][data-ny-shell][data-nymx=on] body .outer[data-ny-drawer-shell] > .outer_left,\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell] > .mCSB_scrollTools{\n   display:none!important;visibility:hidden!important;pointer-events:none!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell]{\n   display:contents!important;position:static!important;inset:auto!important;transform:none!important;\n   background:none!important;box-shadow:none!important;border:0!important;filter:none!important;\n   contain:none!important;will-change:auto!important;perspective:none!important;overflow:visible!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell]::before,\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-drawer-shell]::after{\n   content:none!important;display:none!important;pointer-events:none!important\n }\n}\n@media screen and (max-width:1040px){\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected]::before,\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected]::after{\n   content:none!important;display:none!important;pointer-events:none!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected][data-ny-open=false]{\n   display:none!important;pointer-events:none!important;visibility:hidden!important;box-shadow:none!important\n }\n html[data-ny-selection][data-ny-shell][data-nymx=on] body [data-ny-selected][data-ny-open=true]{\n   left:0!important;right:0!important;width:100%!important;max-width:100%!important;\n   box-sizing:border-box!important;pointer-events:auto!important\n }\n html[data-ny-selection] body [data-ny-empty-rail]{display:none!important;pointer-events:none!important}\n}\n@media screen {\n html[data-ny-retake][data-ny-selection]{--ny-cart-width:clamp(340px,26vw,500px)}\n html[data-ny-retake][data-ny-shell][data-nymx=on] body #innerContainer{min-width:0!important;max-width:100%!important;width:100%!important;margin:0!important;padding:0!important}\n html[data-ny-retake][data-ny-shell] body #btn_area{margin-inline:0!important}\n html[data-ny-retake][data-ny-shell][data-nymx=on] body #searchForm{\n  container:retake / inline-size;box-sizing:border-box!important;height:auto!important;\n  padding:18px 20px!important;border:0!important;width:100%!important;overflow:visible!important\n }\n html[data-ny-retake] #searchForm>.row{\n  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(90px,max-content);\n  gap:16px;align-items:end;margin:0!important;width:100%!important;height:auto!important\n }\n html[data-ny-retake] #searchForm>.row::before,html[data-ny-retake] #searchForm>.row::after,\n html[data-ny-retake] #searchForm>.row>div:empty,\n html[data-ny-retake] #searchForm>.row>div:has(#search_go)>div:empty{display:none!important}\n html[data-ny-retake][data-ny-shell] body #searchForm>.row :is([class*="col-"],.form-group){\n  width:100%!important;min-width:0!important;max-width:100%!important;float:none!important;\n  box-sizing:border-box!important;height:auto!important;margin:0!important;padding:0!important\n }\n html[data-ny-retake][data-ny-shell] body #searchForm .form-group>label.control-label{\n  display:block;text-align:left!important;white-space:nowrap!important;line-height:22px!important;margin-bottom:7px!important\n }\n html[data-ny-retake][data-ny-shell][data-nymx=on] body #searchForm :is(.form-control,.chosen-container,.chosen-single,.ny-choice-host,#search_go){\n  width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;\n  height:42px!important;margin:0!important;float:none!important\n }\n html[data-ny-retake] body #searchForm .ny-choice-host{display:block}\n html[data-ny-retake][data-ny-shell] body #searchForm .chosen-container .chosen-single{line-height:40px!important}\n html[data-ny-retake][data-ny-shell][data-nymx=on] body #searchForm button#search_go{white-space:nowrap!important;min-width:90px!important}\n @container retake (max-width: 960px){\n  html[data-ny-retake] #searchForm>.row{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}\n  html[data-ny-retake] #searchForm>.row>div:has(#search_go){grid-column:1/-1}\n }\n @container retake (max-width: 455px){\n  html[data-ny-retake] #searchForm>.row{grid-template-columns:minmax(0,1fr)}\n }\n html[data-ny-retake][data-ny-shell] body #right_div[data-ny-selected] :is(.panel,.panel-body,.panel-heading){\n  box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;\n  height:auto!important;overflow:visible!important;margin-inline:0!important;border:0!important;box-shadow:none!important;padding:0!important\n }\n html[data-ny-retake][data-ny-shell] body #right_div[data-ny-selected] .panel-heading{white-space:normal!important;line-height:1.6!important;margin-bottom:12px!important}\n html[data-ny-retake] #right_div[data-ny-selected] .ui-jqgrid-bdiv{height:auto!important;max-height:48dvh!important;overflow:auto!important}\n html[data-ny-retake] #right_div[data-ny-selected] .panel:not(:has(.ui-jqgrid,button,a,select)):has(#choosedCxbmGrid:empty):not(:has(.panel-title font:not(:empty))){display:none!important}\n}\n@media screen and (min-width:1041px){\n html[data-ny-retake][data-ny-selection][data-ny-shell] body .ny-sheet-bar button.ny-sheet-handle{\n  cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:0 18px!important\n }\n html[data-ny-retake] .ny-sheet-handle::after{content:"收起";color:#216eea;font-size:14px;font-weight:500}\n html[data-ny-retake-folded][data-ny-selection][data-ny-shell][data-nymx=on] body{padding-right:0!important;padding-bottom:60px!important}\n html[data-ny-retake-folded][data-ny-selection] body #right_div[data-ny-selected]{display:none!important}\n html[data-ny-retake-folded][data-ny-selection] body .ny-sheet-bar{top:auto;bottom:16px;width:208px;height:50px;border-radius:18px;box-shadow:0 4px 28px #234b8b24}\n html[data-ny-retake-folded] .ny-sheet-handle::after{content:"展开"}\n}\n';
     }
   });
 
@@ -29601,7 +29749,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
     }
     return valid2.find((n) => n.matches(".selected-courses,[data-selected-courses],#selectedCourses,.yxkc,#yxkc")) || null;
   }
-  function installSelection() {
+  function installSelection(retake = false) {
     const style = document.createElement("style");
     style.textContent = selection_default;
     document.head.appendChild(style);
@@ -29615,10 +29763,12 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       if (!area) return;
       area.dataset.nyOpen = String(open);
       page2.toggleAttribute("data-tray-open", mobile.matches && open);
-      handle.setAttribute("aria-expanded", String(!mobile.matches || open));
+      const expanded = open || !mobile.matches && !retake;
+      handle.setAttribute("aria-expanded", String(expanded));
+      page2.toggleAttribute("data-ny-retake-folded", retake && !mobile.matches && !open);
       mask2.hidden = !mobile.matches || !open;
-      area.inert = mobile.matches && !open;
-      if (open) requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+      area.inert = !expanded;
+      if (open || retake) requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
     }
     __name(setOpen, "setOpen");
     function updateShells() {
@@ -29656,12 +29806,13 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       mask2.remove();
       page2.removeAttribute("data-ny-selection");
       page2.removeAttribute("data-tray-open");
+      page2.removeAttribute("data-ny-retake-folded");
       area = null;
       updateShells();
     }
     __name(uninstall, "uninstall");
     function mount2() {
-      const next = locate();
+      const next = retake ? document.querySelector(".outer .outer_right #right_div") : locate();
       if (next === area && area?.isConnected && bar?.isConnected) {
         updateShells();
         return;
@@ -29683,14 +29834,14 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       handle = document.createElement("button");
       handle.type = "button";
       handle.className = "ny-sheet-handle";
-      handle.textContent = "已选课程";
+      handle.textContent = retake ? "重修报名信息" : "已选课程";
       if (area.id) handle.setAttribute("aria-controls", area.id);
       handle.addEventListener("click", () => {
         if (dragged) {
           dragged = false;
           return;
         }
-        if (mobile.matches) setOpen(!open);
+        if (mobile.matches || retake) setOpen(!open);
       });
       handle.addEventListener("pointerdown", (e) => {
         if (!mobile.matches) return;
@@ -29716,7 +29867,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       bar.appendChild(handle);
       document.body.append(mask2, bar);
       updateShells();
-      setOpen(false);
+      setOpen(retake && !mobile.matches);
     }
     __name(mount2, "mount");
     document.addEventListener("keydown", (e) => {
@@ -29726,7 +29877,7 @@ html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{hei
       }
     });
     mobile.addEventListener("change", () => {
-      setOpen(false);
+      setOpen(retake && !mobile.matches);
       updateShells();
     });
     mount2();
@@ -30687,14 +30838,6 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   height:58px!important;padding-block:15px!important;line-height:1.55!important
  }
 }
-@media screen {
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body table.ui-jqgrid-btable tr[data-ny-shaded]{
-  background:linear-gradient(to right,#e1efff 0 var(--ny-fill),white var(--ny-fill) 100%)!important
- }
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body table.ui-jqgrid-btable tr[data-ny-shaded=failed]{background:#ffecee!important}
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body table.ui-jqgrid-btable tr[data-ny-shaded]>td{background:transparent!important}
- html[data-ny-shell][data-nymx=on][data-nybiz=roster] body .ui-jqgrid table.ui-jqgrid-btable tr[data-ny-shaded].ui-state-highlight>td{box-shadow:inset 0 0 0 100px #196cd51a}
-}
 @media screen{
  html[data-ny-shell] body .ui-jqgrid[data-ny-no-books]{height:auto!important;background:white!important;border-radius:20px!important}
  html[data-ny-shell][data-nymx=on] body .ui-jqgrid[data-ny-no-books] :is(.ui-jqgrid-view,.ui-jqgrid-pager,.ui-jqgrid-toppager){display:none!important}
@@ -31367,13 +31510,17 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     const projects = /教学项目报名|jxrwxmbm/i.test(route);
     const grade = /成绩课程性质修改申请|课程性质修改|cjkcxzsq/i.test(route);
     const substitute = /校内课程替代|课程替代申请|xskcthsq/i.test(route);
-    if (!projects && !grade && !substitute && document.documentElement.dataset.nybiz !== "request") return;
+    const retake = document.documentElement.hasAttribute("data-ny-retake");
+    if (!projects && !grade && !substitute && !retake && document.documentElement.dataset.nybiz !== "request") return;
     if (projects) document.documentElement.dataset.nyRegistration = "";
     if (grade) document.documentElement.dataset.nyGradeChange = "";
     if (substitute) document.documentElement.dataset.nySubstitution = "";
     let ticket = 0;
     function refresh() {
       ticket = 0;
+      if (retake) for (const row of document.querySelectorAll("#searchForm>.row,#searchForm>.row>.col-md-12")) {
+        for (const node of [...row.childNodes]) if (node.nodeType === 3 && !node.textContent.trim()) node.remove();
+      }
       if (projects) markProjects();
       if (grade) markQuery();
       if (substitute || document.querySelector(".modal input[type=radio],.ui-dialog input[type=radio]")) markRadioGroups();
@@ -31646,6 +31793,7 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
   }
   __name(scan, "scan");
   function blocked(n, box) {
+    if (n.closest(".navbar-brand,.navbar-toggle")) return true;
     if (n.closest("template,[inert],.disabled,[disabled],[aria-disabled=true],.divider,.dropdown-header")) return true;
     for (let p2 = n; p2 && p2 !== box; p2 = p2.parentElement) {
       if (p2.matches("[hidden],.hide,.hidden") || p2.style.display === "none") return true;
@@ -31675,6 +31823,8 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     const page2 = document.documentElement;
     if (!page2 || !document.body || document.getElementById("njupt-miuix") || !/html/i.test(document.contentType) || /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(location.pathname)) return;
     const home = isHome();
+    const retake = !home && /重修报名|\/cxbm\//i.test(document.title + " " + location.pathname);
+    page2.toggleAttribute("data-ny-retake", retake);
     const style = document.createElement("style");
     style.textContent = school_default + "\n" + pages_default;
     (document.head || page2).appendChild(style);
@@ -31719,7 +31869,9 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
         (init_table_layout2(), __toCommonJS(table_layout_exports)).installTableLayout();
         (init_results_loader(), __toCommonJS(results_loader_exports)).installResultLoading(page2.dataset.nybiz);
         (init_choices2(), __toCommonJS(choices_exports)).installChoices();
-        if (page2.dataset.nybiz === "course" || document.querySelector(".right_table_head,.selected-courses,[data-selected-courses]")) {
+        if (retake) {
+          (init_selection2(), __toCommonJS(selection_exports)).installSelection(true);
+        } else if (page2.dataset.nybiz === "course" || document.querySelector(".right_table_head,.selected-courses,[data-selected-courses]")) {
           (init_selection2(), __toCommonJS(selection_exports)).installSelection();
           (init_enrollment2(), __toCommonJS(enrollment_exports)).installEnrollment();
         }

@@ -4,7 +4,7 @@ const fs=require('node:fs')
 const src=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
 const samples={'报名申请':['教学项目报名','校内课程替代申请','成绩课程性质修改申请','重修报名'],'信息维护':['个人信息维护'],'选课选教材':['课程预选','自主选课','教材预订'],'信息查询':['个人课表查询','选课名单查询','学生成绩查询','考试信息查询'],'教学评价':['学生评价']}
 const all=Object.values(samples).flat()
-const body='<div class="navbar navbar-default"><strong>南京邮电大学教务管理系统</strong></div><nav class="navbar"><ul class="nav navbar-nav">'+Object.entries(samples).map(([k,items])=>'<li class="dropdown"><a class="dropdown-toggle">'+k+'</a><ul class="dropdown-menu">'+items.map(t=>'<li><a data-id="'+t+'" href="#">'+t+'</a></li>').join('')+'<li class="disabled"><a>已禁用</a></li></ul></li>').join('')+'</ul></nav><div class="home"><div class="panel">我的应用</div><div class="panel">教务信息<input class="form-control" value="保留"></div></div>'
+const body='<div class="navbar navbar-default"><div class="navbar-header"><a class="navbar-brand logo_2" href="#">南京邮电大学教务管理系统</a><button class="navbar-toggle collapsed" data-toggle="collapse">功能菜单</button></div></div><nav class="navbar"><ul class="nav navbar-nav">'+Object.entries(samples).map(([k,items])=>'<li class="dropdown"><a class="dropdown-toggle">'+k+'</a><ul class="dropdown-menu">'+items.map(t=>'<li><a data-id="'+t+'" href="#">'+t+'</a></li>').join('')+'<li class="disabled"><a>已禁用</a></li></ul></li>').join('')+'</ul></nav><div class="home"><div class="panel">我的应用</div><div class="panel">教务信息<input class="form-control" value="保留"></div></div>'
 const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;font:16px system-ui;background:#eee}.navbar-default{background:#0780d0;color:white;font-size:22px;padding:15px 6%}nav{background:white}ul{display:flex;gap:40px;padding:15px 7%;list-style:none;margin:0}.dropdown-menu{display:none}.home{display:grid;grid-template-columns:1fr 3fr;gap:20px;margin:25px 6%}.panel{height:62vh;background:white;padding:20px}</style><body class="body-container">'+body+'</body></html>'
 ;(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || (require('node:fs').existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined),headless:true})
@@ -111,6 +111,13 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
  await p.keyboard.press('Escape')
  for(const title of all)await links.filter({hasText:title}).click()
  assert.deepEqual(await p.evaluate(()=>clicks),all)
+ assert.equal(await p.locator('#njupt-miuix').getByText('其他功能',{exact:true}).count(),0)
+ await p.evaluate(()=>document.querySelector('.navbar-header').insertAdjacentHTML('beforeend','<a id="extra-service" href="#practice">实验预约</a>'))
+ await links.filter({hasText:'实验预约'}).waitFor()
+ assert.deepEqual(await p.evaluate(()=>JSON.parse(sessionStorage.getItem('njupt:menu:8')).filter(item=>item.group==='其他功能').map(item=>item.title)),['实验预约'])
+ await p.evaluate(()=>document.querySelector('#extra-service').remove())
+ await links.filter({hasText:'实验预约'}).waitFor({state:'detached'})
+ assert.equal(await p.locator('#njupt-miuix').getByText('其他功能',{exact:true}).count(),0)
  await p.evaluate(()=>document.querySelector('.dropdown-menu').insertAdjacentHTML('beforeend','<li><a>新增功能</a></li>'))
  await links.filter({hasText:'新增功能'}).waitFor()
  assert.equal(await p.getByText('通知与账号').count(),0)

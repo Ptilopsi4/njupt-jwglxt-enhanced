@@ -10,9 +10,12 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   const menu='<html><head><meta charset="utf-8"></head><body><ul class="navbar-nav"><li><a onclick="clickMenu(\'N0042\',\'/cjcx/cjcx_cxDgXscj.html\',\'学生成绩查询\')">学生成绩查询</a></li></ul></body></html>'
+  const requests=[]
   await p.route('**/*',r=>{
     const path=new URL(r.request().url()).pathname
-    const body=path.includes('index_initMenu')?menu:path.includes('roster')?page(true):path.includes('courses')?course():page(false)
+    requests.push(path)
+    const body=path.includes('/kcyx/')?course().replace('自主选课','教学管理信息服务平台'):
+      path==='/preselection'?course().replace('自主选课','课程预选'):path.includes('index_initMenu')?menu:path.includes('roster')?page(true):path.includes('courses')?course():page(false)
     return r.fulfill({contentType:'text/html; charset=utf-8',body})
   })
   const load=async page=>{
@@ -68,6 +71,15 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
   assert.equal(await gpa.count(),0)
   assert.equal(await p.locator('iframe[name=ny-gpa-source]').count(),0)
   assert.equal(await p.locator('tr.jqgrow').count(),9)
+  for(const url of ['preselection','kcyx/kcyx_cxYxkcIndex.html']){
+    requests.length=0
+    await load(url)
+    await p.locator('[data-ny-catalog-row]').nth(9).waitFor()
+    assert.equal(await p.locator('.gpa-main,.grade-unavailable,iframe[name=ny-gpa-source]').count(),0)
+    assert.equal(requests.some(path=>path.includes('index_initMenu')||path.includes('/cjcx/')),false)
+    assert.equal(await p.evaluate(()=>window.enroll),0)
+  }
+  console.log('PASS preselection by title and route, no GPA or grade requests')
   await load('courses')
   await p.locator('[data-ny-catalog-row]').nth(9).waitFor()
   await p.waitForTimeout(260)

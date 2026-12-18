@@ -77,6 +77,7 @@ export function installChoices(){
         if(!s.getClientRects().length||s.hidden||s.style.display==='none')continue
         const host=document.createElement('span')
         host.className='ny-choice-host'
+        if(s.closest('[data-ny-room-query],html[data-ny-retake] #searchForm'))host.dataset.nyChoiceFill=s.matches('#cdlb_id,#cdejlb_id')?'pair':'single'
         const root=host.attachShadow({mode:'open'})
         const style=document.createElement('style')
         style.textContent=theme.replaceAll(':root',':host')+'\n'+choices

@@ -112,3 +112,42 @@ html[data-nybiz=week] body [data-ny-course-grid=read]{margin-block:0 20px!import
 html[data-nybiz=week] body [data-ny-course-grid=interactive] :is(.ui-jqgrid-hdiv,.ui-jqgrid-bdiv){max-width:100%;scrollbar-width:thin}
 html[data-nybiz=week] body [data-ny-course-grid=interactive] .ui-jqgrid-bdiv{height:auto!important;max-height:66vh!important;overflow:auto!important}
 }
+/* Keep Chosen's search and change handlers, including cascading school filters. */
+@media screen {
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body :is([data-ny-room-query],#searchForm) .chosen-container-single .chosen-single{
+  display:flex!important;align-items:center;text-decoration:none!important;gap:6px;
+  padding:0 12px!important;height:40px;min-width:0!important;box-sizing:border-box!important;
+  color:#26384e!important;background-image:none!important;border-radius:13px!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-single>span{flex:1;min-width:0;margin-right:0!important;line-height:1.4!important}
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-single>div{display:grid!important;place-items:center;position:static!important;width:16px!important;flex:none}
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-single>div>b{
+  background:none!important;box-sizing:border-box!important;width:8px!important;height:8px!important;
+  border:solid #667c96!important;border-width:0 2px 2px 0!important;transform:translateY(-2px) rotate(45deg)
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake]) body #searchForm .chosen-with-drop .chosen-single>div>b{transform:translateY(2px) rotate(225deg)}
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-container-single:not(.chosen-disabled):is(:hover,.chosen-with-drop) a.chosen-single{
+  color:#1765d6!important;background:#e6efff!important;box-shadow:none!important;text-decoration:none!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-container-single .chosen-drop{
+  box-sizing:border-box!important;margin-top:6px!important;border:0!important;padding:7px!important;
+  background:white!important;box-shadow:0 12px 38px #12254527!important;border-radius:18px!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results{
+  margin:0!important;padding:0!important;scrollbar-width:thin;max-height:min(315px,40dvh)!important;overscroll-behavior:contain
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results li{
+  border:0!important;box-shadow:none!important;border-radius:11px!important;line-height:1.5!important;
+  text-align:left!important;padding:9px 12px!important;margin:0!important;overflow-wrap:anywhere!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results li.result-selected{
+  background:#e7f0ff!important;color:#1467da!important;font-weight:600!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-results li.active-result:is(:hover,.highlighted){
+  background:#edf3fc!important;color:#175cb8!important;text-shadow:none!important
+ }
+ html[data-ny-shell]:is([data-nybiz=room],[data-ny-retake])[data-nymx=on] body #searchForm .chosen-drop .chosen-search input{
+  box-sizing:border-box!important;width:100%!important;min-width:0!important;height:36px!important;
+  border:0!important;border-radius:11px!important;background:#f0f4f9!important;padding:6px 10px!important
+ }
+}

@@ -121,13 +121,18 @@ export function installApplicationLayout(){
   const projects=/教学项目报名|jxrwxmbm/i.test(route)
   const grade=/成绩课程性质修改申请|课程性质修改|cjkcxzsq/i.test(route)
   const substitute=/校内课程替代|课程替代申请|xskcthsq/i.test(route)
-  if(!projects&&!grade&&!substitute&&document.documentElement.dataset.nybiz!=='request')return
+  const retake=document.documentElement.hasAttribute('data-ny-retake')
+  if(!projects&&!grade&&!substitute&&!retake&&document.documentElement.dataset.nybiz!=='request')return
   if(projects)document.documentElement.dataset.nyRegistration=''
   if(grade)document.documentElement.dataset.nyGradeChange=''
   if(substitute)document.documentElement.dataset.nySubstitution=''
   let ticket=0
   function refresh(){
     ticket=0
+    // A full-width spacer in the school markup would occupy the first grid cell.
+    if(retake)for(const row of document.querySelectorAll('#searchForm>.row,#searchForm>.row>.col-md-12')){
+      for(const node of [...row.childNodes])if(node.nodeType===3&&!node.textContent.trim())node.remove()
+    }
     if(projects)markProjects()
     if(grade)markQuery()
     if(substitute||document.querySelector('.modal input[type=radio],.ui-dialog input[type=radio]'))markRadioGroups()
