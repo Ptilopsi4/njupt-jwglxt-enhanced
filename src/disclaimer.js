@@ -1,3 +1,4 @@
+import {schoolSite} from './site.js'
 import {createApp,h} from 'vue'
 import {MiuixButton} from 'miuix-vue'
 
@@ -5,7 +6,7 @@ import {MiuixButton} from 'miuix-vue'
 // different key and lifecycle from the seven-day menu compatibility warning.
 const key='njupt:usageNotice:1'
 export function usageNotice(root,read,save){
-  if(window!==window.top||location.hostname!=='jwglxt.njupt.edu.cn')return null
+  if(window!==window.top||!schoolSite)return null
   try{
     if(read(key,false)||typeof GM_getValue!=='function'&&localStorage.getItem(key)==='1')return null
   }catch{}

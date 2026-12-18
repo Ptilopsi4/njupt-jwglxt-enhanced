@@ -1,3 +1,4 @@
+import {sitePath,unrelatedVPN} from './site.js'
 
 import skin from './school.css'
 import pages from './pages.css'
@@ -6,13 +7,14 @@ import {scan,menuRoots} from './menu.js'
 const read=(k,d)=>{try{return typeof GM_getValue==='function'?GM_getValue(k,d):d}catch{return d}}
 const save=(k,v)=>{try{if(typeof GM_setValue==='function')GM_setValue(k,v)}catch{}}
 const topLevel=window.top===window
-const isHome=()=>/\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(location.pathname) ||
-  /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(location.pathname) && !!document.querySelector(menuRoots)
+const isHome=()=>/\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) ||
+  /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(sitePath(location)) && !!document.querySelector(menuRoots)
 function start(){
+  if(unrelatedVPN)return
   if(!topLevel && ['ny-week-source','ny-gpa-source'].includes(window.name))return
   const page=document.documentElement
   if(!page || !document.body || document.getElementById('njupt-miuix') || !/html/i.test(document.contentType) ||
-    /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(location.pathname))return
+    /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(sitePath(location)))return
   const home=isHome()
   const retake=!home&&/重修报名|\/cxbm\//i.test(document.title+' '+location.pathname)
   page.toggleAttribute('data-ny-retake',retake)

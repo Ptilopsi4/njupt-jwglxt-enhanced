@@ -1,9 +1,9 @@
+import {homepage,siteURL,sitePath} from './site.js'
 import { h,ref,shallowRef,nextTick } from 'vue'
 import { MiuixSearchBar as Search,MiuixButton as Button } from 'miuix-vue'
 
 const catalogKey='njupt:menu:8'
 const requestKey='njupt:destination:7'
-const homepage='/xtgl/index_initMenu.html'
 function read(key,otherwise){
   try{return JSON.parse(sessionStorage.getItem(key))??otherwise}catch{return otherwise}
 }
@@ -26,17 +26,15 @@ export function matches(row,query){
   const title=(row.path+row.title).toLowerCase().replace(/\s/g,'')
   return words.every(word=>title.includes(word))
 }
-const safeRoute=src=>{
-  try{
-    if(!src || /^(#|javascript:|mailto:)/i.test(src.trim()))return false
-    const u=new URL(src,document.baseURI)
-    return u.origin===location.origin && !/login|logout|print|download|\/cas\/|index_initMenu/i.test(u.pathname)
-  }catch{return false}
+function safeRoute(src){
+  if(!src||/^(#|javascript:|mailto:)/i.test(src.trim()))return null
+  const url=siteURL(src)
+  if(!url||/login|logout|print|download|\/cas\/|index_initMenu/i.test(sitePath(url)))return null
+  return url.href
 }
 function menuRoute(node){
-  const href=node.getAttribute('href')
-  if(node.hasAttribute('download')||!safeRoute(href)||node.hasAttribute('onclick'))return null
-  return new URL(href,document.baseURI).href
+  if(node.hasAttribute('download')||node.hasAttribute('onclick'))return null
+  return safeRoute(node.getAttribute('href'))
 }
 
 export function useWorkspace(reset){

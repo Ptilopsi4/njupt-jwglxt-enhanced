@@ -11,7 +11,29 @@ const script=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',r=>r.fulfill({contentType:'text/html; charset=utf-8',body:markup}))
  await page.goto('https://fixture.invalid/xspjgl/xspj_cxXspjIndex.html')
+ // The university builds this jqGrid asynchronously after the page first renders.
+ await page.evaluate(()=>{
+  window.coursesGrid=document.getElementById('gbox_tempGrid')
+  coursesGrid.remove()
+ })
  await page.addScriptTag({content:script})
+ await page.evaluate(()=>{
+  document.querySelector('.jxb-body').append(coursesGrid)
+  coursesGrid.querySelector('#tempGrid tr.jqgrow:nth-child(3) td:nth-child(5)').textContent='COURSE-2026-ENG-12345678901234567890-GROUP-01'
+ })
+ await page.locator('[data-ny-eval-grid]').waitFor()
+ const assertCards=async()=>{
+   const bounds=await page.evaluate(()=>{
+     const panel=document.querySelector('[data-ny-eval-courses] .panel').getBoundingClientRect()
+     const row=document.querySelector('#tempGrid .jqgrow').getBoundingClientRect()
+     return {panel:panel.width,card:row.width,inside:[...document.querySelectorAll('.jxb-body .jqgrow,.jxb-body .ui-jqgrid-htable,.jxb-body .ui-jqgrid-pager')].every(n=>{
+      const r=n.getBoundingClientRect()
+      return r.left>=panel.left-1&&r.right<=panel.right+1&&n.scrollWidth<=n.clientWidth+2
+     })}
+   })
+   assert(bounds.inside&&bounds.card>bounds.panel-48,JSON.stringify(bounds))
+ }
+ await assertCards()
  const bars=page.getByRole('slider')
  const first=bars.first()
  const answers=()=>page.evaluate(()=>changes)
@@ -98,6 +120,7 @@ const script=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'page overflow '+width)
   assert(await bars.evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().width>120&&el.parentElement.parentElement.scrollWidth<=el.parentElement.parentElement.clientWidth+1)),'slider width '+width)
   assert(await page.locator('.ui-jqgrid-hdiv').evaluate(n=>n.scrollWidth<=n.clientWidth+1),'sorting overflow '+width)
+  await assertCards()
   if(width===390){
    await page.locator('.panel-pjdx').evaluate(n=>n.scrollIntoView({block:'start'}))
    await snap('evaluation-mobile')

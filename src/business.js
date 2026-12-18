@@ -1,3 +1,4 @@
+import {schoolSite} from './site.js'
 import {pdfAction} from './timetable-pdf.js'
 import {liveLists} from './native-lists.js'
 import {enrichCalendar,hideSchoolSwitch} from './course-list.js'
@@ -213,7 +214,7 @@ export function mountBusiness({root,topLevel}){
     if(r&&kind==='grade'&&!calendar&&!nativeCount){
       // The profile grid omits 课程归属. Use the full student grade
       // record for this field and never report an unverified profile GPA.
-      const needsCheck=info.tab==='grade'&&location.hostname==='jwglxt.njupt.edu.cn'&&!r.headers.some(c=>/课程归属|课程所属/.test(c.name))
+      const needsCheck=info.tab==='grade'&&schoolSite&&!r.headers.some(c=>/课程归属|课程所属/.test(c.name))
       if(needsCheck){
         if(!historical.value?.excluded&&!busy.value&&!unavailable.value)readHistory()
         r.verifying=!historical.value?.excluded
@@ -302,7 +303,7 @@ export function mountBusiness({root,topLevel}){
   }
   refresh()
   createApp({render}).mount(target)
-  if(view.value.courseGpa&&location.hostname==='jwglxt.njupt.edu.cn')readHistory()
+  if(view.value.courseGpa&&schoolSite)readHistory()
   function schedule(){
     clearTimeout(timer)
     timer=setTimeout(refresh,100)

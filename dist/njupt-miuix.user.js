@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         南邮教务 · Miuix
 // @namespace    local.njupt.miuix
-// @version      7.13.1
+// @version      7.13.2
 // @description  整页教务工作台、课程周历与日程、图表与成绩、考试、选课、申请、信息维护和评价。
 // @license      MIT
 // @homepageURL  https://github.com/WiIIiamWei/njupt-jwglxt-enhanced
 // @supportURL   https://github.com/WiIIiamWei/njupt-jwglxt-enhanced/issues
 // @match        https://jwglxt.njupt.edu.cn/*
 // @match        http://jwglxt.njupt.edu.cn/*
+// @include      /^https:\/\/vpn\.njupt\.edu\.cn:8443\/http\/webvpn35f994eca13c99939dc072124de9e7e8d058298921ede2bb096b0d45fab5cbe1(?:[\/?#].*)?$/
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        unsafeWindow
@@ -36,6 +37,64 @@
     return to;
   };
   var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/site.js
+  function insideVPN(url) {
+    return url.origin === vpn.origin && (url.pathname === vpn.pathname || url.pathname.startsWith(vpn.pathname + "/"));
+  }
+  function sitePath(url) {
+    return proxied ? url.pathname.slice(vpn.pathname.length) || "/" : url.pathname;
+  }
+  function sameSite(url) {
+    return url.origin === location.origin && (!proxied || insideVPN(url));
+  }
+  function siteURL(raw, base = document.baseURI) {
+    if (!raw || typeof raw !== "string") return null;
+    try {
+      const url = new URL(raw, base);
+      if (!/^https?:$/.test(url.protocol) || url.username || url.password) return null;
+      if (sameSite(url)) return url;
+      if (!proxied) return null;
+      const direct = url.hostname === school && !url.port;
+      const local = url.origin === vpn.origin && !/^(?:[a-z][\w+.-]*:|\/\/)/i.test(raw.trim());
+      if (!direct && !local || /^\/(?:https?(?:-\d+)?\/|webvpn)/i.test(url.pathname)) return null;
+      const target = new URL(siteRoot);
+      target.pathname = vpn.pathname + url.pathname;
+      target.search = url.search;
+      target.hash = url.hash;
+      return target;
+    } catch {
+      return null;
+    }
+  }
+  function queryURL(node, path) {
+    const match = node.getAttribute("onclick")?.match(/clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"]([^'"]+)['"]/i);
+    for (const raw of [match?.[2], node.dataset.url, node.dataset.href, node.getAttribute("href")]) {
+      const url = siteURL(raw, siteRoot);
+      if (!url || sitePath(url).toLowerCase() !== path.toLowerCase()) continue;
+      if (match && raw === match[2]) url.searchParams.set("gnmkdm", match[1]);
+      url.searchParams.set("layout", "default");
+      return url.href;
+    }
+    return null;
+  }
+  var vpn, school, proxied, unrelatedVPN, schoolSite, siteRoot, homepage;
+  var init_site = __esm({
+    "src/site.js"() {
+      vpn = new URL("https://vpn.njupt.edu.cn:8443/http/webvpn35f994eca13c99939dc072124de9e7e8d058298921ede2bb096b0d45fab5cbe1");
+      school = "jwglxt.njupt.edu.cn";
+      __name(insideVPN, "insideVPN");
+      proxied = insideVPN(location);
+      unrelatedVPN = location.hostname === vpn.hostname && !proxied;
+      schoolSite = proxied || location.hostname === school;
+      siteRoot = proxied ? vpn.href + "/" : location.origin + "/";
+      homepage = siteRoot + "xtgl/index_initMenu.html";
+      __name(sitePath, "sitePath");
+      __name(sameSite, "sameSite");
+      __name(siteURL, "siteURL");
+      __name(queryURL, "queryURL");
+    }
+  });
 
   // node_modules/@vue/shared/dist/shared.esm-bundler.js
   // @__NO_SIDE_EFFECTS__
@@ -24345,7 +24404,7 @@ Component that was made reactive: `,
     usageNotice: () => usageNotice
   });
   function usageNotice(root, read5, save2) {
-    if (window !== window.top || location.hostname !== "jwglxt.njupt.edu.cn") return null;
+    if (window !== window.top || !schoolSite) return null;
     try {
       if (read5(key, false) || typeof GM_getValue !== "function" && localStorage.getItem(key) === "1") return null;
     } catch {
@@ -24399,6 +24458,7 @@ Component that was made reactive: `,
   var key, noticeCSS;
   var init_disclaimer = __esm({
     "src/disclaimer.js"() {
+      init_site();
       init_vue_runtime_esm_bundler();
       init_miuix_vue();
       key = "njupt:usageNotice:1";
@@ -24561,20 +24621,7 @@ Component that was made reactive: `,
   }
   function weeklyURL(items) {
     const row = items.find((x) => /学生课表查询.*周次|按周次.*课表/.test(x.title));
-    if (!row) return null;
-    const el = row.node;
-    const match = el.getAttribute("onclick")?.match(/clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"](\/kbcx\/xskbcxZccx_cxXskbcxIndex\.html)['"]/i);
-    const raw = match?.[2] || el.dataset.url || el.dataset.href || el.getAttribute("href");
-    if (!raw) return null;
-    try {
-      const url = new URL(raw, location.origin);
-      if (url.origin !== location.origin || !/^\/kbcx\/xskbcxZccx_cxXskbcxIndex\.html$/i.test(url.pathname)) return null;
-      if (match) url.searchParams.set("gnmkdm", match[1]);
-      url.searchParams.set("layout", "default");
-      return url.href;
-    } catch {
-      return null;
-    }
+    return row ? queryURL(row.node, "/kbcx/xskbcxZccx_cxXskbcxIndex.html") : null;
   }
   function choose(option) {
     const select = option.closest("select");
@@ -24603,7 +24650,7 @@ Component that was made reactive: `,
       root.appendChild(frame3);
       const doc2 = await wait2(() => {
         const doc3 = frame3.contentDocument;
-        return doc3?.readyState === "complete" && weekRanges(doc3).length ? doc3 : null;
+        return doc3?.readyState === "complete" && sameSite(doc3.location) && weekRanges(doc3).length ? doc3 : null;
       }, 9e3);
       if (!doc2) return null;
       const term2 = doc2.querySelector("select#xqm");
@@ -24653,6 +24700,7 @@ Component that was made reactive: `,
   var dayMs, clean2;
   var init_weekly_grid = __esm({
     "src/weekly-grid.js"() {
+      init_site();
       dayMs = 864e5;
       clean2 = /* @__PURE__ */ __name((s) => String(s || "").replace(/\s+/g, " ").trim(), "clean");
       __name(dateNumber, "dateNumber");
@@ -26466,12 +26514,10 @@ Component that was made reactive: `,
     if (!row) return null;
     const node = row.node;
     for (const raw of [node.getAttribute("href"), node.dataset.url, node.dataset.href, node.getAttribute("data-dyym"), node.closest("[data-url]")?.dataset.url]) {
-      if (!raw || !/^\/?(?:[.\w/-]*\/)?xskbcx_cxXskbcxIndex\.html(?:\?|$)/i.test(raw.replace(location.origin, ""))) continue;
-      const u = new URL(raw.startsWith("kbcx/") ? "/" + raw : raw, location.href);
-      if (u.origin === location.origin) return u.href;
+      const u = siteURL(raw, raw?.startsWith("kbcx/") ? siteRoot : location.href);
+      if (u && /\/xskbcx_cxXskbcxIndex\.html$/i.test(sitePath(u))) return u.href;
     }
-    if (location.hostname === "jwglxt.njupt.edu.cn") return new URL("/kbcx/xskbcx_cxXskbcxIndex.html", location.origin).href;
-    return null;
+    return schoolSite ? new URL("kbcx/xskbcx_cxXskbcxIndex.html", siteRoot).href : null;
   }
   function dashboard(root, items, go) {
     const today = ref(chinaDay()), selected = ref(-1), snapshot = shallowRef(null), photo = ref("");
@@ -26489,8 +26535,8 @@ Component that was made reactive: `,
       today.value = current;
       const first = monday(current);
       const profile = document.querySelector('.index_grxx img,.profile img,img#userPhoto,img#photo,img#js_headPhoto,.user-photo img,img[src*="getPic"],img[src*="getStudent"]') || document.querySelector('.user-info img,.navbar-right img.avatar,.navbar-right .dropdown-toggle img,.navbar-user img,img[alt*="头像"]');
-      const src = profile?.currentSrc || profile?.getAttribute("src");
-      photo.value = src && (/^data:image\/(?:png|jpeg|webp|gif|svg\+xml)/i.test(src) || /^https?:/.test(profile.src) && new URL(profile.src).origin === location.origin) ? profile.src : "";
+      const src = profile?.getAttribute("src") || profile?.currentSrc;
+      photo.value = /^data:image\/(?:png|jpeg|webp|gif|svg\+xml)/i.test(src || "") ? src : siteURL(src)?.href || "";
       let now2 = timeInfo(document, current);
       let doc2 = document;
       let tables = [...doc2.querySelectorAll("table.timetable,table.timetable1,table#kbtable,table.kbtable,table[data-week-schedule]")];
@@ -26534,7 +26580,7 @@ Component that was made reactive: `,
         frame3.addEventListener("load", () => {
           try {
             const child = frame3.contentDocument;
-            if (!child?.body || child.location.origin !== location.origin) return;
+            if (!child?.body || !sameSite(child.location)) return;
             frameObserver?.disconnect();
             frameObserver = new MutationObserver(observe);
             frameObserver.observe(child.body, { childList: true, subtree: true, characterData: true });
@@ -26546,7 +26592,7 @@ Component that was made reactive: `,
         root.appendChild(frame3);
       }
       try {
-        if (!tables.length && frame3?.contentDocument?.body) {
+        if (!tables.length && frame3?.contentDocument?.body && sameSite(frame3.contentDocument.location)) {
           doc2 = frame3.contentDocument;
           tables = [...doc2.querySelectorAll("table.timetable,table.timetable1,table#kbtable,table.kbtable")];
         }
@@ -26645,6 +26691,7 @@ Component that was made reactive: `,
   var days4, dayMs2, chinaDay, monday, dateText, text, get, weekNum;
   var init_week = __esm({
     "src/week.js"() {
+      init_site();
       init_weekly_grid();
       init_course_list();
       init_semester();
@@ -26715,10 +26762,15 @@ Component that was made reactive: `,
     const title = (row.path + row.title).toLowerCase().replace(/\s/g, "");
     return words.every((word2) => title.includes(word2));
   }
+  function safeRoute(src) {
+    if (!src || /^(#|javascript:|mailto:)/i.test(src.trim())) return null;
+    const url = siteURL(src);
+    if (!url || /login|logout|print|download|\/cas\/|index_initMenu/i.test(sitePath(url))) return null;
+    return url.href;
+  }
   function menuRoute(node) {
-    const href = node.getAttribute("href");
-    if (node.hasAttribute("download") || !safeRoute(href) || node.hasAttribute("onclick")) return null;
-    return new URL(href, document.baseURI).href;
+    if (node.hasAttribute("download") || node.hasAttribute("onclick")) return null;
+    return safeRoute(node.getAttribute("href"));
   }
   function useWorkspace(reset) {
     const tabs = shallowRef([]), current = ref(""), loading = ref(""), problem = ref("");
@@ -26932,28 +26984,20 @@ Component that was made reactive: `,
       ])
     ]);
   }
-  var catalogKey, requestKey, homepage, safeRoute;
+  var catalogKey, requestKey;
   var init_workspace = __esm({
     "src/workspace.js"() {
+      init_site();
       init_vue_runtime_esm_bundler();
       init_miuix_vue();
       catalogKey = "njupt:menu:8";
       requestKey = "njupt:destination:7";
-      homepage = "/xtgl/index_initMenu.html";
       __name(read3, "read");
       __name(write2, "write");
       __name(remember, "remember");
       __name(resume, "resume");
       __name(matches, "matches");
-      safeRoute = /* @__PURE__ */ __name((src) => {
-        try {
-          if (!src || /^(#|javascript:|mailto:)/i.test(src.trim())) return false;
-          const u = new URL(src, document.baseURI);
-          return u.origin === location.origin && !/login|logout|print|download|\/cas\/|index_initMenu/i.test(u.pathname);
-        } catch {
-          return false;
-        }
-      }, "safeRoute");
+      __name(safeRoute, "safeRoute");
       __name(menuRoute, "menuRoute");
       __name(useWorkspace, "useWorkspace");
       __name(independentNav, "independentNav");
@@ -27574,6 +27618,9 @@ button.course{padding:10px 11px;gap:2px}
    box-sizing:border-box!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important;float:none!important
  }
  html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-courses]{position:sticky!important;top:16px!important;max-height:calc(100dvh - 32px);overflow:auto;scrollbar-width:thin}
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-courses] :is(.panel,.panel-heading,.jxb-body,.ui-jqgrid-btable tr.jqgrow){
+   box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important
+ }
  html[data-nybiz=evaluate][data-ny-shell] body [data-ny-eval-courses] .panel-heading{padding:18px 18px 12px!important}
  html[data-nybiz=evaluate][data-ny-shell] body :is(#kctitle,#pjzttts){
    display:block!important;height:auto!important;white-space:normal!important;line-height:1.8!important;text-align:left!important;
@@ -27637,8 +27684,20 @@ button.course{padding:10px 11px;gap:2px}
    content:attr(data-ny-eval-label);color:#73869f;margin-right:9px;font-size:12px
  }
  html[data-ny-shell][data-nybiz=evaluate] body .ui-jqgrid[data-ny-eval-grid] [data-ny-pager]{padding:8px 0!important;font-size:13px}
- html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-pager-control>.ui-pg-table>tbody>tr{justify-content:center}
- html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-pager-control>.ui-pg-table>tbody>tr>td{flex:0 1 auto}
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] :is(.ui-pager-control,.ui-pg-table,.ui-pg-table>tbody){
+   display:block!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-pg-table>tbody>tr{
+   display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 3px;height:auto!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-pager-control>.ui-pg-table>tbody>tr>td{
+   flex:1 1 100%;box-sizing:border-box;min-width:0!important;max-width:100%!important;padding:0!important
+ }
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] td:has(>.ui-separator:only-child),
+ html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] tr>td:empty:not([data-ny-page-button]){display:none!important}
+ html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body [data-ny-eval-grid] [data-ny-pager] .ui-pg-button[data-ny-page-button]{
+   display:grid;place-items:center;width:30px!important;min-width:30px!important;height:32px!important
+ }
  html[data-ny-shell][data-nybiz=evaluate] body [data-ny-eval-grid] [data-ny-pager] .ui-paging-info{text-align:center}
  html[data-ny-shell][data-nybiz=evaluate][data-nymx=on] body :is([data-ny-eval-questions]>.panel,#panel_content,#ajaxForm1,.xspj-body,.panel-pjdx,.panel-pjdx>.panel-body){
    box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;min-height:0!important;
@@ -28809,25 +28868,14 @@ button.course{padding:10px 11px;gap:2px}
   function gradeRoute(doc2) {
     for (const link of doc2.querySelectorAll(".navbar-nav a,#cdNav a")) {
       if (!/^(学生|个人)?成绩查询$/.test(compact5(link))) continue;
-      const match = link.getAttribute("onclick")?.match(/clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"](\/cjcx\/cjcx_cxDgXscj\.html)['"]/i);
-      const raw = match?.[2] || link.dataset.url || link.getAttribute("href");
-      if (!raw) continue;
-      let url;
-      try {
-        url = new URL(raw, location.origin);
-      } catch {
-        continue;
-      }
-      if (url.origin !== location.origin || !/^\/cjcx\/cjcx_cxDgXscj\.html$/i.test(url.pathname)) continue;
-      if (match) url.searchParams.set("gnmkdm", match[1]);
-      url.searchParams.set("layout", "default");
-      return url.href;
+      const url = queryURL(link, "/cjcx/cjcx_cxDgXscj.html");
+      if (url) return url;
     }
   }
   async function gradeSource() {
     for (const w of [window.parent, window.opener]) {
       try {
-        if (w && w !== window) {
+        if (w && w !== window && sameSite(w.location)) {
           const url = gradeRoute(w.document);
           if (url) return url;
         }
@@ -28836,7 +28884,7 @@ button.course{padding:10px 11px;gap:2px}
     }
     const local = gradeRoute(document);
     if (local) return local;
-    const response = await fetch("/xtgl/index_initMenu.html", { credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(1e4) });
+    const response = await fetch(homepage, { credentials: "same-origin", redirect: "error", signal: AbortSignal.timeout(1e4) });
     if (!response.ok) return;
     return gradeRoute(new DOMParser().parseFromString(await response.text(), "text/html"));
   }
@@ -28859,7 +28907,7 @@ button.course{padding:10px 11px;gap:2px}
         await new Promise((resolve3) => setTimeout(resolve3, 250));
         const doc2 = frame3.contentDocument;
         if (!doc2 || doc2.querySelector("input[type=password]")) break;
-        if (doc2.readyState !== "complete") continue;
+        if (doc2.readyState !== "complete" || !sameSite(doc2.location)) continue;
         const grid2 = doc2.querySelector(mainGrid);
         const body2 = grid2?.querySelector(".ui-jqgrid-btable");
         const header = grid2?.querySelector(".ui-jqgrid-labels,.ui-jqgrid-htable tr");
@@ -28885,6 +28933,7 @@ button.course{padding:10px 11px;gap:2px}
   var rowsOf, compact5, mainGrid;
   var init_results_loader = __esm({
     "src/results-loader.js"() {
+      init_site();
       init_grade2();
       rowsOf = /* @__PURE__ */ __name((t) => [...t.rows].filter((r) => r.cells.length > 1 && !r.matches(".jqgfirstrow,.jqgroup,.footrow,.ui-subgrid,[hidden]")), "rowsOf");
       compact5 = /* @__PURE__ */ __name((n) => (n?.textContent || "").replace(/\s/g, ""), "compact");
@@ -29098,7 +29147,7 @@ button.course{padding:10px 11px;gap:2px}
         }
       }
       if (r && kind === "grade" && !calendar && !nativeCount) {
-        const needsCheck = info.tab === "grade" && location.hostname === "jwglxt.njupt.edu.cn" && !r.headers.some((c) => /课程归属|课程所属/.test(c.name));
+        const needsCheck = info.tab === "grade" && schoolSite && !r.headers.some((c) => /课程归属|课程所属/.test(c.name));
         if (needsCheck) {
           if (!historical.value?.excluded && !busy.value && !unavailable.value) readHistory();
           r.verifying = !historical.value?.excluded;
@@ -29202,7 +29251,7 @@ button.course{padding:10px 11px;gap:2px}
     }, "render");
     refresh();
     createApp({ render }).mount(target);
-    if (view.value.courseGpa && location.hostname === "jwglxt.njupt.edu.cn") readHistory();
+    if (view.value.courseGpa && schoolSite) readHistory();
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(refresh, 100);
@@ -29228,6 +29277,7 @@ button.course{padding:10px 11px;gap:2px}
   var rootPage, text3, all, special, kindRules;
   var init_business2 = __esm({
     "src/business.js"() {
+      init_site();
       init_timetable_pdf();
       init_native_lists2();
       init_course_list();
@@ -30897,7 +30947,7 @@ html[data-ny-shell][data-nymx=on] body .ui-jqgrid [data-ny-pager] input.ui-pg-in
   function fit(grid2) {
     bookTotals(grid2);
     for (const pager of grid2.querySelectorAll(".ui-jqgrid-pager,.ui-jqgrid-toppager")) stylePager(pager);
-    if (grid2.hasAttribute("data-ny-eval-grid")) return;
+    if (grid2.hasAttribute("data-ny-eval-grid") || grid2.closest(".jxb-body") || document.documentElement.dataset.nybiz === "evaluate" && grid2.querySelector("#tempGrid")) return;
     const view = grid2.querySelector(".ui-jqgrid-view") || grid2;
     const head2 = view.querySelector(".ui-jqgrid-htable");
     const body2 = view.querySelector(".ui-jqgrid-btable");
@@ -31650,6 +31700,9 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     }
   });
 
+  // src/main.js
+  init_site();
+
   // src/school.css
   var school_default = '@media screen {\nhtml[data-nymx=on] [data-nyapps]{background:white;border-radius:22px!important;box-shadow:0 4px 20px #2337540a!important}\nhtml[data-nymx=on] [data-nyapps] :is(h2,h3,h4,h5,.title,.panel-title){font-weight:600;color:#1d2330}\nhtml[data-nymx=on] [data-nyapps] li a{border-radius:16px!important}\nhtml[data-nymx=on] [data-nyapps] li a:is(:hover,:focus-visible){background-color:#edf4ff!important;color:#166be8!important;text-decoration:none}\nhtml[data-nymx=on] [data-nyapps] li a img{border-radius:30%}\nhtml[data-nymx=on] {\n --ny-blue:#2375ef;--ny-tint:#edf4ff;--ny-bg:#f4f5f8;--ny-text:#1d2330;--ny-sub:#606c80;--ny-line:#e8ebf1;\n}\nhtml[data-nymx=on] body:is(.body-container,.body_main,.body_main_content,.body-content,.body_box,.body_jw,.body-main,.body_container),\nhtml[data-nymx=on][data-nyhome] body {background:var(--ny-bg)!important;color:var(--ny-text)}\nhtml[data-nymx=on] :is(body,.btn,.form-control,.ui-jqgrid,.ui-widget,.modal-content,.navbar,.panel,.dropdown-menu,.form-group,.table){\n font-family:"MiSans","HarmonyOS Sans SC","Microsoft YaHei","PingFang SC",system-ui,sans-serif!important\n}\nhtml[data-nymx=on] :is(.panel,.modal-content,.ui-dialog,.popover,.bootstrap-dialog .modal-content,.sl_mod,.searchbox,.tab-content.panel-body){\n background-color:white;border-radius:18px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 14px #22365206!important\n}\nhtml[data-nymx=on] :is(.panel-default,.panel-info,.panel-primary)>.panel-heading,\nhtml[data-nymx=on] :is(.modal-header,.ui-dialog-titlebar,.sl_mod .sl_title){\n background:#fff!important;border-color:var(--ny-line)!important;color:var(--ny-text)!important;border-radius:18px 18px 0 0!important\n}\nhtml[data-nymx=on] :is(.panel-title,.modal-title,.panel-heading h3,.ui-dialog-title){font-weight:600;color:var(--ny-text)!important}\nhtml[data-nymx=on] :is(.panel-footer,.modal-footer){border-radius:0 0 18px 18px;background:#fff;border-color:var(--ny-line)}\nhtml[data-nymx=on] :is(.navbar-default,.navbar_index,.navbar-nav,.navbar-header,.navbar-collapse,.navbar-static-top,.top2){\n border-color:transparent!important;box-shadow:none!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type{\n background:linear-gradient(108deg,#165ded,#3482ff 62%,#55a1ff)!important;color:#fff!important\n}\nhtml[data-nymx=on][data-nyhome] body>.navbar.navbar-default:first-of-type :is(.navbar-brand,.navbar-brand span,.navbar-brand a){color:white!important;font-weight:600}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.dropdown,:has(.dropdown-menu))>a{\n color:var(--ny-text)!important;background:#fff!important;font-weight:500;border-radius:14px!important\n}\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li:is(.open,:hover)>a.dropdown-toggle,\nhtml[data-nymx=on] :is(.navbar-nav,.nav_ul,#cdNav):not(.navbar-right)>li.dropdown>a:focus{\n color:var(--ny-blue)!important;background:var(--ny-tint)!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav,.btn-group) .dropdown-menu{\n background:#fff!important;padding:7px;border:1px solid var(--ny-line)!important;border-radius:16px!important;box-shadow:0 10px 35px #2337541c!important\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled,.active)>a{\n border-radius:11px;color:var(--ny-text);padding:9px 14px;background-color:transparent\n}\nhtml[data-nymx=on] :is(.navbar,.nav,.navbar-nav,#cdNav) .dropdown-menu>li:not(.disabled)>a:is(:hover,:focus){\n background:var(--ny-tint)!important;color:var(--ny-blue)!important\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_grxx,.index_wdyy,.index_rctx,.index_xl,.index_gg,.index_kbcx,.index_news,.index_card,.index-box,.index_box,.index_panel,.index-panel,.content-box,.con-box,.index_zx,.index_xx,.index_kb,.index_tzgg,.index_ks,.index_xxts,.index_wdyy ul li a:hover,.index_wdyy .title,.index_content .panel){\n border-radius:19px!important;border-color:var(--ny-line)!important;box-shadow:0 3px 16px #1f365908\n}\nhtml[data-nymx=on][data-nyhome] :is(.index_wdyy,.index_grxx,.index-box,.index_box,.index_card,.index_panel,.index-panel,.index_content,.panel) a:hover{color:var(--ny-blue)}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index){background:#e8eef9!important;color:var(--ny-sub)!important}\nhtml[data-nymx=on][data-nyhome] :is(.footer,.footer_jw,.footer_index) :is(p,a,span){color:var(--ny-sub)!important}\nhtml[data-nymx=on] :is(.btn,.ui-button,.pagination>li>a,.pagination>li>span){border-radius:11px!important;box-shadow:none!important;text-shadow:none!important}\nhtml[data-nymx=on] :is(.btn-primary,.pagination>.active>a,.pagination>.active>span){\n background:var(--ny-blue)!important;color:white!important;border-color:var(--ny-blue)!important\n}\nhtml[data-nymx=on] .btn-primary:not(:disabled):hover{background:#135dd2!important}\nhtml[data-nymx=on] .btn-default:not(.active,.disabled,:disabled){\n color:#29384e!important;border-color:#e9edf3!important;background:#eef1f6!important\n}\nhtml[data-nymx=on] .btn-default:not(.disabled,:disabled):hover{color:var(--ny-blue)!important;background:var(--ny-tint)!important}\nhtml[data-nymx=on] :is(.form-control,.chosen-container-single .chosen-single,.select2-selection,.input-group-addon,.chosen-container-multi .chosen-choices){\n border-radius:10px!important;box-shadow:none!important\n}\nhtml[data-nymx=on] :is(.form-control,.select2-selection,.chosen-single):not(:disabled,[readonly],.error,.is-invalid,.has-error *){\n border-color:#e1e6ed;background-color:#f7f8fa\n}\nhtml[data-nymx=on] .form-control:not(.has-error *):focus{border-color:var(--ny-blue);box-shadow:0 0 0 2px #3482ff22!important}\nhtml[data-nymx=on] input:is([type=checkbox],[type=radio]){accent-color:var(--ny-blue)}\nhtml[data-nymx=on] :is(.ui-jqgrid,.ui-jqgrid .ui-jqgrid-pager,.ui-jqgrid .ui-jqgrid-hdiv,.table-bordered,.table-bordered>tbody>tr>td,.table-bordered>thead>tr>th,.ui-jqgrid .ui-jqgrid-htable th,.ui-jqgrid tr.jqgrow td){border-color:var(--ny-line)!important}\nhtml[data-nymx=on] :is(.table,.ui-jqgrid-htable)>thead>tr>th:not([style*="background"],.danger,.warning,.success),\nhtml[data-nymx=on] :is(.ui-jqgrid .ui-jqgrid-hdiv,.ui-jqgrid .ui-jqgrid-pager){\n background:#f3f6fb!important;color:#44536b!important;font-weight:500\n}\nhtml[data-nymx=on] :is(.ui-jqgrid tr.ui-state-highlight,.ui-jqgrid tr.ui-state-hover){background:var(--ny-tint)!important;color:#165ec5!important}\nhtml[data-nymx=on] :is(#table1,#kbtable,.timetable,.kbtable) .kbcontent{border-radius:10px;line-height:1.55}\nhtml[data-nymx=on] .nav-tabs>li>a{border-radius:11px 11px 0 0}\nhtml[data-nymx=on] .nav-tabs>li.active>a{color:var(--ny-blue);font-weight:600}\n}\n';
 
@@ -31817,11 +31870,12 @@ html[data-nymx=on] body :is(.alert-danger,.alert-error):not([data-ny-notice] *){
     }
   }, "save");
   var topLevel = window.top === window;
-  var isHome = /* @__PURE__ */ __name(() => /\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(location.pathname) || /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(location.pathname) && !!document.querySelector(menuRoots), "isHome");
+  var isHome = /* @__PURE__ */ __name(() => /\/xtgl\/index_initMenu(?:\.(?:html?|jsp|do|action))?\/?$/i.test(sitePath(location)) || /^(?:\/|\/xtgl\/index[^/]*|\/index[^/]*)$/i.test(sitePath(location)) && !!document.querySelector(menuRoots), "isHome");
   function start() {
+    if (unrelatedVPN) return;
     if (!topLevel && ["ny-week-source", "ny-gpa-source"].includes(window.name)) return;
     const page2 = document.documentElement;
-    if (!page2 || !document.body || document.getElementById("njupt-miuix") || !/html/i.test(document.contentType) || /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(location.pathname)) return;
+    if (!page2 || !document.body || document.getElementById("njupt-miuix") || !/html/i.test(document.contentType) || /login|logout|\/cas\/|\/sso\/|print|previewpdf/i.test(sitePath(location))) return;
     const home = isHome();
     const retake = !home && /重修报名|\/cxbm\//i.test(document.title + " " + location.pathname);
     page2.toggleAttribute("data-ny-retake", retake);

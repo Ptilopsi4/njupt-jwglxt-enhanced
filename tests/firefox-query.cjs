@@ -39,6 +39,16 @@ function test(){
       await delay(220)
       metrics.change=item.getAttribute('aria-checked')==='true'&&klass.defaultView.switchChanges===1
       const evaluation=doc('evaluation')
+      const courseGrid=evaluation.getElementById('gbox_tempGrid')
+      const late=courseGrid.cloneNode(true)
+      late.removeAttribute('data-ny-eval-grid')
+      courseGrid.replaceWith(late)
+      await delay(320)
+      const bounds=late.closest('.panel').getBoundingClientRect()
+      metrics.evaluationFit=[...late.querySelectorAll('tr.jqgrow,.ui-jqgrid-htable,.ui-jqgrid-pager')].every(n=>{
+        const rect=n.getBoundingClientRect()
+        return rect.left>=bounds.left-1&&rect.right<=bounds.right+1&&n.scrollWidth<=n.clientWidth+2
+      })
       const root=()=>evaluation.querySelector('.ny-eval-scale').shadowRoot
       const track=()=>root().querySelector('[role=slider]')
       const css=n=>evaluation.defaultView.getComputedStyle(n)

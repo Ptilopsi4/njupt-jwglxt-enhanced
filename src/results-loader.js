@@ -1,3 +1,4 @@
+import {homepage,queryURL,sameSite} from './site.js'
 import {gradeFields,gradeOf,aggregate} from './grade.js'
 
 // Both the grade and roster screens have a read-only jqGrid. Use the largest
@@ -161,21 +162,14 @@ export function installResultLoading(kind){
 function gradeRoute(doc){
   for(const link of doc.querySelectorAll('.navbar-nav a,#cdNav a')){
     if(!/^(学生|个人)?成绩查询$/.test(compact(link)))continue
-    const match=link.getAttribute('onclick')?.match(/clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"](\/cjcx\/cjcx_cxDgXscj\.html)['"]/i)
-    const raw=match?.[2]||link.dataset.url||link.getAttribute('href')
-    if(!raw)continue
-    let url
-    try{url=new URL(raw,location.origin)}catch{continue}
-    if(url.origin!==location.origin||!/^\/cjcx\/cjcx_cxDgXscj\.html$/i.test(url.pathname))continue
-    if(match)url.searchParams.set('gnmkdm',match[1])
-    url.searchParams.set('layout','default')
-    return url.href
+    const url=queryURL(link,'/cjcx/cjcx_cxDgXscj.html')
+    if(url)return url
   }
 }
 async function gradeSource(){
   for(const w of [window.parent,window.opener]){
     try{
-      if(w&&w!==window){
+      if(w&&w!==window&&sameSite(w.location)){
         const url=gradeRoute(w.document)
         if(url)return url
       }
@@ -183,7 +177,7 @@ async function gradeSource(){
   }
   const local=gradeRoute(document)
   if(local)return local
-  const response=await fetch('/xtgl/index_initMenu.html',{credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(10000)})
+  const response=await fetch(homepage,{credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(10000)})
   if(!response.ok)return
   return gradeRoute(new DOMParser().parseFromString(await response.text(),'text/html'))
 }
@@ -208,7 +202,7 @@ export async function readAllGrades(){
       await new Promise(resolve=>setTimeout(resolve,250))
       const doc=frame.contentDocument
       if(!doc||doc.querySelector('input[type=password]'))break
-      if(doc.readyState!=='complete')continue
+      if(doc.readyState!=='complete'||!sameSite(doc.location))continue
       const grid=doc.querySelector(mainGrid)
       const body=grid?.querySelector('.ui-jqgrid-btable')
       const header=grid?.querySelector('.ui-jqgrid-labels,.ui-jqgrid-htable tr')

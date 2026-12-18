@@ -1,3 +1,4 @@
+import {queryURL,sameSite} from './site.js'
 // The dated page nests a separate display table inside every .lesson.
 // Read the school's structured fields first and never infer a week from
 // a semester code or the index of the selected option.
@@ -60,18 +61,7 @@ export function weeklyGrid(table){
 
 export function weeklyURL(items){
   const row=items.find(x=>/学生课表查询.*周次|按周次.*课表/.test(x.title))
-  if(!row)return null
-  const el=row.node
-  const match=el.getAttribute('onclick')?.match(/clickMenu\(\s*['"](N\d+)['"]\s*,\s*['"](\/kbcx\/xskbcxZccx_cxXskbcxIndex\.html)['"]/i)
-  const raw=match?.[2]||el.dataset.url||el.dataset.href||el.getAttribute('href')
-  if(!raw)return null
-  try{
-    const url=new URL(raw,location.origin)
-    if(url.origin!==location.origin||!/^\/kbcx\/xskbcxZccx_cxXskbcxIndex\.html$/i.test(url.pathname))return null
-    if(match)url.searchParams.set('gnmkdm',match[1])
-    url.searchParams.set('layout','default')
-    return url.href
-  }catch{return null}
+  return row?queryURL(row.node,'/kbcx/xskbcxZccx_cxXskbcxIndex.html'):null
 }
 function choose(option){
   const select=option.closest('select')
@@ -100,7 +90,7 @@ export async function readDatedWeek(root,url,today,manual,signal){
     root.appendChild(frame)
     const doc=await wait(()=>{
       const doc=frame.contentDocument
-      return doc?.readyState==='complete'&&weekRanges(doc).length?doc:null
+      return doc?.readyState==='complete'&&sameSite(doc.location)&&weekRanges(doc).length?doc:null
     },9000)
     if(!doc)return null
     const term=doc.querySelector('select#xqm')

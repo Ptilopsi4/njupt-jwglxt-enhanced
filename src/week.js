@@ -1,3 +1,4 @@
+import {schoolSite,siteURL,sitePath,siteRoot,sameSite} from './site.js'
 import {weeklyURL,readDatedWeek} from './weekly-grid.js'
 import {enrichCalendar} from './course-list.js'
 import {semesterStart} from './semester.js'
@@ -85,12 +86,10 @@ function sourceURL(items){
   if(!row)return null
   const node=row.node
   for(const raw of [node.getAttribute('href'),node.dataset.url,node.dataset.href,node.getAttribute('data-dyym'),node.closest('[data-url]')?.dataset.url]){
-    if(!raw||!/^\/?(?:[.\w/-]*\/)?xskbcx_cxXskbcxIndex\.html(?:\?|$)/i.test(raw.replace(location.origin,'')))continue
-    const u=new URL(raw.startsWith('kbcx/')?'/'+raw:raw,location.href)
-    if(u.origin===location.origin)return u.href
+    const u=siteURL(raw,raw?.startsWith('kbcx/')?siteRoot:location.href)
+    if(u&&/\/xskbcx_cxXskbcxIndex\.html$/i.test(sitePath(u)))return u.href
   }
-  if(location.hostname==='jwglxt.njupt.edu.cn')return new URL('/kbcx/xskbcx_cxXskbcxIndex.html',location.origin).href
-  return null
+  return schoolSite?new URL('kbcx/xskbcx_cxXskbcxIndex.html',siteRoot).href:null
 }
 export function dashboard(root,items,go){
   const today=ref(chinaDay()),selected=ref(-1),snapshot=shallowRef(null),photo=ref('')
@@ -105,8 +104,8 @@ export function dashboard(root,items,go){
     today.value=current
     const first=monday(current)
     const profile=document.querySelector('.index_grxx img,.profile img,img#userPhoto,img#photo,img#js_headPhoto,.user-photo img,img[src*="getPic"],img[src*="getStudent"]')||document.querySelector('.user-info img,.navbar-right img.avatar,.navbar-right .dropdown-toggle img,.navbar-user img,img[alt*="头像"]')
-    const src=profile?.currentSrc||profile?.getAttribute('src')
-    photo.value=src && (/^data:image\/(?:png|jpeg|webp|gif|svg\+xml)/i.test(src)||/^https?:/.test(profile.src)&&new URL(profile.src).origin===location.origin)?profile.src:''
+    const src=profile?.getAttribute('src')||profile?.currentSrc
+    photo.value=/^data:image\/(?:png|jpeg|webp|gif|svg\+xml)/i.test(src||'')?src:siteURL(src)?.href||''
     let now=timeInfo(document,current)
     let doc=document
     let tables=[...doc.querySelectorAll('table.timetable,table.timetable1,table#kbtable,table.kbtable,table[data-week-schedule]')]
@@ -147,7 +146,7 @@ export function dashboard(root,items,go){
       frame.addEventListener('load',()=>{
         try{
           const child=frame.contentDocument
-          if(!child?.body||child.location.origin!==location.origin)return
+          if(!child?.body||!sameSite(child.location))return
           frameObserver?.disconnect()
           frameObserver=new MutationObserver(observe)
           frameObserver.observe(child.body,{childList:true,subtree:true,characterData:true})
@@ -158,7 +157,7 @@ export function dashboard(root,items,go){
       root.appendChild(frame)
     }
     try{
-      if(!tables.length && frame?.contentDocument?.body){
+      if(!tables.length && frame?.contentDocument?.body&&sameSite(frame.contentDocument.location)){
         doc=frame.contentDocument
         tables=[...doc.querySelectorAll('table.timetable,table.timetable1,table#kbtable,table.kbtable')]
       }
