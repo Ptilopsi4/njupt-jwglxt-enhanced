@@ -63,29 +63,33 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
   assert.equal(await gpa.innerText(),'3.90')
   assert.match(await p.locator('.tools').innerText(),new RegExp('全部学期平均学分绩点 '+expected))
   assert.equal(await p.evaluate(()=>window.requests),2)
+  const checkNoGpa=async()=>{
+    assert.equal(await p.locator('.grade-summary,.gpa-main,.grade-unavailable,.grade-switch,.grade-row,[data-ny-shaded],iframe[name=ny-gpa-source]').count(),0)
+    assert(!requests.some(path=>path.includes('index_initMenu')||path.includes('/cjcx/')),requests.join(', '))
+  }
+  requests.length=0
   await load('roster')
   await p.locator('tr.jqgrow').nth(8).waitFor()
   await p.waitForTimeout(380)
   assert.equal(await p.locator('.grade-switch').count(),0)
   assert.equal(await p.locator('tr[data-ny-shaded]').count(),0)
   assert.equal(await gpa.count(),0)
-  assert.equal(await p.locator('iframe[name=ny-gpa-source]').count(),0)
+  await checkNoGpa()
   assert.equal(await p.locator('tr.jqgrow').count(),9)
   for(const url of ['preselection','kcyx/kcyx_cxYxkcIndex.html']){
     requests.length=0
     await load(url)
     await p.locator('[data-ny-catalog-row]').nth(9).waitFor()
-    assert.equal(await p.locator('.gpa-main,.grade-unavailable,iframe[name=ny-gpa-source]').count(),0)
-    assert.equal(requests.some(path=>path.includes('index_initMenu')||path.includes('/cjcx/')),false)
+    await checkNoGpa()
     assert.equal(await p.evaluate(()=>window.enroll),0)
   }
   console.log('PASS preselection by title and route, no GPA or grade requests')
+  requests.length=0
   await load('courses')
   await p.locator('[data-ny-catalog-row]').nth(9).waitFor()
   await p.waitForTimeout(260)
   assert.deepEqual(await p.evaluate(()=>[window.batches,window.enroll]),[2,0])
-  assert.equal(await gpa.innerText(),expected)
-  assert.equal(await p.locator('.grade-switch').count(),0)
+  await checkNoGpa()
   const courseNames=p.locator('.kcmc>a')
   const positions=await courseNames.evaluateAll(nodes=>nodes.map(n=>Math.round(n.getBoundingClientRect().left)))
   assert.equal(new Set(positions).size,1)
@@ -98,6 +102,7 @@ const source=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1))
     if(width===390)await p.screenshot({path:'catalog-phone.png'})
   }
+  await checkNoGpa()
   assert.deepEqual(errors,[])
   console.log('PASS all terms and pages, weighted GPA, grade bars and failed results, native links, mobile cards, filtered rows, plain roster without GPA, course loading and prerequisite alignment')
  }finally{await b.close()}

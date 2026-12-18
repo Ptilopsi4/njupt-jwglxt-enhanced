@@ -24,7 +24,7 @@ const all=(s,n=document)=>[...n.querySelectorAll(s)]
 const special='.modal,.ui-dialog,[role=dialog],.popover,.dropdown-menu,.navbar,.ui-pg-table,.ui-jqgrid-htable,.ui-jqgrid-ftable'
 const kindRules=[
   ['week','个人课表','cal',/课表|xskbcx|kbcx/i],
-  ['grade','成绩查询','score',/成绩查询|绩点|cjcx/i],
+  ['grade','成绩查询','score',/(?:成绩(?:信息)?|绩点)查询(?:$|[（(【\s])/],
   ['roster','选课名单查询','list',/选课名单|选课结果查询|xkmdcx/i],
   ['exam','考试安排','cal',/考试信息|考试安排|考试查询|kscx|xskscx/i],
   ['evaluate','教学评价','chat',/评价|评教|xspj|jxp(j|g)/i],
@@ -46,13 +46,11 @@ function detect(){
   let rule=kindRules.find(r=>r[3].test(label||''))||kindRules.find(r=>r[3].test(location.pathname))
   if(document.querySelector('.timetable,.timetable1,.kbcontent')&&!/成绩/.test(label||''))rule=kindRules[0]
   // Inside an embedded menu tab the title may still be the portal title.
-  if(/\/cjcx\/cjcx_cxDgXscj\./i.test(location.pathname)||/学生成绩查询/.test(label||''))rule=kindRules.find(r=>r[0]==='grade')
+  if(/\/cjcx\/cjcx_cxDgXscj\./i.test(location.pathname))rule=kindRules.find(r=>r[0]==='grade')
   if(/查询空闲教室|空闲教室查询/.test(label||'')||document.querySelector('#azcjy_div .selectTH'))rule=kindRules.find(r=>r[0]==='room')
   const [kind,fallback,glyph]=rule||['other','教务服务','all']
   const tab=activeProfileTab()
-  const preselection=/\/kcyx\//i.test(location.pathname)||[raw,heading].some(t=>/课程\s*预选/.test(t))
-  const courseGpa=kind==='course'&&!tab&&!preselection
-  return {kind:tab||kind,tab,name:label||fallback,glyph,courseGpa}
+  return {kind:tab||kind,tab,name:label||fallback,glyph}
 }
 function controls(kind){
   const scope=all('input,textarea,select').filter(e=>!e.closest(special)&&!e.disabled && !['hidden','button','submit','reset','image'].includes(e.type) && (e.getClientRects().length||e.closest('label')?.getClientRects().length))
@@ -135,7 +133,7 @@ export function mountBusiness({root,topLevel}){
   const historical=shallowRef(null)
   const busy=ref(false),unavailable=ref(false)
   function readHistory(){
-    if(busy.value)return
+    if(busy.value||activeProfileTab()!=='grade')return
     busy.value=true
     unavailable.value=false
     readAllGrades().then(summary=>{
@@ -214,7 +212,7 @@ export function mountBusiness({root,topLevel}){
     if(r&&kind==='grade'&&!calendar&&!nativeCount){
       // The profile grid omits 课程归属. Use the full student grade
       // record for this field and never report an unverified profile GPA.
-      const needsCheck=info.tab==='grade'&&schoolSite&&!r.headers.some(c=>/课程归属|课程所属/.test(c.name))
+      const needsCheck=info.tab==='grade'&&schoolSite&&r.score&&!r.headers.some(c=>/课程归属|课程所属/.test(c.name))
       if(needsCheck){
         if(!historical.value?.excluded&&!busy.value&&!unavailable.value)readHistory()
         r.verifying=!historical.value?.excluded
@@ -276,9 +274,6 @@ export function mountBusiness({root,topLevel}){
         unavailable.value?h('div',{class:'grade-unavailable'},['未能核对课程归属，暂不显示平均绩点',action('重试',readHistory)]):h('span','正在核对课程归属…'),extra]))
       else tools.push(gradeSummary(r.summary,scope,extra))
       if((!r.all||r.incomplete)&&historical.value)tools.push(h('small','全部学期平均学分绩点 '+historical.value.average))
-    }else if(view.value.courseGpa){
-      if(historical.value||busy.value)tools.push(gradeSummary(historical.value,'全部学期'))
-      else if(unavailable.value)tools.push(h('div',{class:'grade-unavailable'},['暂未读取到全部学期的成绩',action('重试',readHistory)]))
     }
     if(r?.cards&&!graded)tools.push(action(mode.value==='cards'?'表格视图':'卡片视图',()=>{mode.value=mode.value==='cards'?'table':'cards';update()}))
     return h('div',{class:'content'},[
@@ -303,7 +298,6 @@ export function mountBusiness({root,topLevel}){
   }
   refresh()
   createApp({render}).mount(target)
-  if(view.value.courseGpa&&schoolSite)readHistory()
   function schedule(){
     clearTimeout(timer)
     timer=setTimeout(refresh,100)

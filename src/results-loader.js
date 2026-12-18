@@ -115,7 +115,7 @@ export function activeProfileTab(){
 }
 export function installResultLoading(kind){
   const profile=kind==='profile'||!!document.querySelector('#content_xsxxgl_xscjxx,#content_xsxxgl_xsxkxx')||/xsgrxxwh_cxXsgrxx/i.test(location.pathname)
-  if(!profile&&!['grade','roster','course'].includes(kind)&&!location.pathname.includes('/cjcx/'))return
+  if(!profile&&!['grade','roster','course'].includes(kind))return
   const seen=new WeakMap()
   let touched=false,timer=0,initialized=false
   const note=e=>{

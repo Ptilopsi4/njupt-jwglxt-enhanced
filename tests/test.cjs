@@ -180,11 +180,14 @@ const sample='<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="v
    await p.addScriptTag({content:src})
    await p.locator('#njupt-miuix h1').waitFor()
    assert.equal(await p.locator('html').getAttribute('data-nybiz'),kind)
+   if(kind!=='grade')assert.equal(await p.locator('.grade-summary,.gpa-main,.grade-row,.grade-switch,.grade-unavailable,iframe[name=ny-gpa-source]').count(),0,title)
    assert(await p.locator('html').evaluate(e=>e.hasAttribute('data-ny-shell')))
    assert(await p.locator('body').evaluate(b=>!!b.shadowRoot?.querySelector('slot')))
  }
  const table='<div class="ui-jqgrid"><div class="ui-jqgrid-view"><table class="ui-jqgrid-htable"><thead><tr><th>课程名称</th><th>学分</th><th>成绩</th><th>课程性质</th></tr></thead></table><table class="ui-jqgrid-btable"><tbody>'+['通信原理','高等数学','信号与系统','数据结构','大学英语','概率论'].map((c,i)=>'<tr class="jqgrow"><td>'+c+'</td><td>3</td><td>'+(91-i)+'</td><td>必修</td></tr>').join('')+'</tbody></table></div><button class="ui-jqgrid-pager">下一页</button></div>'
  const form='<form class="form-horizontal">学年<select aria-label="学年"><option>2025–2026</option></select>学期<select aria-label="学期" onchange="window.selected=(window.selected||0)+1"><option>第一学期</option><option disabled>已停用</option><option>第二学期</option></select><button class="btn btn-primary" type="button">查询</button></form>'
+ await check('绩点认定申请','request',form+table)
+ await check('成绩课程性质修改申请','request',form+table)
  await check('学生成绩查询','grade',form+table)
  assert.equal(await p.locator('.record').count(),6)
  assert(await p.locator('.ui-jqgrid-pager').isVisible())

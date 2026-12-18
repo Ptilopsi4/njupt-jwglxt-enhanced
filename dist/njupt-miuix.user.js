@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         南邮教务 · Miuix
 // @namespace    local.njupt.miuix
-// @version      7.13.2
+// @version      7.13.3
 // @description  整页教务工作台、课程周历与日程、图表与成绩、考试、选课、申请、信息维护和评价。
 // @license      MIT
 // @homepageURL  https://github.com/WiIIiamWei/njupt-jwglxt-enhanced
@@ -28822,7 +28822,7 @@ button.course{padding:10px 11px;gap:2px}
   }
   function installResultLoading(kind) {
     const profile = kind === "profile" || !!document.querySelector("#content_xsxxgl_xscjxx,#content_xsxxgl_xsxkxx") || /xsgrxxwh_cxXsgrxx/i.test(location.pathname);
-    if (!profile && !["grade", "roster", "course"].includes(kind) && !location.pathname.includes("/cjcx/")) return;
+    if (!profile && !["grade", "roster", "course"].includes(kind)) return;
     const seen = /* @__PURE__ */ new WeakMap();
     let touched = false, timer = 0, initialized = false;
     const note = /* @__PURE__ */ __name((e) => {
@@ -28968,13 +28968,11 @@ button.course{padding:10px 11px;gap:2px}
     const label3 = [raw, heading3].find((s) => s && s.length < 42 && !/教务管理系统|教学管理信息服务平台|^首页$/.test(s));
     let rule = kindRules.find((r) => r[3].test(label3 || "")) || kindRules.find((r) => r[3].test(location.pathname));
     if (document.querySelector(".timetable,.timetable1,.kbcontent") && !/成绩/.test(label3 || "")) rule = kindRules[0];
-    if (/\/cjcx\/cjcx_cxDgXscj\./i.test(location.pathname) || /学生成绩查询/.test(label3 || "")) rule = kindRules.find((r) => r[0] === "grade");
+    if (/\/cjcx\/cjcx_cxDgXscj\./i.test(location.pathname)) rule = kindRules.find((r) => r[0] === "grade");
     if (/查询空闲教室|空闲教室查询/.test(label3 || "") || document.querySelector("#azcjy_div .selectTH")) rule = kindRules.find((r) => r[0] === "room");
     const [kind, fallback, glyph] = rule || ["other", "教务服务", "all"];
     const tab = activeProfileTab();
-    const preselection = /\/kcyx\//i.test(location.pathname) || [raw, heading3].some((t) => /课程\s*预选/.test(t));
-    const courseGpa = kind === "course" && !tab && !preselection;
-    return { kind: tab || kind, tab, name: label3 || fallback, glyph, courseGpa };
+    return { kind: tab || kind, tab, name: label3 || fallback, glyph };
   }
   function controls2(kind) {
     const scope = all("input,textarea,select").filter((e) => !e.closest(special) && !e.disabled && !["hidden", "button", "submit", "reset", "image"].includes(e.type) && (e.getClientRects().length || e.closest("label")?.getClientRects().length));
@@ -29055,7 +29053,7 @@ button.course{padding:10px 11px;gap:2px}
     const historical = shallowRef(null);
     const busy = ref(false), unavailable = ref(false);
     function readHistory() {
-      if (busy.value) return;
+      if (busy.value || activeProfileTab() !== "grade") return;
       busy.value = true;
       unavailable.value = false;
       readAllGrades().then((summary) => {
@@ -29147,7 +29145,7 @@ button.course{padding:10px 11px;gap:2px}
         }
       }
       if (r && kind === "grade" && !calendar && !nativeCount) {
-        const needsCheck = info.tab === "grade" && schoolSite && !r.headers.some((c) => /课程归属|课程所属/.test(c.name));
+        const needsCheck = info.tab === "grade" && schoolSite && r.score && !r.headers.some((c) => /课程归属|课程所属/.test(c.name));
         if (needsCheck) {
           if (!historical.value?.excluded && !busy.value && !unavailable.value) readHistory();
           r.verifying = !historical.value?.excluded;
@@ -29221,9 +29219,6 @@ button.course{padding:10px 11px;gap:2px}
         ]));
         else tools.push(gradeSummary(r.summary, scope, extra));
         if ((!r.all || r.incomplete) && historical.value) tools.push(h("small", "全部学期平均学分绩点 " + historical.value.average));
-      } else if (view.value.courseGpa) {
-        if (historical.value || busy.value) tools.push(gradeSummary(historical.value, "全部学期"));
-        else if (unavailable.value) tools.push(h("div", { class: "grade-unavailable" }, ["暂未读取到全部学期的成绩", action("重试", readHistory)]));
       }
       if (r?.cards && !graded) tools.push(action(mode.value === "cards" ? "表格视图" : "卡片视图", () => {
         mode.value = mode.value === "cards" ? "table" : "cards";
@@ -29251,7 +29246,6 @@ button.course{padding:10px 11px;gap:2px}
     }, "render");
     refresh();
     createApp({ render }).mount(target);
-    if (view.value.courseGpa && schoolSite) readHistory();
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(refresh, 100);
@@ -29303,7 +29297,7 @@ button.course{padding:10px 11px;gap:2px}
       special = ".modal,.ui-dialog,[role=dialog],.popover,.dropdown-menu,.navbar,.ui-pg-table,.ui-jqgrid-htable,.ui-jqgrid-ftable";
       kindRules = [
         ["week", "个人课表", "cal", /课表|xskbcx|kbcx/i],
-        ["grade", "成绩查询", "score", /成绩查询|绩点|cjcx/i],
+        ["grade", "成绩查询", "score", /(?:成绩(?:信息)?|绩点)查询(?:$|[（(【\s])/],
         ["roster", "选课名单查询", "list", /选课名单|选课结果查询|xkmdcx/i],
         ["exam", "考试安排", "cal", /考试信息|考试安排|考试查询|kscx|xskscx/i],
         ["evaluate", "教学评价", "chat", /评价|评教|xspj|jxp(j|g)/i],

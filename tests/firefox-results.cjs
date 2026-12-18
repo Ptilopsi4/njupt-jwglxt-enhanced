@@ -15,6 +15,7 @@ function test(){
       const rows=[...data().querySelectorAll('.grade-row')]
       const metrics={rows:rows.length===9,filled:rows[1].style.getPropertyValue('--ny-fill')==='62.5%',red:rows[3].matches('.failed'),
        queried:grade.defaultView.requests===1,all:root.querySelector('.gpa-main strong').textContent==='2.59',
+       noCourseGpa:!offers.querySelector('#njupt-miuix').shadowRoot.querySelector('.grade-summary,.gpa-main,.grade-unavailable')&&!offers.querySelector('iframe[name=ny-gpa-source]'),
        loaded:offers.querySelectorAll('.kc_head').length===10&&offers.defaultView.enroll===0,
        overflow:offers.documentElement.scrollWidth<=offers.documentElement.clientWidth+1,
        prerequisite:offers.querySelectorAll('[data-ny-catalog-part=prerequisite]').length===2}

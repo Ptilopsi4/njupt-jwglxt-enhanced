@@ -1,6 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 const {chromium}=require(process.env.PW_PATH||'playwright')
 const {page:grades,course}=require('./results-fixture.cjs')
+const {profile}=require('./query-fixture.cjs')
 const js=fs.readFileSync('../dist/njupt-miuix.user.js','utf8')
 const root='https://vpn.njupt.edu.cn:8443/http/webvpn35f994eca13c99939dc072124de9e7e8d058298921ede2bb096b0d45fab5cbe1'
 const {origin,pathname:base}=new URL(root)
@@ -29,7 +30,7 @@ const gradesMenu=home('<li><a onclick="clickMenu(\'N42\',\''+base+score+'?test=1
    const url=new URL(r.request().url())
    requests.push(url)
    const path=url.pathname.slice(base.length)
-   const body=path==='/courses'?course():path===score?grades(false):path===menu||!path?dashboard:'<html><title>教务信息</title><body>示例</body></html>'
+   const body=path==='/profile'?profile:path==='/courses'?course():path===score?grades(false):path===menu||!path?dashboard:'<html><title>教务信息</title><body>示例</body></html>'
    return r.fulfill({contentType:'text/html; charset=utf-8',body})
   })
   const load=async url=>{
@@ -57,11 +58,18 @@ const gradesMenu=home('<li><a onclick="clickMenu(\'N42\',\''+base+score+'?test=1
   assert(requests.some(u=>u.pathname===base+personal&&u.searchParams.get('term')==='3'))
   dashboard=gradesMenu
   await load(root+'/courses')
-  await p.waitForFunction(()=>document.querySelector('#njupt-miuix')?.shadowRoot.querySelector('.gpa-main strong')?.textContent===((2*4.5+3*3.5+3+5+4*3.5)/16).toFixed(2))
+  await p.locator('[data-ny-catalog-row]').nth(9).waitFor()
+  assert.equal(await p.locator('.grade-summary,.gpa-main,.grade-unavailable,iframe[name=ny-gpa-source]').count(),0)
+  assert(!requests.some(u=>u.pathname===base+score||u.pathname===base+menu&&!u.search))
+  await load(root+'/profile')
+  await p.locator('.gpa-main strong').waitFor()
+  await p.getByText('选课信息',{exact:true}).click()
+  await p.locator('#ckXkTabGrid tr.jqgrow:visible').nth(2).waitFor()
+  assert.equal(await p.locator('.gpa-main,.grade-summary,.grade-unavailable,[data-ny-shaded]').count(),0)
   assert(requests.some(u=>u.pathname===base+menu&&!u.search))
   assert(requests.some(u=>u.pathname===base+score&&u.searchParams.get('gnmkdm')==='N42'&&u.searchParams.get('test')==='1'))
   assert(requests.every(u=>u.origin===origin&&(u.pathname===base||u.pathname.startsWith(base+'/'))&&!u.pathname.includes(base+base)),requests.map(u=>u.href))
   assert.deepEqual(errors,[])
-  console.log('PASS WebVPN scope, login exclusion, homepage, in-page tabs, weekly and personal schedule, grade query')
+  console.log('PASS WebVPN scope, login exclusion, homepage, in-page tabs, weekly and personal schedule, GPA only in grade tab')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
